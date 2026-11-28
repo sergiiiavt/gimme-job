@@ -12,7 +12,8 @@ export const CAMPAIGN_LINKS: ReadonlyMap<string, CampaignLink> = new Map<string,
   // Profile bios open the home page, like the full tagged bio links.
   ["ig", { path: "/", tags: { source: "instagram", medium: "organic_social", campaign: "profile", content: "bio" } }],
   ["threads", { path: "/", tags: { source: "threads", medium: "organic_social", campaign: "profile", content: "bio" } }],
-  ["yt", { path: "/", tags: { source: "youtube", medium: "organic_social", campaign: "profile", content: "bio" } }],
+  // Shorts descriptions: links there are not clickable, so viewers type this one.
+  ["yt", { path: "/", tags: { source: "youtube", medium: "organic_social", campaign: "shorts", content: "description" } }],
   ["tg", { path: "/uk/interview", tags: { source: "telegram", medium: "organic_social", campaign: "tg_daily" } }],
   ["dou", { path: "/uk/interview", tags: { source: "dou", medium: "community", campaign: "dou_resource" } }],
 ]);
