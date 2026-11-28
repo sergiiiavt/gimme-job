@@ -54,6 +54,27 @@ Following a short link writes two data points: a `go` point for the click, then 
 
 Tag values are lowercased and trimmed before they are stored, and a missing tag is stored as an empty string. Tag links the way `withUtm()` in `app/social-profiles.ts` does: lowercase snake_case, with `utm_medium` set to `organic_social`, `community`, `referral`, or `share`.
 
+### Which link goes where
+
+A short link is a short address on our own domain, such as `gimme-job.com/go/dou`, that forwards the visitor to a fixed page and tells the Worker where the visit came from. Use one where a long tagged URL looks bad or cannot be clicked. A short link always carries its own fixed tags: any query string added to `/go/<slug>` is dropped.
+
+| Place | Link | Opens | Tagged as (source / campaign / content) |
+| --- | --- | --- | --- |
+| DOU resource post | `gimme-job.com/go/dou` | `/uk/interview` | dou / dou_resource / none |
+| YouTube Shorts descriptions, from 2026-12-15 | `gimme-job.com/go/yt` | `/` | youtube / shorts / description |
+| Instagram bio | the full tagged home-page link; `gimme-job.com/go/ig` from the next bio edit | `/` | instagram / qa_launch, then profile / bio |
+| Threads bio | the full tagged home-page link; `gimme-job.com/go/threads` from the next bio edit | `/` | threads / qa_launch, then profile / bio |
+| Threads posts | the full link to the question, tagged per post | the question | threads / post id / post or reply |
+
+Why:
+
+- **DOU.** A short link reads as an ordinary link in a forum post, without a long tracking tail.
+- **Shorts.** Links in Shorts descriptions are not clickable, so viewers type the address, and a short one is easy to type. The ten Shorts already scheduled keep their current links.
+- **Bios.** A bio is edited by hand in each app, so switch only when the bio is edited anyway. After that the bio's destination can change in `app/campaign-links.ts` without touching the bio. On the switch day the bio's campaign tag changes from `qa_launch` to `profile`, so group bio traffic by `blob4 = 'bio'` rather than by campaign.
+- **Threads posts.** Each post links to one question and carries its own campaign tag. A short link would land on a fixed page with fixed tags, so posts keep their full links.
+
+`/go/tg` exists for Telegram posts but is not in use yet.
+
 ### Adding a short link
 
 Add an entry to `CAMPAIGN_LINKS` in `app/campaign-links.ts` and deploy. Slugs are lowercase. Once a slug is printed in a bio, a post, or a video, keep it working. You can change its target, but never reuse it for another campaign.
