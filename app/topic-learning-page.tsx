@@ -238,7 +238,7 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
         title={uk ? catalog.titleUk : catalog.title}
       />
 
-      <div className={styles.layout}>
+      <div className={`${styles.layout}${topic.id === "ai-models-and-usage" ? ` ${styles.modelComparisonLayout}` : ""}`}>
         <div className={styles.document}>
           <article className={styles.article} data-topic={topic.id}>
             <MarkdownDocument headingIdOverrides={headingIdOverrides} markdown={renderedMarkdown}/>

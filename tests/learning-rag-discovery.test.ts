@@ -165,6 +165,14 @@ test("AI model comparison is discoverable through its canonical chapter and sect
   assert.equal(section.metadata.route, "/learn/llm");
   const result = await searchRagDocuments(env as never, "Quick comparison AI models usage", ["learning"], 8);
   assert.ok(result.results.some((item) => item.sourcePath === "/learn/llm?topic=ai-models-and-usage&section=quick-comparison"));
+  for (const provider of ["gpt", "claude"]) {
+    for (const language of ["en", "uk"]) {
+      assert.ok(documents.some((item) => item.metadata.topic === "ai-models-and-usage"
+        && item.metadata.section === provider && item.metadata.language === language));
+    }
+    const providerResult = await searchRagDocuments(env as never, `${provider} API example trade-offs`, ["learning"], 8);
+    assert.ok(providerResult.results.some((item) => item.sourcePath === `/learn/llm?topic=ai-models-and-usage&section=${provider}`));
+  }
 });
 
 test("under-construction topic catalogs do not leak placeholder pages into retrieval", () => {

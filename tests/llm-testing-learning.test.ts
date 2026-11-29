@@ -134,19 +134,29 @@ test("every chapter is bilingual, substantive and shares identical code in both 
   }
 });
 
-test("the model usage reference stays a single compact bilingual table", () => {
+test("the model reference separates providers with bilingual usage, money and trade-offs", () => {
   const topic = llmTestingCatalog.topics.find((candidate: Topic) => candidate.id === "ai-models-and-usage") as Topic;
-  const rowCounts: number[] = [];
+  const identities: string[][] = [];
   for (const markdown of [topic.markdown, topic.markdownUk]) {
-    assert.equal((markdown.match(/^## /gm) ?? []).length, 1);
-    const rows = markdown.split("\n").filter((line: string) => line.startsWith("|"));
-    assert.ok(rows.length >= 14, "the table covers both providers and their main effort choices");
-    assert.ok(rows.every((row: string) => row.split("|").length === 5), "three understandable columns");
-    assert.match(markdown, /GPT-6\.2 Sol/);
-    assert.match(markdown, /Claude Opus 5\.5/);
-    rowCounts.push(rows.length);
+    assert.equal((markdown.match(/^\| ---/gm) ?? []).length, 2, "one table per provider");
+    const rows: string[] = [];
+    for (const provider of ["GPT", "Claude"]) {
+      const section = markdown.split(/^## /m).find((part: string) => part.startsWith(`${provider}\n`));
+      assert.ok(section, `${provider} has its own navigable section`);
+      const table = section.split("\n").filter((line: string) => line.startsWith("|"));
+      assert.ok(table.length > 3);
+      assert.ok(table.every((row: string) => row.split("|").length === 7), "five columns");
+      for (const row of table.slice(2)) {
+        const cells = row.split("|").map((cell: string) => cell.trim());
+        assert.ok(cells[1].startsWith(provider), "providers are not mixed");
+        assert.match(cells[3], /^\$\d+\.\d+$/, "a numeric API cost example");
+        assert.ok(cells[4].length > 20 && cells[5].length > 20, "both task fit and limitations have detail");
+        rows.push(`${cells[1]}:${cells[3]}`);
+      }
+    }
+    identities.push(rows);
   }
-  assert.equal(rowCounts[0], rowCounts[1]);
+  assert.deepEqual(identities[0], identities[1], "models, efforts and prices agree across languages");
 });
 
 test("chapters are study material, not a learning plan: no practice, exercise or capstone sections", () => {
