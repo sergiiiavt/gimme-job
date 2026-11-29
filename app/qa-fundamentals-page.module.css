@@ -746,15 +746,17 @@
 }
 
 /* Give the reference the full document width; wider tables scroll within their wrapper. */
-.modelComparisonLayout {
+/* Shared sidebar rules force two columns with !important; this reference uses a top rail. */
+:global(.kb-content) .layout.modelComparisonLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 .modelComparisonLayout > .document {
   grid-column: 1;
   grid-row: 2;
 }
 .modelComparisonLayout .rail {
+  display: grid !important;
   grid-column: 1;
   grid-row: 1;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
