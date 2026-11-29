@@ -744,3 +744,19 @@
     width: 116px;
   }
 }
+
+/* The compact model comparison fits a phone without changing other chapter tables. */
+.article[data-topic="ai-models-and-usage"] table {
+  min-width: 0;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.article[data-topic="ai-models-and-usage"] th,
+.article[data-topic="ai-models-and-usage"] td {
+  font-size: 14px;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  padding: 10px 8px;
+}
+.article[data-topic="ai-models-and-usage"] th:first-child { width: 36%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(2) { width: 23%; }

@@ -106,9 +106,9 @@ const topics: LlmTestingTopic[] = [
     label: "AI models & usage",
     labelUk: "Моделі AI та ліміти",
     level: "beginner",
-    description: "GPT and Claude model–effort reference, task-based subscription allowance estimates, historical measurements and personal calibration.",
-    descriptionUk: "Довідка моделей GPT і Claude та рівнів міркувань, оцінка витрат ліміту на задачу, історичні вимірювання й особисте калібрування.",
-  }, aiModelsAndUsage, aiModelsAndUsageUk, ["openai-model-selection", "openai-shared-usage", "claude-effort-settings", "codex-usage-observations", "codexometer", "codexbar"]),
+    description: "A simple GPT and Claude comparison table: model, effort, estimated usage and typical tasks.",
+    descriptionUk: "Проста таблиця GPT і Claude: модель, рівень міркувань, приблизні витрати ліміту й типові задачі.",
+  }, aiModelsAndUsage, aiModelsAndUsageUk, []),
   chapter({
     id: "embeddings-similarity",
     label: "Embeddings and similarity",
