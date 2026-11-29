@@ -21,12 +21,13 @@ function database() {
   sqlite.exec(
     `PRAGMA foreign_keys=ON; CREATE TABLE users(id TEXT PRIMARY KEY,google_sub TEXT,email TEXT,name TEXT,picture_url TEXT); INSERT INTO users(id) VALUES('owner'),('other'); CREATE TABLE user_sessions(token_hash TEXT,user_id TEXT,expires_at TEXT); CREATE TABLE legacy_workspace_claims(id INTEGER,user_id TEXT); INSERT INTO legacy_workspace_claims VALUES(1,'owner');`,
   );
-  sqlite.exec(
-    readFileSync(
-      new URL("../drizzle/0022_private_social_planner.sql", import.meta.url),
-      "utf8",
-    ),
-  );
+  for (const migration of [
+    "0022_private_social_planner.sql",
+    "0023_planner_history.sql",
+  ])
+    sqlite.exec(
+      readFileSync(new URL("../drizzle/" + migration, import.meta.url), "utf8"),
+    );
   const db = {
     prepare(sql) {
       let params = [];
@@ -183,7 +184,7 @@ test("planner stores private tasks, append-only reports, screenshots, versions a
   assert.equal((await call("assets/" + asset)).status, 404);
   assert.equal((await call("tasks/" + id, "DELETE")).status, 200);
   data = await (await call("planner")).json();
-  assert.deepEqual(data, { tasks: [], entries: [], assets: [] });
+  assert.deepEqual(data, { tasks: [], entries: [], assets: [], events: [] });
 });
 test("planner rejects CSRF, invalid input, large bodies and unsafe uploads", async () => {
   const { db } = database();
@@ -465,5 +466,10 @@ test("deployed Worker artifact preserves owner-only admin HTML and APIs", async 
     ctx,
   );
   assert.equal(list.status, 200);
-  assert.deepEqual(await list.json(), { tasks: [], entries: [], assets: [] });
+  assert.deepEqual(await list.json(), {
+    tasks: [],
+    entries: [],
+    assets: [],
+    events: [],
+  });
 });
