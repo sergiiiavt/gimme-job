@@ -18,7 +18,8 @@ If the planner and resume both return 404 while signed in, check that row first.
   Each counter is a quick filter and switches to the list view.
 - List (default on narrow screens): overdue first, then today onwards by Kyiv day,
   then undated work. Finished tasks from previous days leave the list but stay in the
-  calendar. An explicit status or quick filter lists matching tasks from any day.
+  calendar. An explicit type, status or quick filter lists matching tasks from any day,
+  so «Відповіді» shows comments already left as well as planned ones.
 - Calendar: month grid with drag-and-drop between days (Kyiv time is preserved) and
   onto "Без дати" to clear the date. On phones the cells show only a coloured time.
 - The chosen view is remembered per browser.

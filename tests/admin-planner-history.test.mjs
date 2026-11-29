@@ -149,6 +149,17 @@ test("planner keeps per-channel state, entry authors and an automatic change log
   assert.deepEqual(data.entries, []);
 });
 
+test("a task can be saved again exactly as the list returned it (stored dates carry milliseconds)", async () => {
+  const { db } = database();
+  const { id } = await (await call(db, "tasks", "POST", base)).json();
+  const [stored] = (await (await call(db, "planner")).json()).tasks;
+  assert.equal(stored.scheduledAt, "2026-12-01T17:00:00.000Z");
+  assert.equal((await call(db, "tasks/" + id, "PUT", { ...stored, status: "done" })).status, 200);
+  assert.equal(validateTask({ ...base, scheduledAt: "2026-12-01T19:00:00.5+02:00" }).scheduledAt, "2026-12-01T17:00:00.500Z");
+  for (const scheduledAt of ["2026-12-01T17:00:00.1234Z", "2026-12-01T17:00:00.Z", "2026-12-01T17:00.000Z"])
+    assert.throws(() => validateTask({ ...base, scheduledAt }), /дата/);
+});
+
 test("screenshot limit holds even when the pre-check is bypassed by parallel uploads", async () => {
   const { db, sqlite } = database();
   const { id } = await (await call(db, "tasks", "POST", base)).json();
