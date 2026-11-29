@@ -17,6 +17,8 @@ import {
   readCookie,
 } from "./request-policy.ts";
 
+import { isAdminPath, adminResponse, handleAdminPlanner } from "./admin-planner.ts";
+
 type BoundaryEnv = PasswordAuthEnv;
 
 type CoreWorker<Env extends BoundaryEnv, Context> = {
@@ -46,6 +48,7 @@ const CANONICAL_RETURN_PATHS = new Set([
   "/about",
   "/vacancies",
   "/resume",
+  "/admin",
   "/interview",
   "/interview/python",
   "/trends",
@@ -181,14 +184,14 @@ function bridgeAuthorization(password: string): string {
 
 async function multiUserAccess(request: Request, env: MultiUserAuthEnv, url: URL): Promise<AccessContext> {
   const privateRequest = isPrivateRequest(request, url);
-  const needsIdentity = privateRequest || isWorkspaceSurface(url) || url.pathname.startsWith("/api/") || OWNER_RESUME_PATHS.has(url.pathname);
+  const needsIdentity = privateRequest || isWorkspaceSurface(url) || url.pathname.startsWith("/api/") || OWNER_RESUME_PATHS.has(url.pathname) || isAdminPath(url.pathname);
   if (!needsIdentity) return { mode: "multi-user", authenticated: false, userId: null, resumeOwner: false };
 
   const user = await readUserSession(request, env);
   // The account that claimed the original private workspace is the resume owner.
   // Never infer ownership from a display name, editable profile, or client header.
   let resumeOwner = false;
-  if (user && env.DB && (OWNER_RESUME_PATHS.has(url.pathname) || url.pathname === "/api/auth-state")) {
+  if (user && env.DB && (OWNER_RESUME_PATHS.has(url.pathname) || isAdminPath(url.pathname) || url.pathname === "/api/auth-state")) {
     const claim = await env.DB.prepare("SELECT user_id FROM legacy_workspace_claims WHERE id = 1 LIMIT 1")
       .first<{ user_id: string }>();
     resumeOwner = claim?.user_id === user.id;
@@ -288,7 +291,10 @@ export function createMultiUserBoundary<Env extends BoundaryEnv, Context>(coreWo
 
       // Keep legacy single-user mode untouched. Canonical URL collapsing belongs to
       // the multi-user browser surface where public and authenticated views share URLs.
-      if (!multiUserEnabled(env)) return coreWorker.fetch(sanitizedRequest, env, ctx);
+      if (!multiUserEnabled(env)) {
+        if (isAdminPath(url.pathname)) return adminResponse({ error: "Not found." }, 404);
+        return coreWorker.fetch(sanitizedRequest, env, ctx);
+      }
 
       // Keep old URLs working, but immediately collapse them to one query-free URL scheme.
       if (!["/workspace/login", "/workspace/register", "/workspace/logout"].includes(url.pathname)) {
@@ -304,6 +310,10 @@ export function createMultiUserBoundary<Env extends BoundaryEnv, Context>(coreWo
       if (url.pathname === "/workspace/logout") return redirectCanonical("/logout");
 
       const access = await multiUserAccess(sanitizedRequest, env, url);
+      if (isAdminPath(url.pathname)) {
+        if (!access.resumeOwner || !access.userId || !env.DB) return adminResponse({ error: "Not found." }, 404);
+        if (url.pathname.startsWith("/api/")) return handleAdminPlanner(sanitizedRequest, env.DB, access.userId);
+      }
       const privateRequest = isPrivateRequest(sanitizedRequest, url);
       if (OWNER_RESUME_PATHS.has(url.pathname) && !access.resumeOwner) {
         return new Response("Not found.", { status: 404, headers: {
@@ -322,7 +332,7 @@ export function createMultiUserBoundary<Env extends BoundaryEnv, Context>(coreWo
       const forwardedRequest = authenticatedForwardRequest(sanitizedRequest, access, bridgePassword);
       const coreEnv = { ...env, APP_PASSWORD: bridgePassword } as Env;
       const response = await coreWorker.fetch(forwardedRequest, coreEnv, ctx);
-      if (!OWNER_RESUME_PATHS.has(url.pathname)) return response;
+      if (!OWNER_RESUME_PATHS.has(url.pathname) && !isAdminPath(url.pathname)) return response;
       const privateResponse = new Response(response.body, response);
       privateResponse.headers.set("cache-control", "private, no-store");
       privateResponse.headers.set("x-robots-tag", "noindex, nofollow, noarchive");

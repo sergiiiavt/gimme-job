@@ -4,6 +4,15 @@ import { register } from "tsx/esm/api";
 
 register();
 
+// Reserved fixture URLs must never trigger real network requests in unit tests.
+const networkFetch = globalThis.fetch;
+globalThis.fetch = (async (input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  if (new URL(url).hostname === "invalid.example") return new Response(null, { status: 404 });
+  return networkFetch(input, init);
+}) as typeof fetch;
+
+
 const {
   extractCompanyFromHtml,
   inferCompanyFromText,
