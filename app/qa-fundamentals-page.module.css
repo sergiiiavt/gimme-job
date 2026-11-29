@@ -750,7 +750,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+.modelComparisonLayout > .document {
+  grid-column: 1;
+  grid-row: 2;
+}
 .modelComparisonLayout .rail {
+  grid-column: 1;
   grid-row: 1;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   position: static;
