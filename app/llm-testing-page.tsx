@@ -1,8 +1,6 @@
 "use client";
 
 import llmTestingCatalog from "@/content/llm-testing/catalog";
-import AiModelReference from "./ai-model-reference";
-import "./ai-model-reference.css";
 import { waitingForReviewBannerStyle } from "./learning-review-status";
 import TopicLearningPage from "./topic-learning-page";
 
@@ -18,7 +16,6 @@ export default function LlmTestingPage({ mode }: LlmTestingPageProps) {
         defaultTopicId="generative-ai-overview"
         mode={mode}
         secondaryTitle="Generative AI & LLM"
-        renderTopicTools={(topicId, language) => topicId === "ai-models-and-usage" ? <AiModelReference language={language}/> : null}
       />
     </>
   );

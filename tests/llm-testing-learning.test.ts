@@ -119,8 +119,9 @@ test("a general introduction owns the glossary and course roadmap; testing follo
 test("every chapter is bilingual, substantive and shares identical code in both languages", () => {
   for (const topic of llmTestingCatalog.topics) {
     for (const [language, markdown] of [["en", topic.markdown], ["uk", topic.markdownUk]] as const) {
-      assert.ok(markdown.length > 4000, `${topic.id} (${language}) must contain real material`);
-      assert.ok((markdown.match(/^## /gm) ?? []).length >= 5, `${topic.id} (${language}) must have sections`);
+      const compactReference = topic.id === "ai-models-and-usage";
+      assert.ok(markdown.length > (compactReference ? 500 : 4000), `${topic.id} (${language}) must contain real material`);
+      assert.ok((markdown.match(/^## /gm) ?? []).length >= (compactReference ? 1 : 5), `${topic.id} (${language}) must have sections`);
     }
     assert.notEqual(topic.markdown, topic.markdownUk, `${topic.id} needs a distinct Ukrainian translation`);
 
@@ -131,6 +132,21 @@ test("every chapter is bilingual, substantive and shares identical code in both 
       `${topic.id} must contain the same code in English and Ukrainian`,
     );
   }
+});
+
+test("the model usage reference stays a single compact bilingual table", () => {
+  const topic = llmTestingCatalog.topics.find((candidate: Topic) => candidate.id === "ai-models-and-usage") as Topic;
+  const rowCounts: number[] = [];
+  for (const markdown of [topic.markdown, topic.markdownUk]) {
+    assert.equal((markdown.match(/^## /gm) ?? []).length, 1);
+    const rows = markdown.split("\n").filter((line: string) => line.startsWith("|"));
+    assert.ok(rows.length >= 14, "the table covers both providers and their main effort choices");
+    assert.ok(rows.every((row: string) => row.split("|").length === 5), "three understandable columns");
+    assert.match(markdown, /GPT-6\.2 Sol/);
+    assert.match(markdown, /Claude Opus 5\.5/);
+    rowCounts.push(rows.length);
+  }
+  assert.equal(rowCounts[0], rowCounts[1]);
 });
 
 test("chapters are study material, not a learning plan: no practice, exercise or capstone sections", () => {

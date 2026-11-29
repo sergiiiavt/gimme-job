@@ -61,7 +61,6 @@ type TopicLearningPageProps = Readonly<{
   mode: SiteMode;
   secondaryTitle: string;
   supplements?: readonly TopicLearningSupplement[];
-  renderTopicTools?: (topicId: string, language: LearningLanguage) => ReactNode;
 }>;
 
 const sourceSectionIds = new Set(["sources", "references", "джерела"]);
@@ -98,7 +97,6 @@ export default function TopicLearningPage({
   mode,
   secondaryTitle,
   supplements = [],
-  renderTopicTools,
 }: TopicLearningPageProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -135,7 +133,7 @@ export default function TopicLearningPage({
     content = <UnderConstructionView eyebrow={secondaryTitle} topic={activeTopic} {...rail}/>;
   } else {
     const chapterNumber = topics.findIndex((topic) => topic.id === activeTopic.id) + 1;
-    content = <ChapterView catalog={catalog} chapterCount={topics.length} chapterNumber={chapterNumber} eyebrow={secondaryTitle} topic={activeTopic} tools={renderTopicTools?.(activeTopic.id, language)} {...rail}/>;
+    content = <ChapterView catalog={catalog} chapterCount={topics.length} chapterNumber={chapterNumber} eyebrow={secondaryTitle} topic={activeTopic} {...rail}/>;
   }
 
   return (
@@ -206,12 +204,11 @@ function UnderConstructionView({ eyebrow, language, onLanguageChange, topic }: V
   );
 }
 
-function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, onLanguageChange, topic, tools }: ViewProps & Readonly<{
+function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, onLanguageChange, topic }: ViewProps & Readonly<{
   catalog: TopicLearningCatalog;
   chapterCount: number;
   chapterNumber: number;
   topic: TopicLearningItem;
-  tools?: ReactNode;
 }>) {
   const uk = language === "uk";
   const markdown = uk ? topic.markdownUk : topic.markdown;
@@ -243,8 +240,7 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
 
       <div className={styles.layout}>
         <div className={styles.document}>
-          {tools}
-          <article className={styles.article}>
+          <article className={styles.article} data-topic={topic.id}>
             <MarkdownDocument headingIdOverrides={headingIdOverrides} markdown={renderedMarkdown}/>
           </article>
 
@@ -265,6 +261,7 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
         </div>
         <LearningRail
           headings={headings}
+          showSourceRegistry={hasSourceRegistry}
           language={language}
           languages={["en", "uk"]}
           onLanguageChange={onLanguageChange}
