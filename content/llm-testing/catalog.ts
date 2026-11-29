@@ -37,6 +37,8 @@ import aiReliability from "./17-ai-reliability.md?raw";
 import aiReliabilityUk from "./17-ai-reliability.uk.md?raw";
 import usingAiReliably from "./18-using-ai-reliably.md?raw";
 import usingAiReliablyUk from "./18-using-ai-reliably.uk.md?raw";
+import aiModelsAndUsage from "./19-ai-models-and-usage.md?raw";
+import aiModelsAndUsageUk from "./19-ai-models-and-usage.uk.md?raw";
 
 export type LlmTestingLevel = "beginner" | "intermediate" | "advanced" | "pro";
 
@@ -99,6 +101,14 @@ const topics: LlmTestingTopic[] = [
     description: "Everyday AI use: relevant context, source checks, uncertainty, review by another AI, human oversight, reusable prompts and worked examples for emails, tasks, summaries and test data.",
     descriptionUk: "AI у щоденній роботі: доречний контекст, перевірка джерел, невизначеність, перегляд іншою моделлю та людиною, готові промпти й розібрані приклади листів, задач, узагальнень і тестових даних.",
   }, usingAiReliably, usingAiReliablyUk, ["anthropic-reduce-hallucinations", "liu-lost-middle", "huang-self-correction", "du-multiagent-debate", "smit-debate-strategies", "lee-critical-thinking"]),
+  chapter({
+    id: "ai-models-and-usage",
+    label: "AI models & usage",
+    labelUk: "Моделі AI та ліміти",
+    level: "beginner",
+    description: "GPT and Claude model–effort reference, task-based subscription allowance estimates, historical measurements and personal calibration.",
+    descriptionUk: "Довідка моделей GPT і Claude та рівнів міркувань, оцінка витрат ліміту на задачу, історичні вимірювання й особисте калібрування.",
+  }, aiModelsAndUsage, aiModelsAndUsageUk, ["openai-model-selection", "openai-shared-usage", "claude-effort-settings", "codex-usage-observations", "codexometer", "codexbar"]),
   chapter({
     id: "embeddings-similarity",
     label: "Embeddings and similarity",
