@@ -408,6 +408,16 @@ test("Kyiv scheduling preserves wall time across daylight saving; export retains
   assert.equal(imageMime(new Uint8Array(12)), null);
   assert.equal(validateTask({ ...task, scheduledAt: "" }).scheduledAt, "");
 });
+test("a dated task loaded from the planner can be saved back unchanged", async () => {
+  const { db } = database();
+  const call = (...args) => handleAdminPlanner(request(...args), db, "owner");
+  await call("tasks", "POST", task);
+  const [stored] = (await (await call("planner")).json()).tasks;
+  assert.equal(stored.scheduledAt, "2026-12-01T08:00:00.000Z");
+  const saved = await call("tasks/" + stored.id, "PUT", { ...stored, status: "done" });
+  assert.equal(saved.status, 200, JSON.stringify(await saved.clone().json()));
+  assert.throws(() => validateTask({ ...task, scheduledAt: "2026-12-01T08:00:00.0000Z" }), /дата/);
+});
 test("deployed Worker artifact preserves owner-only admin HTML and APIs", async () => {
   const { registerHooks } = await import("node:module");
   globalThis.__adminPlannerCloudflareEnv = {};

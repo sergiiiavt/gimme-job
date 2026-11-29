@@ -30,7 +30,7 @@ Methods:
 | Method | Result |
 |---|---|
 | `server/discover` | `supportedVersions: ["2026-07-28"]`, `capabilities: { tools: {} }`, `instructions`, `ttlMs: 3600000`, `cacheScope: "public"` |
-| `tools/list` | the four tools below, `ttlMs: 300000`, `cacheScope: "public"` |
+| `tools/list` | the nine tools below, `ttlMs: 300000`, `cacheScope: "public"` |
 | `tools/call` | `content` (JSON text), `structuredContent`, `isError` |
 
 Every result carries `resultType: "complete"` and `_meta["io.modelcontextprotocol/serverInfo"]` (`{ name: "gimmejob", version: "0.2.0" }`). Tool lists are identical for every caller and contain no private data, which is why they are `public` for caching.
@@ -95,6 +95,15 @@ Accepts a stored `job_id` and calls the same vacancy-analysis path used by the G
 
 The result additionally includes semantically matched interview questions and learning material for vacancy-specific preparation.
 
+### Planner tools
+
+`planner_list`, `planner_get`, `planner_create`, `planner_update` and `planner_report` read and write the private AI planner shown at `/admin` (`worker/mcp-planner.ts`, the same D1 tables as `worker/admin-planner.ts`).
+
+- **Owner only.** The tools work only in multi-user mode and only when the selected account is the site owner, the account in `legacy_workspace_claims` id 1 that may open `/admin`. Set `GIMMEJOB_MCP_USER_EMAIL` to the owner's email when the site has several accounts. Any other account gets a tool error, not an empty planner.
+- **Agents propose, the owner approves.** An agent may set only `idea` or `review` ("Чекає OK"). `changes`, `planned` ("Погоджено") and `done` are set by the owner in `/admin`. Editing the title, type, platform, time, instructions, draft or link of an approved task sends it back to `review`; updating only channel states keeps the approval. Finished tasks are read-only, and there is no delete tool.
+- **Traceable.** Every create and update writes a history event prefixed with the agent (`Claude:` or `ChatGPT:`, argument `author`, default `claude`); reports carry the same author. Updates use the task `version` for optimistic locking and fail if the task changed after it was read.
+- **Kyiv time.** `scheduled_at` is ISO 8601 with an offset; results add `scheduledKyiv`. `planner_list` filters by status and by inclusive Kyiv days (`from`, `to`) and returns the same counters as the `/admin` overview.
+
 ## RAG corpus
 
 The `gimmejob-rag` Vectorize index contains references and searchable text for:
@@ -131,7 +140,7 @@ The index is deliberately rebuildable. Removing or corrupting the Vectorize inde
 
 ## TypeScript client
 
-The client is implemented in `agent/src/mcp-client.ts` and has convenience methods for all four tools:
+The client is implemented in `agent/src/mcp-client.ts` and has convenience methods for the four vacancy and learning tools; planner tools are called with the generic `callTool`:
 
 ```ts
 import { createGimmeJobMcpClient } from "./agent/src/mcp-client.js";
