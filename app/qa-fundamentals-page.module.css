@@ -745,9 +745,29 @@
   }
 }
 
-/* The compact model comparison fits a phone without changing other chapter tables. */
+/* Give the reference the full document width; wider tables scroll within their wrapper. */
+.modelComparisonLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.modelComparisonLayout .rail {
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  position: static;
+}
+.modelComparisonLayout .language {
+  max-width: none;
+}
+@media (max-width: 610px) {
+  .modelComparisonLayout .rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.article[data-topic="ai-models-and-usage"] {
+  padding: clamp(18px, 2.5vw, 28px);
+}
 .article[data-topic="ai-models-and-usage"] table {
-  min-width: 0;
+  min-width: 780px;
   table-layout: fixed;
   font-size: 14px;
 }
@@ -755,8 +775,11 @@
 .article[data-topic="ai-models-and-usage"] td {
   font-size: 14px;
   letter-spacing: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   padding: 10px 8px;
 }
-.article[data-topic="ai-models-and-usage"] th:first-child { width: 36%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(2) { width: 23%; }
+.article[data-topic="ai-models-and-usage"] th:first-child { width: 20%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(2) { width: 10%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(3) { width: 16%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(4) { width: 27%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(5) { width: 27%; }
