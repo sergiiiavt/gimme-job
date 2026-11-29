@@ -150,8 +150,12 @@ test("the model reference separates providers with bilingual usage, money and tr
         const cells = row.split("|").map((cell: string) => cell.trim());
         assert.ok(cells[1].startsWith(provider), "providers are not mixed");
         assert.match(cells[3], /^\$\d+\.\d+$/, "a numeric API cost example");
-        assert.ok(cells[4].length > 20 && cells[5].length > 20, "both task fit and limitations have detail");
-        rows.push(`${cells[1]}:${cells[3]}`);
+        for (const cell of cells.slice(4, 6)) {
+          const points = cell.split("<br>");
+          assert.equal(points.length, 5, "strengths and weaknesses have five separate lines");
+          assert.ok(points.every((point: string) => /^\*\*[^*]+:\*\* .+/.test(point)), "each line starts with a bold category and colon");
+        }
+        rows.push(`${cells[1].replace(/\s+\([^)]+\)$/, "")}:${cells[3]}`);
       }
     }
     identities.push(rows);

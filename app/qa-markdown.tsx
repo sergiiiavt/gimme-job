@@ -85,7 +85,7 @@ function markdownLinkNode(href: string, label: string, key: string): ReactNode |
 }
 
 function parseInline(value: string): ReactNode[] {
-  const pattern = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*([^*]+)\*/g;
+  const pattern = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*([^*]+)\*|(<br\s*\/?>)/gi;
   const output: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -99,6 +99,7 @@ function parseInline(value: string): ReactNode[] {
       const link = markdownLinkNode(match[4], match[3], `link-${key++}`);
       output.push(link ?? value.slice(match.index, pattern.lastIndex));
     } else if (match[5]) output.push(<em key={`em-${key++}`}>{match[5]}</em>);
+    else if (match[6]) output.push(<br key={`br-${key++}`}/>);
     lastIndex = pattern.lastIndex;
   }
 
