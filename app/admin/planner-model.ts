@@ -192,20 +192,21 @@ export function agendaGroups(tasks: PlannerTask[], now: Date): AgendaGroup[] {
     a.scheduledAt.localeCompare(b.scheduledAt);
   const groups: AgendaGroup[] = [];
   const overdue = tasks.filter((t) => isOverdue(t, now) && taskDay(t) < today);
-  if (overdue.length)
-    groups.push({ key: "overdue", label: "Прострочено", tasks: overdue.sort(byTime) });
+  overdue.sort(byTime);
+  if (overdue.length) groups.push({ key: "overdue", label: "Прострочено", tasks: overdue });
   const days = new Map<string, PlannerTask[]>();
   for (const task of tasks) {
     const day = taskDay(task);
     if (!day || day < today) continue;
     days.set(day, [...(days.get(day) ?? []), task]);
   }
-  for (const day of [...days.keys()].sort())
-    groups.push({
-      key: day,
-      label: dayLabel(day, today),
-      tasks: (days.get(day) ?? []).sort(byTime),
-    });
+  const sortedDays = [...days.keys()];
+  sortedDays.sort((a, b) => a.localeCompare(b));
+  for (const day of sortedDays) {
+    const dayTasks = days.get(day) ?? [];
+    dayTasks.sort(byTime);
+    groups.push({ key: day, label: dayLabel(day, today), tasks: dayTasks });
+  }
   const undated = tasks.filter((t) => !t.scheduledAt);
   if (undated.length) groups.push({ key: "undated", label: "Без дати", tasks: undated });
   return groups;
@@ -224,6 +225,25 @@ export function channelBadges(channels: PlannerChannels | undefined): string {
     .map((c) => `${c.label} ${channelStateMarks[c.state]}`)
     .join("  ");
 }
+function labelOf(labels: Record<string, string>, value: unknown): string {
+  return labels[String(value)] ?? "—";
+}
+function channelChanges(before: PlannerChannels | undefined, after: PlannerChannels | undefined): string[] {
+  return channelKeys
+    .filter((key) => before?.[key] !== after?.[key])
+    .map(
+      (key) =>
+        `${channelLabels[key]}: ${labelOf(channelStateLabels, before?.[key])} → ${labelOf(channelStateLabels, after?.[key])}`,
+    );
+}
+function textChanges(before: Partial<PlannerTask>, after: Partial<PlannerTask>): string[] {
+  const fields: [keyof PlannerTask, string][] = [
+    ["draft", "Оновлено текст"],
+    ["instructions", "Оновлено інструкції"],
+    ["url", "Оновлено посилання"],
+  ];
+  return fields.filter(([key]) => (before[key] ?? "") !== (after[key] ?? "")).map(([, text]) => text);
+}
 /** Human-readable diff of the fields the owner tracks, newest value last. */
 export function describeChanges(
   before: Partial<PlannerTask>,
@@ -231,30 +251,14 @@ export function describeChanges(
 ): string[] {
   const changes: string[] = [];
   if (before.status !== after.status)
-    changes.push(
-      `Статус: ${statusLabels[before.status as keyof typeof statusLabels] ?? "—"} → ${statusLabels[after.status as keyof typeof statusLabels] ?? "—"}`,
-    );
-  if ((before.scheduledAt ?? "") !== (after.scheduledAt ?? ""))
-    changes.push(
-      `Час: ${kyivLabel(before.scheduledAt ?? "") || "без дати"} → ${kyivLabel(after.scheduledAt ?? "") || "без дати"}`,
-    );
+    changes.push(`Статус: ${labelOf(statusLabels, before.status)} → ${labelOf(statusLabels, after.status)}`);
+  const from = before.scheduledAt ?? "";
+  const to = after.scheduledAt ?? "";
+  if (from !== to) changes.push(`Час: ${kyivLabel(from) || "без дати"} → ${kyivLabel(to) || "без дати"}`);
   if (before.title !== after.title) changes.push(`Назва: «${after.title ?? ""}»`);
-  if (before.kind !== after.kind)
-    changes.push(`Тип: ${kindLabels[after.kind as keyof typeof kindLabels] ?? "—"}`);
+  if (before.kind !== after.kind) changes.push(`Тип: ${labelOf(kindLabels, after.kind)}`);
   if (before.platform !== after.platform) changes.push(`Де: ${after.platform ?? ""}`);
-  for (const key of channelKeys) {
-    const from = before.channels?.[key];
-    const to = after.channels?.[key];
-    if (from !== to)
-      changes.push(
-        `${channelLabels[key]}: ${from ? channelStateLabels[from] : "—"} → ${to ? channelStateLabels[to] : "—"}`,
-      );
-  }
-  if ((before.draft ?? "") !== (after.draft ?? "")) changes.push("Оновлено текст");
-  if ((before.instructions ?? "") !== (after.instructions ?? ""))
-    changes.push("Оновлено інструкції");
-  if ((before.url ?? "") !== (after.url ?? "")) changes.push("Оновлено посилання");
-  return changes;
+  return [...changes, ...channelChanges(before.channels, after.channels), ...textChanges(before, after)];
 }
 function entryHeading(e: PlannerEntry): string {
   const kind = e.kind === "report" ? "Звіт" : "Правки";

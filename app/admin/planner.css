@@ -86,6 +86,7 @@
   border-radius: 8px;
 }
 .ap-notice {
+  display: block;
   color: #1d5b3a;
   background: #e3f4ea;
   padding: 8px 12px;
@@ -133,7 +134,7 @@
   border-left-color: #2563bd;
 }
 .ap .ap-stat-zero strong {
-  color: #8a97a6;
+  color: #5f6b78;
 }
 
 /* Toolbar */
@@ -292,7 +293,7 @@
 }
 .ap-ch-skipped {
   background: #eceff3;
-  color: #6b7785;
+  color: #4a5562;
   text-decoration: line-through;
 }
 .ap-card-channels {

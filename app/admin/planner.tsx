@@ -80,7 +80,7 @@ async function shrinkImage(file: File): Promise<Blob> {
     canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     for (const quality of [0.82, 0.7, 0.55]) {
       let blob = await canvasBlob(canvas, "image/webp", quality);
-      if (!blob || blob.type !== "image/webp") blob = await canvasBlob(canvas, "image/jpeg", quality);
+      if (blob?.type !== "image/webp") blob = await canvasBlob(canvas, "image/jpeg", quality);
       if (blob && blob.size <= MAX_UPLOAD) return blob;
     }
   }
@@ -142,7 +142,7 @@ function usePlanner() {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [month, setMonth] = useState(() => kyivDateTime(new Date().toISOString()).slice(0, 7));
-  const [view, setViewState] = useState<"calendar" | "list">(initialView);
+  const [view, setView] = useState<"calendar" | "list">(initialView);
   const [selected, setSelected] = useState<PlannerTask | null>(null);
   const [dirty, setDirty] = useState(false);
   const [filter, setFilter] = useState("all");
@@ -186,8 +186,8 @@ function usePlanner() {
       window.clearInterval(timer);
     };
   }, []);
-  function setView(next: "calendar" | "list") {
-    setViewState(next);
+  function chooseView(next: "calendar" | "list") {
+    setView(next);
     try {
       window.localStorage.setItem(VIEW_KEY, next);
     } catch {
@@ -250,7 +250,7 @@ function usePlanner() {
   function toggleQuick(next: QuickFilter) {
     const value = quick === next ? "" : next;
     setQuick(value);
-    if (value) setView("list");
+    if (value) chooseView("list");
   }
   const visible = tasks.filter(
     (t) =>
@@ -259,7 +259,7 @@ function usePlanner() {
       matchesQuick(t, quick, now),
   );
   return {
-    tasks, entries, events, assets, ready, error, notice, busy, now, month, setMonth, view, setView,
+    tasks, entries, events, assets, ready, error, notice, busy, now, month, setMonth, view, chooseView,
     selected, setSelected, dirty, setDirty, filter, setFilter, statusFilter, setStatusFilter, quick,
     toggleQuick, entry, setEntry, entryKind, setEntryKind, entryAuthor, setEntryAuthor, editorRef,
     reload, run, choose, change, save, drop, visible, setError, setNotice,
@@ -267,11 +267,11 @@ function usePlanner() {
 }
 type Controller = ReturnType<typeof usePlanner>;
 
-function TaskCard({ controller, task, detailed = false }: { controller: Controller; task: PlannerTask; detailed?: boolean }) {
+function TaskCard({ controller, task, detailed = false }: Readonly<{ controller: Controller; task: PlannerTask; detailed?: boolean }>) {
   const { busy, dirty, choose, assets, entries, now, selected } = controller;
   const own = assets.filter((a) => a.taskId === task.id);
   const notes = entries.filter((e) => e.taskId === task.id);
-  const last = notes[notes.length - 1];
+  const last = notes.at(-1);
   const overdue = isOverdue(task, now);
   const channels = channelList(task.channels);
   return (
@@ -320,7 +320,7 @@ function TaskCard({ controller, task, detailed = false }: { controller: Controll
   );
 }
 
-function Summary({ controller }: { controller: Controller }) {
+function Summary({ controller }: Readonly<{ controller: Controller }>) {
   const { tasks, now, quick, toggleQuick } = controller;
   const summary = plannerSummary(tasks, now);
   const items: [QuickFilter, string, number][] = [
@@ -348,7 +348,7 @@ function Summary({ controller }: { controller: Controller }) {
   );
 }
 
-function CalendarView({ controller }: { controller: Controller }) {
+function CalendarView({ controller }: Readonly<{ controller: Controller }>) {
   const { month, visible, drop, choose, now } = controller;
   const today = kyivDateTime(now.toISOString()).slice(0, 10);
   const undated = visible.filter((t) => !t.scheduledAt);
@@ -409,7 +409,7 @@ function CalendarView({ controller }: { controller: Controller }) {
   );
 }
 
-function AgendaView({ controller }: { controller: Controller }) {
+function AgendaView({ controller }: Readonly<{ controller: Controller }>) {
   const { visible, now, quick, statusFilter } = controller;
   // An explicit filter (for example "Готово") should show matching tasks from any day.
   const groups = quick || statusFilter !== "all"
@@ -436,18 +436,18 @@ function AgendaView({ controller }: { controller: Controller }) {
   );
 }
 
-function ChannelsEditor({ controller, selected }: { controller: Controller; selected: PlannerTask }) {
+function ChannelsEditor({ controller, selected }: Readonly<{ controller: Controller; selected: PlannerTask }>) {
   const { change } = controller;
   return (
     <fieldset className="ap-channels">
       <legend>Канали</legend>
       {channelKeys.map((key) => (
         <label key={key}>
-          {channelLabels[key]}
+          <span>{channelLabels[key]}</span>
           <select
             value={selected.channels?.[key] ?? ""}
             onChange={(e) => {
-              const channels: PlannerChannels = { ...(selected.channels ?? {}) };
+              const channels: PlannerChannels = { ...selected.channels };
               if (e.target.value) channels[key] = e.target.value as ChannelState;
               else delete channels[key];
               change({ channels });
@@ -466,7 +466,7 @@ function ChannelsEditor({ controller, selected }: { controller: Controller; sele
   );
 }
 
-function History({ controller, selected }: { controller: Controller; selected: PlannerTask }) {
+function History({ controller, selected }: Readonly<{ controller: Controller; selected: PlannerTask }>) {
   const { entries, events } = controller;
   const items = [
     ...entries.filter((e) => e.taskId === selected.id).map((e) => ({ type: "entry" as const, at: e.createdAt, entry: e })),
@@ -496,18 +496,19 @@ function History({ controller, selected }: { controller: Controller; selected: P
   );
 }
 
-function TaskEditor({ controller, selected }: { controller: Controller; selected: PlannerTask }) {
+function nextStatusAction(status: PlannerTask["status"]): [PlannerTask["status"], string] | null {
+  if (status === "planned") return ["done", "Позначити готовим"];
+  if (status === "done") return null;
+  return ["planned", "Погодити"];
+}
+
+function TaskEditor({ controller, selected }: Readonly<{ controller: Controller; selected: PlannerTask }>) {
   const {
     dirty, busy, choose, change, setError, save, run, entries, setNotice, reload, setSelected, setDirty,
     assets, entry, setEntry, entryKind, setEntryKind, entryAuthor, setEntryAuthor, editorRef,
   } = controller;
   const showChannels = selected.kind === "post" || selected.kind === "reply" || channelList(selected.channels).length > 0;
-  const nextStatus: [PlannerTask["status"], string] | null =
-    selected.status === "review" || selected.status === "changes" || selected.status === "idea"
-      ? ["planned", "Погодити"]
-      : selected.status === "planned"
-        ? ["done", "Позначити готовим"]
-        : null;
+  const nextStatus = nextStatusAction(selected.status);
   return (
     <section className="ap-editor" aria-label="Редактор завдання" ref={editorRef}>
       <div className="ap-tools">
@@ -521,12 +522,12 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
       </div>
       <fieldset disabled={busy}>
         <label>
-          Назва
+          <span>Назва</span>
           <input value={selected.title} maxLength={200} onChange={(e) => change({ title: e.target.value })} />
         </label>
         <div className="ap-fields">
           <label>
-            Тип
+            <span>Тип</span>
             <select value={selected.kind} onChange={(e) => change({ kind: e.target.value as PlannerTask["kind"] })}>
               {taskKinds.map((k) => (
                 <option key={k} value={k}>
@@ -536,7 +537,7 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
             </select>
           </label>
           <label>
-            Де
+            <span>Де</span>
             <input
               list="ap-platforms"
               value={selected.platform}
@@ -550,7 +551,7 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
             </datalist>
           </label>
           <label>
-            Статус
+            <span>Статус</span>
             <select value={selected.status} onChange={(e) => change({ status: e.target.value as PlannerTask["status"] })}>
               {taskStatuses.map((s) => (
                 <option key={s} value={s}>
@@ -560,7 +561,7 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
             </select>
           </label>
           <label>
-            Дата й час (Київ)
+            <span>Дата й час (Київ)</span>
             <input
               type="datetime-local"
               value={kyivDateTime(selected.scheduledAt)}
@@ -591,11 +592,11 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
           <input type="url" value={selected.url} maxLength={2000} onChange={(e) => change({ url: e.target.value })} />
         </label>
         <label>
-          Інструкції для AI
+          <span>Інструкції для AI</span>
           <textarea rows={5} value={selected.instructions} maxLength={20000} onChange={(e) => change({ instructions: e.target.value })} />
         </label>
         <label>
-          Текст поста / відповіді
+          <span>Текст поста / відповіді</span>
           <textarea rows={6} value={selected.draft} maxLength={20000} onChange={(e) => change({ draft: e.target.value })} />
         </label>
         <div className="ap-tools">
@@ -645,7 +646,7 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
           <>
             <h3>Скріни</h3>
             <label>
-              Додати PNG / JPEG / WebP (великі стискаються)
+              <span>Додати PNG / JPEG / WebP (великі стискаються)</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -692,14 +693,14 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
             <h3>Історія</h3>
             <div className="ap-fields">
               <label>
-                Запис
+                <span>Запис</span>
                 <select value={entryKind} onChange={(e) => setEntryKind(e.target.value as "report" | "change")}>
                   <option value="report">Звіт</option>
                   <option value="change">Правки</option>
                 </select>
               </label>
               <label>
-                Автор
+                <span>Автор</span>
                 <select value={entryAuthor} onChange={(e) => setEntryAuthor(e.target.value)}>
                   {entryAuthors.map((a) => (
                     <option key={a} value={a}>
@@ -710,7 +711,7 @@ function TaskEditor({ controller, selected }: { controller: Controller; selected
               </label>
             </div>
             <label>
-              Текст запису
+              <span>Текст запису</span>
               <textarea
                 rows={4}
                 value={entry}
@@ -744,14 +745,14 @@ export default function Planner() {
   const controller = usePlanner();
   const {
     ready, error, notice, busy, choose, month, setMonth, filter, setFilter, statusFilter, setStatusFilter,
-    view, setView, dirty, run, reload, selected, setSelected,
+    view, chooseView, dirty, run, reload, selected, setSelected,
   } = controller;
   if (!ready)
     return (
       <main className="ap">
         <Link href="/">GimmeJob</Link>
         <h1>AI-планувальник</h1>
-        <p role="status">{error || "Завантаження…"}</p>
+        <output>{error || "Завантаження…"}</output>
       </main>
     );
   return (
@@ -772,16 +773,14 @@ export default function Planner() {
         </p>
       )}
       {notice && (
-        <p role="status" className="ap-notice">
-          {notice}
-        </p>
+        <output className="ap-notice">{notice}</output>
       )}
       <div className="ap-tools ap-toolbar">
         <div className="ap-segment">
-          <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
+          <button type="button" aria-pressed={view === "list"} onClick={() => chooseView("list")}>
             Список
           </button>
-          <button type="button" aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>
+          <button type="button" aria-pressed={view === "calendar"} onClick={() => chooseView("calendar")}>
             Календар
           </button>
         </div>
