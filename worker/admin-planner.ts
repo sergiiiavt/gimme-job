@@ -74,7 +74,7 @@ export function validateTask(input: Record<string, unknown>) {
   const scheduledAt = text(input.scheduledAt, 40);
   if (
     scheduledAt &&
-    (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:Z|[+-]\d\d:\d\d)$/.test(
+    (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d\d)$/.test(
       scheduledAt,
     ) ||
       !Number.isFinite(Date.parse(scheduledAt)))
