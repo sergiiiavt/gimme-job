@@ -1,4 +1,13 @@
-import { taskKinds, taskStatuses } from "../app/admin/planner-model.ts";
+import {
+  channelKeys,
+  channelStates,
+  describeChanges,
+  entryAuthors,
+  taskKinds,
+  taskStatuses,
+  type PlannerChannels,
+  type PlannerTask,
+} from "../app/admin/planner-model.ts";
 const privateHeaders = {
   "cache-control": "private, no-store",
   "cdn-cache-control": "no-store",
@@ -19,6 +28,8 @@ export function adminResponse(data: unknown, status = 200): Response {
   return Response.json(data, { status, headers: privateHeaders });
 }
 class InvalidInput extends Error {}
+const MAX_ASSETS = 12;
+const TOO_MANY_ASSETS = "Максимум 12 скрінів на завдання.";
 async function boundedBody(
   request: Request,
   limit: number,
@@ -70,18 +81,41 @@ export function validateTask(input: Record<string, unknown>) {
   )
     throw new InvalidInput("Некоректна дата.");
   const url = text(input.url, 2000);
-  if (url && !/^https?:$/.test(new URL(url).protocol))
+  if (url && !isHttpUrl(url))
     throw new InvalidInput("Дозволені лише HTTP(S) посилання.");
   return {
     title: text(input.title, 200, true),
-    kind: input.kind,
-    status: input.status,
+    kind: input.kind as PlannerTask["kind"],
+    status: input.status as PlannerTask["status"],
     platform: text(input.platform, 80, true),
     scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : "",
     instructions: text(input.instructions, 20000),
     draft: text(input.draft, 20000),
     url,
+    channels: validateChannels(input.channels),
   };
+}
+function isHttpUrl(value: string): boolean {
+  try {
+    return /^https?:$/.test(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+function validateChannels(value: unknown): PlannerChannels {
+  if (value === undefined || value === null) return {};
+  if (typeof value !== "object" || Array.isArray(value))
+    throw new InvalidInput("Некоректні канали.");
+  const channels: PlannerChannels = {};
+  for (const [key, state] of Object.entries(value)) {
+    if (
+      !channelKeys.includes(key as (typeof channelKeys)[number]) ||
+      (state !== "" && !channelStates.includes(state as (typeof channelStates)[number]))
+    )
+      throw new InvalidInput("Некоректні канали.");
+    if (state) channels[key as (typeof channelKeys)[number]] = state as (typeof channelStates)[number];
+  }
+  return channels;
 }
 export function imageMime(bytes: Uint8Array): string | null {
   if (bytes.length < 12) return null;
@@ -97,7 +131,7 @@ export function imageMime(bytes: Uint8Array): string | null {
   return null;
 }
 async function listPlanner(db: D1Database, userId: string) {
-  const [tasks, entries, assets] = await Promise.all([
+  const [tasks, entries, assets, events] = await Promise.all([
     db
       .prepare(
         "SELECT id,data,version,updated_at FROM admin_planner_tasks WHERE user_id = ? ORDER BY updated_at DESC",
@@ -111,13 +145,19 @@ async function listPlanner(db: D1Database, userId: string) {
       }>(),
     db
       .prepare(
-        "SELECT id,task_id AS taskId,kind,text,created_at AS createdAt FROM admin_planner_entries WHERE user_id = ? ORDER BY created_at",
+        "SELECT id,task_id AS taskId,kind,author,text,created_at AS createdAt FROM admin_planner_entries WHERE user_id = ? ORDER BY created_at",
       )
       .bind(userId)
       .all(),
     db
       .prepare(
         "SELECT id,task_id AS taskId,name,created_at AS createdAt FROM admin_planner_assets WHERE user_id = ? ORDER BY created_at",
+      )
+      .bind(userId)
+      .all(),
+    db
+      .prepare(
+        "SELECT id,task_id AS taskId,text,created_at AS createdAt FROM admin_planner_events WHERE user_id = ? ORDER BY created_at",
       )
       .bind(userId)
       .all(),
@@ -131,7 +171,15 @@ async function listPlanner(db: D1Database, userId: string) {
     })),
     entries: entries.results,
     assets: assets.results,
+    events: events.results,
   });
+}
+function insertEvent(db: D1Database, userId: string, taskId: string, text: string) {
+  return db
+    .prepare(
+      "INSERT INTO admin_planner_events (id,task_id,user_id,text,created_at) VALUES (?,?,?,?,?)",
+    )
+    .bind(crypto.randomUUID(), taskId, userId, text, new Date().toISOString());
 }
 async function readAsset(db: D1Database, userId: string, id: string) {
   const asset = await db
@@ -158,6 +206,11 @@ async function readAsset(db: D1Database, userId: string, id: string) {
 }
 async function deleteTask(db: D1Database, userId: string, id: string) {
   await db.batch([
+    db
+      .prepare(
+        "DELETE FROM admin_planner_events WHERE task_id = ? AND user_id = ?",
+      )
+      .bind(id, userId),
     db
       .prepare(
         "DELETE FROM admin_planner_assets WHERE task_id = ? AND user_id = ?",
@@ -188,16 +241,17 @@ async function uploadAsset(
     .first<{
       total: number;
     }>();
-  if ((count?.total ?? 0) >= 12)
-    throw new InvalidInput("Максимум 12 скрінів на завдання.");
+  if ((count?.total ?? 0) >= MAX_ASSETS) throw new InvalidInput(TOO_MANY_ASSETS);
   const bytes = await boundedBody(request, 500000);
   const mime = imageMime(bytes);
   if (!mime) throw new InvalidInput("Потрібен PNG, JPEG або WebP до 500 КБ.");
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  await db
+  // The limit is re-checked inside the INSERT so parallel uploads cannot exceed it.
+  const inserted = await db
     .prepare(
-      "INSERT INTO admin_planner_assets (id,task_id,user_id,name,mime,data,created_at) VALUES (?,?,?,?,?,?,?)",
+      `INSERT INTO admin_planner_assets (id,task_id,user_id,name,mime,data,created_at)
+       SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM admin_planner_assets WHERE task_id = ? AND user_id = ?) < ?`,
     )
     .bind(
       crypto.randomUUID(),
@@ -207,8 +261,12 @@ async function uploadAsset(
       mime,
       btoa(binary),
       new Date().toISOString(),
+      id,
+      userId,
+      MAX_ASSETS,
     )
     .run();
+  if (!inserted.meta.changes) throw new InvalidInput(TOO_MANY_ASSETS);
   return adminResponse({ ok: true }, 201);
 }
 async function readJson(request: Request) {
@@ -229,9 +287,12 @@ async function addEntry(
 ) {
   if (input.kind !== "report" && input.kind !== "change")
     throw new InvalidInput("Невідомий тип запису.");
+  const author = input.author ?? "";
+  if (author !== "" && !entryAuthors.includes(author as (typeof entryAuthors)[number]))
+    throw new InvalidInput("Невідомий автор запису.");
   await db
     .prepare(
-      "INSERT INTO admin_planner_entries (id,task_id,user_id,kind,text,created_at) VALUES (?,?,?,?,?,?)",
+      "INSERT INTO admin_planner_entries (id,task_id,user_id,kind,text,created_at,author) VALUES (?,?,?,?,?,?,?)",
     )
     .bind(
       crypto.randomUUID(),
@@ -240,6 +301,7 @@ async function addEntry(
       input.kind,
       text(input.text, 20000, true),
       new Date().toISOString(),
+      author,
     )
     .run();
   return adminResponse({ ok: true }, 201);
@@ -251,25 +313,36 @@ async function writeTask(
   id: string | undefined,
   input: Record<string, unknown>,
 ) {
-  const data = JSON.stringify(validateTask(input));
+  const task = validateTask(input);
+  const data = JSON.stringify(task);
   const now = new Date().toISOString();
   if (!id && request.method === "POST") {
     const taskId = crypto.randomUUID();
-    await db
-      .prepare(
-        "INSERT INTO admin_planner_tasks (id,user_id,data,version,updated_at) VALUES (?,?,?,1,?)",
-      )
-      .bind(taskId, userId, data, now)
-      .run();
+    await db.batch([
+      db
+        .prepare(
+          "INSERT INTO admin_planner_tasks (id,user_id,data,version,updated_at) VALUES (?,?,?,1,?)",
+        )
+        .bind(taskId, userId, data, now),
+      insertEvent(db, userId, taskId, "Створено"),
+    ]);
     return adminResponse({ id: taskId }, 201);
   }
   if (id && request.method === "PUT" && Number.isInteger(input.version)) {
+    const before = await db
+      .prepare("SELECT data FROM admin_planner_tasks WHERE id = ? AND user_id = ?")
+      .bind(id, userId)
+      .first<{ data: string }>();
     const result = await db
       .prepare(
         "UPDATE admin_planner_tasks SET data = ?,version = version + 1,updated_at = ? WHERE id = ? AND user_id = ? AND version = ?",
       )
       .bind(data, now, id, userId, input.version)
       .run();
+    if (result.meta.changes) {
+      const changes = describeChanges(JSON.parse(before?.data ?? "{}"), task);
+      if (changes.length) await insertEvent(db, userId, id, changes.join(" · ")).run();
+    }
     return result.meta.changes
       ? adminResponse({ ok: true })
       : adminResponse(
@@ -351,11 +424,7 @@ export async function handleAdminPlanner(
   try {
     return await routePlanner(request, db, userId, resource, id, url);
   } catch (error) {
-    if (
-      error instanceof InvalidInput ||
-      error instanceof SyntaxError ||
-      error instanceof TypeError
-    )
+    if (error instanceof InvalidInput || error instanceof SyntaxError)
       return adminResponse(
         {
           error:

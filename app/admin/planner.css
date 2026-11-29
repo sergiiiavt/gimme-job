@@ -1,26 +1,27 @@
 .ap {
   max-width: 1800px;
   margin: auto;
-  padding: 24px;
+  padding: 20px 24px 40px;
   color: #172b35;
   background: #f3f6fa;
   min-height: 100vh;
   font:
-    16px/1.5 system-ui,
+    16px/1.45 system-ui,
     sans-serif;
 }
 .ap * {
   box-sizing: border-box;
 }
 .ap h1 {
-  font-size: 30px;
-  margin: 6px 0;
+  font-size: 28px;
+  margin: 2px 0 0;
 }
 .ap h2 {
-  font-size: 20px;
+  font-size: 18px;
 }
 .ap h3 {
-  font-size: 18px;
+  font-size: 17px;
+  margin: 22px 0 6px;
 }
 .ap a {
   color: #174e91;
@@ -28,16 +29,12 @@
 .ap-header,
 .ap-tools {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
 }
 .ap-header {
   justify-content: space-between;
-}
-.ap-header p {
-  margin: 0;
-  color: #4b5b6d;
 }
 .ap button,
 .ap input,
@@ -59,6 +56,15 @@
   border-color: #2a64bf;
   background: #e7efff;
 }
+.ap .ap-primary {
+  background: #2a64bf;
+  border-color: #2a64bf;
+  color: #fff;
+}
+.ap .ap-primary:hover {
+  background: #1f4f99;
+  color: #fff;
+}
 .ap button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -73,44 +79,123 @@
   gap: 5px;
   margin: 8px 0;
 }
-.ap-note {
-  border-left: 3px solid #2a64bf;
-  padding: 10px;
-  background: #e7efff;
-}
 .ap-error {
   color: #8c1925;
   background: #ffe8ec;
-  padding: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
 }
+.ap-notice {
+  display: block;
+  color: #1d5b3a;
+  background: #e3f4ea;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+/* Overview strip */
+.ap-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.ap .ap-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 10px 12px;
+  border-left: 4px solid #7588aa;
+  text-align: left;
+}
+.ap-stat strong {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.ap-stat span {
+  font-size: 14px;
+  color: #4b5b6d;
+}
+.ap .ap-stat-review {
+  border-left-color: #9060bd;
+}
+.ap .ap-stat-changes {
+  border-left-color: #bd7625;
+}
+.ap .ap-stat-overdue {
+  border-left-color: #c0392b;
+}
+.ap .ap-stat-overdue:not(.ap-stat-zero) strong {
+  color: #b02a1c;
+}
+.ap .ap-stat-today,
+.ap .ap-stat-week {
+  border-left-color: #2563bd;
+}
+.ap .ap-stat-zero strong {
+  color: #5f6b78;
+}
+
+/* Toolbar */
+.ap-toolbar {
+  margin-bottom: 4px;
+}
+.ap-segment,
+.ap-month {
+  display: flex;
+  gap: 0;
+}
+.ap-segment button,
+.ap-month > * {
+  border-radius: 0 !important;
+}
+.ap-segment button:first-child,
+.ap-month > :first-child {
+  border-radius: 8px 0 0 8px !important;
+}
+.ap-segment button:last-child,
+.ap-month > :last-child {
+  border-radius: 0 8px 8px 0 !important;
+}
+.ap-segment button + button,
+.ap-month > * + * {
+  margin-left: -1px;
+}
+
+/* Layout */
 .ap-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 .ap-editing {
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 460px);
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 480px);
 }
 .ap-plan {
   min-width: 0;
 }
+
+/* Calendar */
 .ap-calendar,
 .ap-calendar-labels {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .ap-calendar-labels span {
-  padding: 8px;
+  padding: 6px 8px;
   text-align: center;
+  color: #4b5b6d;
 }
 .ap-calendar {
   border-top: 1px solid #bbc8d6;
   border-left: 1px solid #bbc8d6;
 }
 .ap-day {
-  min-height: 132px;
-  padding: 6px;
+  min-height: 124px;
+  overflow: hidden;
+  padding: 4px 6px;
   background: #fff;
   border-right: 1px solid #bbc8d6;
   border-bottom: 1px solid #bbc8d6;
@@ -119,25 +204,115 @@
 .ap-outside {
   background: #e9edf3;
 }
+.ap-today {
+  background: #f1f6ff;
+  box-shadow: inset 0 3px 0 #2a64bf;
+}
 .ap .ap-day-number {
   border: 0;
   padding: 2px 8px;
   background: transparent;
 }
+.ap-today .ap-day-number {
+  font-weight: 700;
+  color: #1f4f99;
+}
+
+/* Cards */
 .ap .ap-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   text-align: left;
   width: 100%;
-  margin: 6px 0;
-  padding: 8px;
+  margin: 5px 0;
+  padding: 6px 8px;
   border-left: 4px solid #7588aa;
   background: #f2f5fa;
-  overflow-wrap: anywhere;
+  min-width: 0;
 }
-.ap-card span {
+.ap .ap-card[aria-current="true"] {
+  border-color: #2a64bf;
+  background: #e7efff;
+}
+.ap-card-meta {
+  font-size: 13px;
+  color: #4b5b6d;
+}
+.ap-card-title {
   font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ap-card-wide .ap-card-title {
+  font-size: 16px;
+  -webkit-line-clamp: 2;
+}
+.ap-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ap-chip {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e3e9f1;
+  color: #2d3d4f;
+  white-space: nowrap;
+}
+.ap-chip-review {
+  background: #efe5f8;
+  color: #5d3488;
+}
+.ap-chip-changes {
+  background: #fbeedd;
+  color: #7a4a12;
+}
+.ap-chip-planned {
+  background: #e1ecfc;
+  color: #1c4c8f;
+}
+.ap-chip-done,
+.ap-ch-published {
+  background: #e1f3e8;
+  color: #1d5b3a;
+}
+.ap-ch-scheduled {
+  background: #e1ecfc;
+  color: #1c4c8f;
+}
+.ap-ch-todo {
+  background: #fff3d6;
+  color: #6c4b00;
+}
+.ap-ch-skipped {
+  background: #eceff3;
+  color: #4a5562;
+  text-decoration: line-through;
+}
+.ap-card-channels {
+  font-size: 12px;
+  color: #34495e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.ap-day .ap-card-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-card-last {
+  font-size: 13px;
+  color: #34495e;
+  font-style: italic;
 }
 .ap .ap-status-planned {
   border-left-color: #2563bd;
@@ -150,25 +325,72 @@
 }
 .ap .ap-status-done {
   border-left-color: #238051;
+  opacity: 0.8;
 }
-.ap-unscheduled,
+.ap .ap-overdue {
+  border-left-color: #c0392b;
+  background: #fff1ef;
+}
+.ap .ap-overdue .ap-card-meta {
+  color: #9b2a1d;
+}
+.ap-card-image {
+  width: 100%;
+  max-width: 220px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* Agenda */
 .ap-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  gap: 6px;
 }
+.ap-group h2 {
+  margin: 14px 0 4px;
+  font-size: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.ap-group h2 span {
+  font-size: 13px;
+  font-weight: 400;
+  color: #4b5b6d;
+}
+.ap-group-overdue h2 {
+  color: #9b2a1d;
+}
+.ap-group .ap-card {
+  margin: 6px 0;
+}
+.ap-unscheduled {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  min-height: 48px;
+}
+.ap-empty {
+  color: #4b5b6d;
+}
+
+/* Editor */
 .ap-editor {
   min-width: 0;
   background: #fff;
-  padding: 18px;
+  padding: 16px 18px;
   border: 1px solid #bbc8d6;
   border-radius: 12px;
   align-self: start;
+  scroll-margin-top: 8px;
 }
-.ap-editor fieldset {
+.ap-editor > fieldset,
+.ap-editor fieldset[disabled] {
   padding: 0;
   border: 0;
   min-width: 0;
+  margin: 0;
 }
 .ap-editor textarea {
   resize: vertical;
@@ -177,7 +399,28 @@
 .ap-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 0 12px;
+}
+.ap .ap-channels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 10px;
+  margin: 6px 0;
+  padding: 4px 10px 6px;
+  border: 1px solid #d3dce6;
+  border-radius: 8px;
+}
+.ap-channels legend {
+  font-size: 14px;
+  color: #4b5b6d;
+  padding: 0 4px;
+}
+.ap-channels label {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.ap-channels select {
+  padding: 6px 8px;
 }
 .ap-delete {
   color: #8c1925 !important;
@@ -194,22 +437,39 @@
   background: #edf1f6;
   border-radius: 8px;
 }
+.ap-history {
+  margin-top: 10px;
+}
 .ap-history article {
-  border-top: 1px solid #bbc8d6;
-  padding: 16px 0;
+  border-top: 1px solid #d3dce6;
+  padding: 10px 0;
 }
 .ap-history time {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
   color: #526174;
 }
 .ap-history p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  margin: 4px 0 0;
+}
+.ap-history .ap-event {
+  font-size: 13px;
+  color: #526174;
+  padding: 6px 0;
+}
+.ap-history .ap-event time {
+  display: inline;
+  margin-right: 6px;
+}
+.ap-entry-change strong {
+  color: #7a4a12;
 }
 .ap-editor .ap-tools h2 {
   margin-right: auto;
 }
+
 @media (max-width: 1200px) {
   .ap-editing {
     grid-template-columns: minmax(0, 1fr);
@@ -218,49 +478,69 @@
     grid-row: 1;
   }
   .ap-day {
-    min-height: 120px;
+    min-height: 110px;
   }
 }
 @media (max-width: 650px) {
   .ap {
-    padding: 12px;
+    padding: 12px 10px 32px;
   }
   .ap h1 {
-    font-size: 24px;
+    font-size: 22px;
   }
-  .ap-calendar,
-  .ap-calendar-labels {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+  .ap-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ap .ap-stat {
+    padding: 6px 6px 6px 8px;
+    border-left-width: 3px;
+  }
+  .ap-stat strong {
+    font-size: 20px;
+  }
+  .ap-stat span {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .ap-toolbar select {
+    flex: 1 1 40%;
   }
   .ap-day {
     padding: 2px;
-    min-height: 85px;
+    min-height: 72px;
   }
-  .ap .ap-card {
-    padding: 4px;
-    font-size: 14px;
-    border-left-width: 2px;
-  }
-  .ap-card span {
-    font-size: 12px;
-  }
-  .ap-card strong {
+  .ap-calendar-labels span {
+    padding: 2px;
     font-size: 13px;
+  }
+  .ap .ap-day-number {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  /* Narrow calendar cells only show a coloured time marker; the list view has the details. */
+  .ap-calendar .ap-card {
+    padding: 2px 3px;
+    margin: 3px 0;
+    border-left-width: 3px;
+  }
+  .ap-calendar .ap-card-title,
+  .ap-calendar .ap-card-tags {
+    display: none;
+  }
+  .ap-calendar .ap-card-meta {
+    font-size: 11px;
   }
   .ap-fields {
     grid-template-columns: 1fr;
   }
-  .ap-calendar-labels span {
-    padding: 2px;
+  .ap .ap-channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ap-tools {
     gap: 8px;
   }
-}
-
-.ap-card-image {
-  width: 100%;
-  height: 70px;
-  object-fit: cover;
-  border-radius: 4px;
+  .ap-card-image {
+    max-width: none;
+  }
 }

@@ -477,11 +477,18 @@ export function SiteSidebar({ activeExternalId, activeSection, activeSubsection,
             <section className={`kb-area-group kb-area-group-${group.id}`} aria-labelledby={`kb-area-${group.id}`} key={group.id}>
               <h2 id={`kb-area-${group.id}`}>{group.label}</h2>
               {group.id === "learning" ? renderLearningItems(group.items) : (
-                <div>{group.items.filter((item) => item.id !== "resume" || canViewResume).map((item) => renderItem(item))}</div>
+                <div>
+                  {group.items.filter((item) => item.id !== "resume" || canViewResume).map((item) => renderItem(item))}
+                  {group.id === "career" && canViewResume && (
+                    <Link className="kb-nav-link" href="/admin" title="AI-планувальник">
+                      <span className="kb-nav-icon"><svg aria-hidden fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span>
+                      <span className="kb-nav-label">AI-планувальник</span>
+                    </Link>
+                  )}
+                </div>
               )}
             </section>
           ))}
-          {canViewResume && <Link className="kb-nav-link" href="/admin"><span className="kb-nav-label">Адмінка · AI-планувальник</span></Link>}
           <div className="kb-design-switcher-slot">
             <DesignModeSwitcher/>
           </div>
