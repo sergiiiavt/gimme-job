@@ -481,6 +481,7 @@ export function SiteSidebar({ activeExternalId, activeSection, activeSubsection,
               )}
             </section>
           ))}
+          {canViewResume && <Link className="kb-nav-link" href="/admin"><span className="kb-nav-label">Адмінка · AI-планувальник</span></Link>}
           <div className="kb-design-switcher-slot">
             <DesignModeSwitcher/>
           </div>

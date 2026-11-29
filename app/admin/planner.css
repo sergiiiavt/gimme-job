@@ -1,0 +1,266 @@
+.ap {
+  max-width: 1800px;
+  margin: auto;
+  padding: 24px;
+  color: #172b35;
+  background: #f3f6fa;
+  min-height: 100vh;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+.ap * {
+  box-sizing: border-box;
+}
+.ap h1 {
+  font-size: 30px;
+  margin: 6px 0;
+}
+.ap h2 {
+  font-size: 20px;
+}
+.ap h3 {
+  font-size: 18px;
+}
+.ap a {
+  color: #174e91;
+}
+.ap-header,
+.ap-tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ap-header {
+  justify-content: space-between;
+}
+.ap-header p {
+  margin: 0;
+  color: #4b5b6d;
+}
+.ap button,
+.ap input,
+.ap select,
+.ap textarea {
+  font: inherit;
+  max-width: 100%;
+  border: 1px solid #a4b3c4;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #172b35;
+  background: white;
+}
+.ap button {
+  cursor: pointer;
+}
+.ap button:hover,
+.ap button[aria-pressed="true"] {
+  border-color: #2a64bf;
+  background: #e7efff;
+}
+.ap button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ap :focus-visible {
+  outline: 3px solid #2a64bf;
+  outline-offset: 2px;
+}
+.ap label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0;
+}
+.ap-note {
+  border-left: 3px solid #2a64bf;
+  padding: 10px;
+  background: #e7efff;
+}
+.ap-error {
+  color: #8c1925;
+  background: #ffe8ec;
+  padding: 12px;
+}
+.ap-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 18px;
+}
+.ap-editing {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 460px);
+}
+.ap-plan {
+  min-width: 0;
+}
+.ap-calendar,
+.ap-calendar-labels {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.ap-calendar-labels span {
+  padding: 8px;
+  text-align: center;
+}
+.ap-calendar {
+  border-top: 1px solid #bbc8d6;
+  border-left: 1px solid #bbc8d6;
+}
+.ap-day {
+  min-height: 132px;
+  padding: 6px;
+  background: #fff;
+  border-right: 1px solid #bbc8d6;
+  border-bottom: 1px solid #bbc8d6;
+  min-width: 0;
+}
+.ap-outside {
+  background: #e9edf3;
+}
+.ap .ap-day-number {
+  border: 0;
+  padding: 2px 8px;
+  background: transparent;
+}
+.ap .ap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  border-left: 4px solid #7588aa;
+  background: #f2f5fa;
+  overflow-wrap: anywhere;
+}
+.ap-card span {
+  font-size: 14px;
+}
+.ap .ap-status-planned {
+  border-left-color: #2563bd;
+}
+.ap .ap-status-review {
+  border-left-color: #9060bd;
+}
+.ap .ap-status-changes {
+  border-left-color: #bd7625;
+}
+.ap .ap-status-done {
+  border-left-color: #238051;
+}
+.ap-unscheduled,
+.ap-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.ap-editor {
+  min-width: 0;
+  background: #fff;
+  padding: 18px;
+  border: 1px solid #bbc8d6;
+  border-radius: 12px;
+  align-self: start;
+}
+.ap-editor fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ap-editor textarea {
+  resize: vertical;
+  width: 100%;
+}
+.ap-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ap-delete {
+  color: #8c1925 !important;
+}
+.ap-assets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ap-assets img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  background: #edf1f6;
+  border-radius: 8px;
+}
+.ap-history article {
+  border-top: 1px solid #bbc8d6;
+  padding: 16px 0;
+}
+.ap-history time {
+  display: block;
+  font-size: 14px;
+  color: #526174;
+}
+.ap-history p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ap-editor .ap-tools h2 {
+  margin-right: auto;
+}
+@media (max-width: 1200px) {
+  .ap-editing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-editor {
+    grid-row: 1;
+  }
+  .ap-day {
+    min-height: 120px;
+  }
+}
+@media (max-width: 650px) {
+  .ap {
+    padding: 12px;
+  }
+  .ap h1 {
+    font-size: 24px;
+  }
+  .ap-calendar,
+  .ap-calendar-labels {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .ap-day {
+    padding: 2px;
+    min-height: 85px;
+  }
+  .ap .ap-card {
+    padding: 4px;
+    font-size: 14px;
+    border-left-width: 2px;
+  }
+  .ap-card span {
+    font-size: 12px;
+  }
+  .ap-card strong {
+    font-size: 13px;
+  }
+  .ap-fields {
+    grid-template-columns: 1fr;
+  }
+  .ap-calendar-labels span {
+    padding: 2px;
+  }
+  .ap-tools {
+    gap: 8px;
+  }
+}
+
+.ap-card-image {
+  width: 100%;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 4px;
+}
