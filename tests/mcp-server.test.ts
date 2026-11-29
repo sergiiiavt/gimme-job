@@ -118,7 +118,7 @@ test("server/discover advertises the supported revision, capabilities, caching a
   assert.equal(discovered.headers.get("cache-control"), "no-store");
 });
 
-test("tools/list exposes exactly the four GimmeJob tools as a cacheable complete result", async () => {
+test("tools/list exposes exactly the GimmeJob tools as a cacheable complete result", async () => {
   const body = result(await rpc("tools/list"));
   const tools = body.tools as Json[];
 
@@ -126,8 +126,17 @@ test("tools/list exposes exactly the four GimmeJob tools as a cacheable complete
   assert.equal(body.cacheScope, "public");
   assert.ok(Number.isInteger(body.ttlMs) && (body.ttlMs as number) > 0);
   assert.deepEqual(tools.map((tool) => tool.name), [...MCP_TOOL_NAMES]);
-  assert.deepEqual([...MCP_TOOL_NAMES], ["search_jobs", "get_interview_questions", "get_learning_progress", "analyze_vacancy"]);
+  assert.deepEqual([...MCP_TOOL_NAMES], ["search_jobs", "get_interview_questions", "get_learning_progress", "analyze_vacancy",
+    "planner_list", "planner_get", "planner_create", "planner_update", "planner_report"]);
   assert.ok(tools.every((tool) => (tool.inputSchema as Json).additionalProperties === false));
+});
+
+test("planner tools are routed through tools/call and refuse callers that are not the site owner", async () => {
+  const exchange = await rpc("tools/call", { name: "planner_list", arguments: {} });
+  const body = result(exchange);
+
+  assert.equal(body.isError, true);
+  assert.match(((body.content as Json[])[0].text as string), /багатокористувацькому/);
 });
 
 test("search_jobs degrades inside canonical RAG when Vectorize is unavailable", async () => {
