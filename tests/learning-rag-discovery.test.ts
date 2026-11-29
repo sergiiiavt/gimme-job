@@ -157,6 +157,16 @@ test("everyday AI review guidance is discoverable at its own section deep link",
   assert.ok(hit, "the practical guide must be retrievable through the canonical learning registry");
 });
 
+test("AI allowance calibration is discoverable through its canonical chapter and section", async () => {
+  const documents = staticRagDocuments();
+  const section = documents.find((item) => item.metadata.topic === "ai-models-and-usage"
+    && item.metadata.section === "personal-calibration-and-uncertainty" && item.metadata.language === "en");
+  assert.ok(section);
+  assert.equal(section.metadata.route, "/learn/llm");
+  const result = await searchRagDocuments(env as never, "Personal calibration and uncertainty", ["learning"], 8);
+  assert.ok(result.results.some((item) => item.sourcePath === "/learn/llm?topic=ai-models-and-usage&section=personal-calibration-and-uncertainty"));
+});
+
 test("under-construction topic catalogs do not leak placeholder pages into retrieval", () => {
   const documents = staticRagDocuments().filter((document) => document.kind === "learning");
 

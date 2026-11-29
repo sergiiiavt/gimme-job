@@ -164,3 +164,5 @@ Two lessons follow for QA. First, perception is not evidence: measure on your ow
 ## Summary
 
 A coding agent is the agent loop working on a repository with file, search and shell tools, so its permissions are an approval gate on your machine. Write the project's rules once, in an instructions file such as `AGENTS.md`, and enforce what matters through CI rather than through instructions alone. Give agents tasks with checkable results, keep decisions about correct behaviour for yourself, and review every test change for removed assertions, widened expectations, skips and truthiness checks. Treat productivity claims, including your own impression, as hypotheses to measure.
+
+For a task-based model and subscription-allowance comparison, see [AI models & usage](/learn/llm?topic=ai-models-and-usage).

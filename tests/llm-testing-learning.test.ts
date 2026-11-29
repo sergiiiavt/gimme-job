@@ -28,6 +28,7 @@ const expectedTopicIds = [
   "generative-ai-overview",
   "llm-foundations",
   "using-ai-reliably",
+  "ai-models-and-usage",
   "embeddings-similarity",
   "llm-application-anatomy",
   "prompts-as-artifacts",
