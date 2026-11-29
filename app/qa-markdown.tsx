@@ -84,6 +84,12 @@ function markdownLinkNode(href: string, label: string, key: string): ReactNode |
   );
 }
 
+function inlineTextWithBreaks(value: string, key: string): ReactNode[] {
+  return value.split(/<br\s*\/?>/i).flatMap((part, index) => (
+    index === 0 ? [part] : [<br key={`${key}-${index}`}/>, part]
+  ));
+}
+
 function parseInline(value: string): ReactNode[] {
   const pattern = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*([^*]+)\*/g;
   const output: ReactNode[] = [];
@@ -92,7 +98,7 @@ function parseInline(value: string): ReactNode[] {
   let key = 0;
 
   while ((match = pattern.exec(value)) !== null) {
-    if (match.index > lastIndex) output.push(value.slice(lastIndex, match.index));
+    if (match.index > lastIndex) output.push(...inlineTextWithBreaks(value.slice(lastIndex, match.index), `text-${key++}`));
     if (match[1]) output.push(<strong key={`strong-${key++}`}>{match[1]}</strong>);
     else if (match[2]) output.push(<code key={`code-${key++}`}>{match[2]}</code>);
     else if (match[3] && match[4]) {
@@ -102,7 +108,7 @@ function parseInline(value: string): ReactNode[] {
     lastIndex = pattern.lastIndex;
   }
 
-  if (lastIndex < value.length) output.push(value.slice(lastIndex));
+  if (lastIndex < value.length) output.push(...inlineTextWithBreaks(value.slice(lastIndex), `text-${key++}`));
   return output;
 }
 
