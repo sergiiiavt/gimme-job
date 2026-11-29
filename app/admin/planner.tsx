@@ -410,9 +410,10 @@ function CalendarView({ controller }: Readonly<{ controller: Controller }>) {
 }
 
 function AgendaView({ controller }: Readonly<{ controller: Controller }>) {
-  const { visible, now, quick, statusFilter } = controller;
-  // An explicit filter (for example "Готово") should show matching tasks from any day.
-  const groups = quick || statusFilter !== "all"
+  const { visible, now, quick, statusFilter, filter } = controller;
+  // An explicit filter (a type such as "Відповіді", or a status such as "Готово") shows
+  // matching tasks from any day, including finished ones from previous days.
+  const groups = quick || statusFilter !== "all" || filter !== "all"
     ? [{ key: "all", label: "Знайдено", tasks: visible.slice().sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)) }]
     : agendaGroups(visible, now);
   const shown = groups.filter((g) => g.tasks.length > 0);
