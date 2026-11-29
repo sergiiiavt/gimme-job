@@ -17,11 +17,14 @@ function snapshot() {
   try { return window.localStorage.getItem(allowanceStorageKey); } catch { return null; }
 }
 const serverSnapshot = () => null;
+const clientReady = () => true;
+const serverReady = () => false;
 
 export default function AiModelReference({ language }: Readonly<{ language: "en" | "uk" }>) {
   const uk = language === "uk";
   const t = (en: string, ua: string) => uk ? ua : en;
   const saved = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [sessionSamples, setSessionSamples] = useState<AllowanceSample[] | null>(null);
   const samples = sessionSamples ?? readAllowanceSamples(saved);
   const [scope, setScope] = useState<AllowanceScope>({ provider: "gpt", plan: "Plus", surface: "Work", speed: "Standard", window: "five-hour", task: "bug-fix" });
@@ -83,7 +86,7 @@ export default function AiModelReference({ language }: Readonly<{ language: "en"
   }
 
   const format = (value: number) => new Intl.NumberFormat(uk ? "uk-UA" : "en", { maximumFractionDigits: 1 }).format(value);
-  const points = (value: number) => `${format(value)} ${t("pp", "в. п.")}`;
+  const points = (value: number) => `${value > 0 && value < 0.1 ? `<${format(0.1)}` : format(value)} ${t("pp", "в. п.")}`;
 
   return <section className="ai-model-reference" aria-label={t("AI models and allowance comparison", "Порівняння моделей AI та витрат ліміту")}>
     <header>
@@ -92,7 +95,7 @@ export default function AiModelReference({ language }: Readonly<{ language: "en"
       <p>{t("Compare the allowance used by completed tasks. Personal estimates use your meter readings; current models have no prefilled percentage.", "Порівнюйте витрати ліміту на завершені задачі. Особисті оцінки використовують ваші показники; для поточних моделей немає наперед заданих відсотків.")}</p>
     </header>
 
-    <div className="ai-reference-tabs" aria-label={t("Provider", "Постачальник")}>
+    <div className="ai-reference-tabs" role="group" aria-label={t("Provider", "Постачальник")}>
       {(["gpt", "claude"] as const).map((provider) => <button key={provider} type="button" aria-pressed={scope.provider === provider} onClick={() => changeProvider(provider)}>{provider === "gpt" ? "GPT" : "Claude"}</button>)}
     </div>
     <details>
@@ -142,7 +145,8 @@ export default function AiModelReference({ language }: Readonly<{ language: "en"
           <label>{t("Tasks attempted", "Спроб задач")}<input name="attempts" type="number" min="1" max="1000" step="1" defaultValue="1" required /></label>
           <label>{t("Tasks completed", "Завершених задач")}<input name="completed" type="number" min="0" max="1000" step="1" defaultValue="1" required /></label>
         </div>
-        <button type="submit">{t("Add observation", "Додати спостереження")}</button>
+        <button type="submit" disabled={!ready}>{t("Add observation", "Додати спостереження")}</button>
+        <noscript>{t("JavaScript is required to calculate and save observations locally.", "Для локального розрахунку та збереження спостережень потрібен JavaScript.")}</noscript>
       </fieldset>
     </form>
     <p role="status">{message}</p>

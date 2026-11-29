@@ -3,6 +3,7 @@ import test from "node:test";
 import { register } from "tsx/esm/api";
 import React, { act } from "react";
 import { Window } from "happy-dom";
+import { renderToStaticMarkup } from "react-dom/server";
 
 register();
 globalThis.React = React;
@@ -15,6 +16,12 @@ const sample = (overrides = {}) => ({
   id: "example", provider: "gpt", plan: "Plus", surface: "Work", speed: "Standard", window: "five-hour",
   task: "bug-fix", model: "gpt-6.2-sol", effort: "Medium", before: 10, after: 40,
   attempts: 12, completed: 10, recordedAt: "2026-11-29T10:00:00.000Z", ...overrides,
+});
+
+test("server-rendered forms cannot submit meter readings before hydration", () => {
+  const html = renderToStaticMarkup(React.createElement(AiModelReference, { language: "en" }));
+  assert.match(html, /<button type="submit" disabled="">Add observation<\/button>/);
+  assert.match(html, /<noscript>JavaScript is required/);
 });
 
 test("completed-task rates retain failed attempts and separate rounding uncertainty from future capacity", () => {

@@ -29,6 +29,7 @@
 .ai-model-reference fieldset button { margin-top: 16px; }
 .ai-model-reference details { border-top: 1px solid #dfe4df; margin-top: 18px; padding-top: 16px; }
 .ai-model-reference summary { cursor: pointer; font-weight: 650; }
+.ai-model-reference details:not([open]) > :not(summary) { display: none; }
 .ai-reference-empty { background: #f3f7f2; border-radius: 8px; padding: 14px; }
 .ai-reference-table { margin: 16px 0; min-width: 0; }
 .ai-reference-table table { border-collapse: collapse; font-size: .875rem; table-layout: fixed; width: 100%; }
