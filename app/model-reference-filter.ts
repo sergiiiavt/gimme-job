@@ -25,7 +25,7 @@ export const defaultModelReferenceSelection: readonly string[] = [
 const modelRow = /^\| ((GPT|Claude)[^|]*?) \|/;
 
 function rowModel(line: string): Readonly<{ id: string; provider: ModelProvider }> | undefined {
-  const match = line.match(modelRow);
+  const match = modelRow.exec(line);
   if (!match) return undefined;
   return { id: match[1].split(" · ")[0].trim(), provider: match[2] as ModelProvider };
 }
@@ -95,4 +95,65 @@ export function filterModelReferenceMarkdown(
   }
 
   return output.join("\n");
+}
+
+/** Reads a saved selection; anything missing, malformed or stale gives the defaults. */
+export function parseModelSelection(raw: string | null, models: readonly ModelReferenceModel[]): readonly string[] {
+  if (raw === null) return defaultModelReferenceSelection;
+  try {
+    const saved: unknown = JSON.parse(raw);
+    return Array.isArray(saved) ? normalizeModelSelection(saved, models) : defaultModelReferenceSelection;
+  } catch {
+    return defaultModelReferenceSelection;
+  }
+}
+
+/** Adds or removes one model and returns the selection in table order. */
+export function toggleModelSelection(selection: readonly string[], id: string, models: readonly ModelReferenceModel[]): string[] {
+  const next = new Set(selection);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return models.filter((model) => next.has(model.id)).map((model) => model.id);
+}
+
+export function isDefaultModelSelection(selection: readonly string[]) {
+  const selected = new Set(selection);
+  return selected.size === defaultModelReferenceSelection.length && defaultModelReferenceSelection.every((id) => selected.has(id));
+}
+
+type SelectionStorage = Pick<Storage, "getItem" | "setItem">;
+
+/**
+ * Remembers the selection for this tab and, when the browser allows it, across visits. The tab's
+ * own choice wins so the picker keeps working when storage is unavailable.
+ */
+export function createModelSelectionStore(storage: () => SelectionStorage, storageKey: string) {
+  let sessionChoice: string | null = null;
+  const listeners = new Set<() => void>();
+
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    read(): string | null {
+      if (sessionChoice !== null) return sessionChoice;
+      try {
+        return storage().getItem(storageKey);
+      } catch {
+        return null;
+      }
+    },
+    write(selection: readonly string[]) {
+      sessionChoice = JSON.stringify(selection);
+      try {
+        storage().setItem(storageKey, sessionChoice);
+      } catch {
+        // Not remembering the choice across visits is acceptable.
+      }
+      for (const listener of listeners) listener();
+    },
+  };
 }

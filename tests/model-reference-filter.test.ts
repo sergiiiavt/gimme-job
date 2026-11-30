@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  createModelSelectionStore,
   defaultModelReferenceSelection,
   filterModelReferenceMarkdown,
+  isDefaultModelSelection,
   modelReferenceModels,
   normalizeModelSelection,
+  parseModelSelection,
+  toggleModelSelection,
 } from "../app/model-reference-filter.ts";
 
 const chapter = (language: "en" | "uk") => readFileSync(
@@ -55,4 +59,39 @@ test("a saved selection keeps known models only and falls back to the defaults",
   const models = modelReferenceModels(chapter("en"));
   assert.deepEqual(normalizeModelSelection(["Claude Fable 5.2", "GPT-6 Luna", "GPT-9", 7], models), ["GPT-6 Luna", "Claude Fable 5.2"]);
   assert.deepEqual(normalizeModelSelection(["retired model"], models), [...defaultModelReferenceSelection]);
+});
+
+test("saved selections parse safely and toggling keeps table order", () => {
+  const models = modelReferenceModels(chapter("en"));
+  assert.deepEqual(parseModelSelection(null, models), defaultModelReferenceSelection);
+  assert.deepEqual(parseModelSelection("not json", models), defaultModelReferenceSelection);
+  assert.deepEqual(parseModelSelection("{\"a\":1}", models), defaultModelReferenceSelection);
+  assert.deepEqual(parseModelSelection("[\"Claude Fable 5.2\",\"GPT-6 Luna\"]", models), ["GPT-6 Luna", "Claude Fable 5.2"]);
+
+  const added = toggleModelSelection(defaultModelReferenceSelection, "GPT-6 Luna", models);
+  assert.deepEqual(added, ["GPT-6 Luna", ...defaultModelReferenceSelection]);
+  assert.equal(isDefaultModelSelection(added), false);
+  assert.equal(isDefaultModelSelection(toggleModelSelection(added, "GPT-6 Luna", models)), true);
+});
+
+test("the selection store remembers the choice and survives unavailable storage", () => {
+  const saved = new Map<string, string>();
+  const store = createModelSelectionStore(() => ({
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => void saved.set(key, value),
+  }), "models");
+  let notified = 0;
+  const unsubscribe = store.subscribe(() => { notified += 1; });
+  assert.equal(store.read(), null);
+  store.write(["GPT-6 Luna"]);
+  assert.equal(saved.get("models"), "[\"GPT-6 Luna\"]");
+  assert.equal(store.read(), "[\"GPT-6 Luna\"]");
+  unsubscribe();
+  store.write(["Claude Opus 5.5"]);
+  assert.equal(notified, 1);
+
+  const blocked = createModelSelectionStore(() => { throw new Error("storage disabled"); }, "models");
+  assert.equal(blocked.read(), null);
+  blocked.write(["Claude Haiku 5.5"]);
+  assert.equal(blocked.read(), "[\"Claude Haiku 5.5\"]");
 });
