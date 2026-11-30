@@ -14,7 +14,7 @@ import {
 } from "./model-reference-filter";
 import styles from "./qa-fundamentals-page.module.css";
 
-const providers: readonly ModelProvider[] = ["GPT", "Claude"];
+const providers: readonly ModelProvider[] = ["Claude", "GPT"];
 const selectionStore = createModelSelectionStore(() => window.localStorage, "gimmejob:model-reference-selection");
 
 /**

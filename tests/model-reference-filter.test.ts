@@ -24,8 +24,8 @@ test("the picker lists every model once, per provider, in table order", () => {
   for (const language of ["en", "uk"] as const) {
     const models = modelReferenceModels(chapter(language));
     assert.deepEqual(models.map((model) => model.id), [
-      "GPT-6 Luna", "GPT-6.1 Terra", "GPT-6.1 Sol", "GPT-6.2 Sol", "GPT-6.2 Astra",
       "Claude Haiku 5.5", "Claude Sonnet 5.5", "Claude Opus 5.5", "Claude Fable 5.2",
+      "GPT-6 Luna", "GPT-6.1 Terra", "GPT-6.1 Sol", "GPT-6.2 Sol", "GPT-6.2 Astra",
     ]);
     assert.equal(models.find((model) => model.id === "GPT-6.2 Sol")?.label, "6.2 Sol");
     assert.equal(models.find((model) => model.id === "Claude Opus 5.5")?.label, "Opus 5.5");
@@ -59,7 +59,7 @@ test("unselected models disappear and an empty provider shows a note instead of 
 
 test("a saved selection keeps known models only and falls back to the defaults", () => {
   const models = modelReferenceModels(chapter("en"));
-  assert.deepEqual(normalizeModelSelection(["Claude Fable 5.2", "GPT-6 Luna", "GPT-9", 7], models), ["GPT-6 Luna", "Claude Fable 5.2"]);
+  assert.deepEqual(normalizeModelSelection(["GPT-6 Luna", "Claude Fable 5.2", "GPT-9", 7], models), ["Claude Fable 5.2", "GPT-6 Luna"]);
   assert.deepEqual(normalizeModelSelection(["retired model"], models), [...defaultModelReferenceSelection]);
 });
 
@@ -68,10 +68,10 @@ test("saved selections parse safely and toggling keeps table order", () => {
   assert.deepEqual(parseModelSelection(null, models), defaultModelReferenceSelection);
   assert.deepEqual(parseModelSelection("not json", models), defaultModelReferenceSelection);
   assert.deepEqual(parseModelSelection("{\"a\":1}", models), defaultModelReferenceSelection);
-  assert.deepEqual(parseModelSelection("[\"Claude Fable 5.2\",\"GPT-6 Luna\"]", models), ["GPT-6 Luna", "Claude Fable 5.2"]);
+  assert.deepEqual(parseModelSelection("[\"GPT-6 Luna\",\"Claude Fable 5.2\"]", models), ["Claude Fable 5.2", "GPT-6 Luna"]);
 
   const added = toggleModelSelection(defaultModelReferenceSelection, "GPT-6 Luna", models);
-  assert.deepEqual(added, ["GPT-6 Luna", ...defaultModelReferenceSelection]);
+  assert.deepEqual(added, ["Claude Sonnet 5.5", "Claude Opus 5.5", "GPT-6 Luna", "GPT-6.2 Sol", "GPT-6.2 Astra"]);
   assert.equal(isDefaultModelSelection(added), false);
   assert.equal(isDefaultModelSelection(toggleModelSelection(added, "GPT-6 Luna", models)), true);
 });
