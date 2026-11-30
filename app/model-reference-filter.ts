@@ -16,10 +16,10 @@ export type ModelReferenceModel = Readonly<{
 
 /** Most-used models shown before the reader changes anything: the everyday and top included pair per provider. */
 export const defaultModelReferenceSelection: readonly string[] = [
-  "GPT-6.2 Sol",
-  "GPT-6.2 Astra",
   "Claude Sonnet 5.5",
   "Claude Opus 5.5",
+  "GPT-6.2 Sol",
+  "GPT-6.2 Astra",
 ];
 
 const modelRow = /^\| ((GPT|Claude)[^|]*?) \|/;
