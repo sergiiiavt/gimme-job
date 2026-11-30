@@ -9,6 +9,8 @@ import { chapterSourcesLabel } from "./source-count-label";
 import MarkdownDocument, { extractMarkdownHeadings, markdownSlug } from "./qa-markdown";
 import { SiteSidebar, type SiteSection } from "./site-navigation";
 import { localizedLabel, topicNavigationItems, topicSectionNavigation } from "./topic-learning-navigation";
+import { filterModelReferenceMarkdown, modelReferenceModels } from "./model-reference-filter";
+import ModelReferencePicker, { useModelReferenceSelection } from "./model-reference-picker";
 import styles from "./qa-fundamentals-page.module.css";
 
 type SiteMode = "public" | "personal";
@@ -64,6 +66,7 @@ type TopicLearningPageProps = Readonly<{
 }>;
 
 const sourceSectionIds = new Set(["sources", "references", "джерела"]);
+const modelReferenceTopicId = "ai-models-and-usage";
 
 function stripSourceSections(markdown: string) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
@@ -219,10 +222,16 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
       .filter((source): source is TopicLearningSource => Boolean(source));
   }, [catalog.sources, topic.sourceIds]);
   const hasSourceRegistry = topicSources.length > 0;
-  const renderedMarkdown = useMemo(
-    () => hasSourceRegistry ? stripSourceSections(markdown) : markdown,
-    [hasSourceRegistry, markdown],
-  );
+  const isModelReference = topic.id === modelReferenceTopicId;
+  const models = useMemo(() => isModelReference ? modelReferenceModels(topic.markdown) : [], [isModelReference, topic.markdown]);
+  const [modelSelection, setModelSelection] = useModelReferenceSelection(models);
+  const renderedMarkdown = useMemo(() => {
+    const visible = hasSourceRegistry ? stripSourceSections(markdown) : markdown;
+    if (!isModelReference) return visible;
+    return filterModelReferenceMarkdown(visible, new Set(modelSelection), (provider) => uk
+      ? `Не вибрано жодної моделі ${provider}. Позначте її вгорі сторінки.`
+      : `No ${provider} model selected. Tick one at the top of the page.`);
+  }, [hasSourceRegistry, isModelReference, markdown, modelSelection, uk]);
   const { headings, headingIdOverrides } = useMemo(() => {
     const canonicalMarkdown = hasSourceRegistry ? stripSourceSections(topic.markdown) : topic.markdown;
     return topicSectionNavigation(
@@ -238,8 +247,11 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
         title={uk ? catalog.titleUk : catalog.title}
       />
 
-      <div className={`${styles.layout}${topic.id === "ai-models-and-usage" ? ` ${styles.modelComparisonLayout}` : ""}`}>
+      <div className={`${styles.layout}${isModelReference ? ` ${styles.modelComparisonLayout}` : ""}`}>
         <div className={styles.document}>
+          {isModelReference && (
+            <ModelReferencePicker language={language} models={models} onChange={setModelSelection} selection={modelSelection}/>
+          )}
           <article className={styles.article} data-topic={topic.id}>
             <MarkdownDocument headingIdOverrides={headingIdOverrides} markdown={renderedMarkdown}/>
           </article>
