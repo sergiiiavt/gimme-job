@@ -9,7 +9,7 @@ import { chapterSourcesLabel } from "./source-count-label";
 import MarkdownDocument, { extractMarkdownHeadings, markdownSlug } from "./qa-markdown";
 import { SiteSidebar, type SiteSection } from "./site-navigation";
 import { localizedLabel, topicNavigationItems, topicSectionNavigation } from "./topic-learning-navigation";
-import { filterModelReferenceMarkdown, modelReferenceModels } from "./model-reference-filter";
+import { filterModelReferenceMarkdown, formatModelReferenceColumns, modelReferenceModels } from "./model-reference-filter";
 import ModelReferencePicker, { useModelReferenceSelection } from "./model-reference-picker";
 import styles from "./qa-fundamentals-page.module.css";
 
@@ -228,10 +228,11 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
   const renderedMarkdown = useMemo(() => {
     const visible = hasSourceRegistry ? stripSourceSections(markdown) : markdown;
     if (!isModelReference) return visible;
-    return filterModelReferenceMarkdown(visible, new Set(modelSelection), (provider) => uk
+    const filtered = filterModelReferenceMarkdown(visible, new Set(modelSelection), (provider) => uk
       ? `Не вибрано жодної моделі ${provider}. Позначте її вгорі сторінки.`
       : `No ${provider} model selected. Tick one at the top of the page.`);
-  }, [hasSourceRegistry, isModelReference, markdown, modelSelection, uk]);
+    return formatModelReferenceColumns(filtered, language);
+  }, [hasSourceRegistry, isModelReference, language, markdown, modelSelection, uk]);
   const { headings, headingIdOverrides } = useMemo(() => {
     const canonicalMarkdown = hasSourceRegistry ? stripSourceSections(topic.markdown) : topic.markdown;
     return topicSectionNavigation(

@@ -157,3 +157,32 @@ export function createModelSelectionStore(storage: () => SelectionStorage, stora
     },
   };
 }
+
+const firstColumnHeader = /^\| (Model · effort|Модель · міркування) \|/;
+
+/** "GPT-6.2 Sol" → ["GPT", "6.2", "**Sol**"]; "Claude Opus 5.5" → ["Claude", "**Opus**", "5.5"]. */
+function nameLines(id: string, provider: ModelProvider) {
+  const words = (provider === "GPT" ? id.replace(/^GPT-/, "GPT ") : id).split(" ");
+  return words.map((word, index) => index > 0 && !/^\d/.test(word) ? `**${word}**` : word);
+}
+
+/**
+ * Narrows the first table column for the page: one word of the model name per line, then the
+ * effort on its own labeled line, then any note such as "(older option)".
+ */
+export function formatModelReferenceColumns(markdown: string, language: "en" | "uk"): string {
+  const effortLabel = language === "uk" ? "Рівень" : "Effort";
+  return markdown.split("\n").map((line) => {
+    const header = firstColumnHeader.exec(line);
+    if (header) return line.replace(header[0], `| ${language === "uk" ? "Модель" : "Model"} |`);
+
+    const model = rowModel(line);
+    if (!model) return line;
+    const cell = line.split(" | ")[0].slice(2);
+    const [, effortAndNote = ""] = cell.split(" · ");
+    const note = /\s+(\([^)]+\))$/.exec(effortAndNote);
+    const effort = note ? effortAndNote.slice(0, note.index) : effortAndNote;
+    const lines = [...nameLines(model.id, model.provider), `${effortLabel}: ${effort}`, ...(note ? [note[1]] : [])];
+    return `| ${lines.join("<br>")}${line.slice(2 + cell.length)}`;
+  }).join("\n");
+}

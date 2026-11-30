@@ -785,11 +785,15 @@
   overflow-wrap: break-word;
   padding: 10px 8px;
 }
-.article[data-topic="ai-models-and-usage"] th:first-child { width: 20%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(2) { width: 10%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(3) { width: 16%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(4) { width: 27%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(5) { width: 27%; }
+.article[data-topic="ai-models-and-usage"] th:first-child { width: 11%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(2) { width: 9%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(3) { width: 9%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(4) { width: 35.5%; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(5) { width: 35.5%; }
+.article[data-topic="ai-models-and-usage"] :is(th, td):nth-child(-n + 3) {
+  font-size: 13px;
+  line-height: 1.4;
+}
 
 .article[data-topic="ai-models-and-usage"] td:nth-child(4) { background: #f1f8f2; }
 .article[data-topic="ai-models-and-usage"] th:nth-child(4) { background: #e5f1e7; }

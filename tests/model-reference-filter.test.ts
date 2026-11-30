@@ -5,6 +5,7 @@ import {
   createModelSelectionStore,
   defaultModelReferenceSelection,
   filterModelReferenceMarkdown,
+  formatModelReferenceColumns,
   isDefaultModelSelection,
   modelReferenceModels,
   normalizeModelSelection,
@@ -94,4 +95,19 @@ test("the selection store remembers the choice and survives unavailable storage"
   assert.equal(blocked.read(), null);
   blocked.write(["Claude Haiku 5.5"]);
   assert.equal(blocked.read(), "[\"Claude Haiku 5.5\"]");
+});
+
+test("the first column puts each name word and the effort on its own line", () => {
+  const en = formatModelReferenceColumns(chapter("en"), "en");
+  const uk = formatModelReferenceColumns(chapter("uk"), "uk");
+  assert.match(en, /^\| Claude<br>\*\*Sonnet\*\*<br>5\.5<br>Effort: High \| /m);
+  assert.match(en, /^\| GPT<br>6\.1<br>\*\*Sol\*\*<br>Effort: Medium<br>\(older option\) \| /m);
+  assert.match(en, /^\| GPT<br>6\.2<br>\*\*Astra\*\*<br>Effort: Extra High \/ Max \| /m);
+  assert.match(uk, /^\| Claude<br>\*\*Fable\*\*<br>5\.2<br>Рівень: Medium \| /m);
+  assert.match(en, /^\| Model \| Usage \| API example \|/m);
+  assert.match(uk, /^\| Модель \| Витрати ліміту \| Приклад API \|/m);
+
+  const cells = (markdown: string) => modelRows(markdown).map((row) => row.split(" | ").slice(1).join(" | "));
+  assert.deepEqual(cells(en), cells(chapter("en")), "only the first column changes");
+  assert.equal(modelRows(en).length, modelRows(chapter("en")).length);
 });
