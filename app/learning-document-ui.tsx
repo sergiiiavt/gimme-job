@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { contentHref } from "./content-deep-links";
 import styles from "./qa-fundamentals-page.module.css";
@@ -134,8 +134,10 @@ export function LearningPager<T>({ ariaLabel, language, labelFor, next, onSelect
   );
 }
 
-export function LearningRail({ headings, language, languages = ["en", "uk"], onLanguageChange, showSourceRegistry = true }: {
+export function LearningRail({ headings, language, languages = ["en", "uk"], leading, onLanguageChange, showSourceRegistry = true }: {
   headings: LearningTocHeading[];
+  /** Optional page-specific block shown first in the rail, such as the model picker. */
+  leading?: ReactNode;
   language: LearningLanguage;
   languages?: LearningLanguage[];
   onLanguageChange: (language: LearningLanguage) => void;
@@ -344,6 +346,7 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
 
   return (
     <aside className={styles.rail} aria-label={language === "uk" ? "Навігація навчального матеріалу" : "Learning material navigation"}>
+      {leading}
       {languages.length > 1 && (
         <section className={styles.language} aria-label={language === "uk" ? "Мова матеріалу" : "Material language"}>
           <span>{language === "uk" ? "Мова" : "Language"}</span>

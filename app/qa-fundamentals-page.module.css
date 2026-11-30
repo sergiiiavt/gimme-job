@@ -755,19 +755,58 @@
   grid-column: 1;
   grid-row: 2;
 }
+/* One row of three blocks above the tables: models, on this page, language. Sized by the
+   chapter's own width (container query), so the side navigation does not break the row. */
+:global(.kb-content) .layout.modelComparisonLayout {
+  container-type: inline-size;
+}
 .modelComparisonLayout .rail {
+  align-items: stretch;
   display: grid !important;
   grid-column: 1;
   grid-row: 1;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   position: static;
 }
+.modelComparisonLayout .rail > * {
+  margin: 0;
+  min-width: 0;
+}
+.modelComparisonLayout .modelPicker { order: 1; }
+.modelComparisonLayout .toc { order: 2; }
+.modelComparisonLayout .toc a { padding-bottom: 5px; padding-top: 5px; }
 .modelComparisonLayout .language {
   max-width: none;
+  order: 3;
 }
-@media (max-width: 610px) {
+.modelComparisonLayout .language div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.modelComparisonLayout .language button {
+  font-size: 11px;
+  min-height: 32px;
+}
+@container (min-width: 560px) {
   .modelComparisonLayout .rail {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+  .modelComparisonLayout .modelPicker {
+    grid-column: 1 / -1;
+  }
+  .modelComparisonLayout .language div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .modelComparisonLayout .toc nav {
+    column-gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 900px) {
+  .modelComparisonLayout .rail {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.1fr) 104px;
+  }
+  .modelComparisonLayout .modelPicker {
+    grid-column: auto;
   }
 }
 .article[data-topic="ai-models-and-usage"] {
@@ -820,9 +859,9 @@
   border: 1px solid #dfe4df;
   border-radius: 11px;
   display: grid;
+  align-content: start;
   gap: 10px;
-  margin-bottom: 14px;
-  padding: 14px 16px;
+  padding: 16px;
 }
 .modelPickerHeader {
   align-items: center;
@@ -833,7 +872,7 @@
 }
 .modelPickerHeader > span {
   color: #77847d;
-  font-size: 10px;
+  font-size: 8px;
   font-weight: 750;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -848,9 +887,9 @@
   border-radius: 6px;
   color: #2f714e;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 750;
+  padding: 5px 9px;
 }
 .modelPickerHeader button:hover:not(:disabled) {
   background: #e7ece8;
@@ -872,7 +911,7 @@
 .modelPickerGroup legend {
   color: #26362e;
   float: left;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 750;
   margin-right: 4px;
   min-width: 52px;
@@ -883,7 +922,7 @@
   color: #26362e;
   cursor: pointer;
   display: inline-flex;
-  font-size: 14px;
+  font-size: 12px;
   gap: 6px;
   white-space: nowrap;
 }

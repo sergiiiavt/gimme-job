@@ -250,9 +250,6 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
 
       <div className={`${styles.layout}${isModelReference ? ` ${styles.modelComparisonLayout}` : ""}`}>
         <div className={styles.document}>
-          {isModelReference && (
-            <ModelReferencePicker language={language} models={models} onChange={setModelSelection} selection={modelSelection}/>
-          )}
           <article className={styles.article} data-topic={topic.id}>
             <MarkdownDocument headingIdOverrides={headingIdOverrides} markdown={renderedMarkdown}/>
           </article>
@@ -274,6 +271,9 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
         </div>
         <LearningRail
           headings={headings}
+          leading={isModelReference ? (
+            <ModelReferencePicker language={language} models={models} onChange={setModelSelection} selection={modelSelection}/>
+          ) : undefined}
           showSourceRegistry={hasSourceRegistry}
           language={language}
           languages={["en", "uk"]}
