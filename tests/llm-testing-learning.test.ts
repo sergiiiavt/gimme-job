@@ -161,6 +161,9 @@ test("the model reference separates providers with bilingual usage, money and tr
     identities.push(rows);
   }
   assert.deepEqual(identities[0], identities[1], "models, efforts and prices agree across languages");
+  for (const model of ["GPT-6 Luna", "GPT-6.2 Astra", "Claude Haiku 5.5", "Claude Fable 5.2"]) {
+    assert.ok(identities[0].some((row) => row.startsWith(model)), `${model} spans the provider's range`);
+  }
 });
 
 test("chapters are study material, not a learning plan: no practice, exercise or capstone sections", () => {
