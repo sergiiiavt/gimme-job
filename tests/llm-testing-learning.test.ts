@@ -152,7 +152,7 @@ test("the model reference separates providers with bilingual usage, money and tr
         assert.match(cells[3], /^\$\d+\.\d+$/, "a numeric API cost example");
         for (const cell of cells.slice(4, 6)) {
           const points = cell.split("<br>");
-          assert.equal(points.length, 5, "strengths and weaknesses have five separate lines");
+          assert.equal(points.length, 6, "strengths and weaknesses have six separate lines");
           assert.ok(points.every((point: string) => /^\*\*[^*]+:\*\* .+/.test(point)), "each line starts with a bold category and colon");
         }
         rows.push(`${cells[1].replace(/\s+\([^)]+\)$/, "")}:${cells[3]}`);
