@@ -18,7 +18,7 @@ const chapter = (language: "en" | "uk") => readFileSync(
   "utf8",
 );
 const modelRows = (markdown: string) => markdown.split("\n").filter((line) => /^\| (GPT|Claude)/.test(line));
-const note = (provider: string) => `No ${provider} model selected.`;
+const note = (provider: string | null) => `No ${provider ?? "any"} model selected.`;
 
 test("the picker lists every model once, per provider, in table order", () => {
   for (const language of ["en", "uk"] as const) {
@@ -41,15 +41,16 @@ test("the default view keeps the most-used models of both providers", () => {
   const filtered = filterModelReferenceMarkdown(chapter("en"), new Set(defaultModelReferenceSelection), note);
   const rows = modelRows(filtered);
   assert.ok(rows.length > 0 && rows.length < modelRows(chapter("en")).length, "the default view is shorter");
-  assert.ok(rows.every((row) => defaultModelReferenceSelection.some((id) => row.startsWith(`| ${id} · `))));
-  assert.equal((filtered.match(/^\| ---/gm) ?? []).length, 2, "both tables keep their header");
+  assert.ok(rows.every((row) => defaultModelReferenceSelection.some((id) => row.startsWith(`| ${id} · `) || row.startsWith(`| ${id} |`))));
+  assert.equal((filtered.match(/^\| ---/gm) ?? []).length, 3, "every table keeps its header");
 });
 
 test("unselected models disappear and an empty provider shows a note instead of a bare table", () => {
   const filtered = filterModelReferenceMarkdown(chapter("en"), new Set(["Claude Haiku 5.5"]), note);
-  assert.deepEqual(modelRows(filtered).map((row) => row.split(" | ")[0]), ["| Claude Haiku 5.5 · Low"]);
+  assert.deepEqual(modelRows(filtered).map((row) => row.split(" | ")[0]), ["| Claude Haiku 5.5 · Low", "| Claude Haiku 5.5"]);
   assert.match(filtered, /^\*No GPT model selected\.\*$/m);
-  assert.equal((filtered.match(/^\| ---/gm) ?? []).length, 1);
+  assert.equal((filtered.match(/^\| ---/gm) ?? []).length, 2, "the Claude and task-cost tables remain");
+  assert.match(filterModelReferenceMarkdown(chapter("en"), new Set(), note), /^\*No any model selected\.\*$/m, "the mixed table has a provider-neutral note");
   assert.match(filtered, /^## GPT$/m, "section headings and navigation stay in place");
 
   const everything = modelReferenceModels(chapter("uk")).map((model) => model.id);
@@ -104,8 +105,9 @@ test("the first column puts each name word and the effort on its own line", () =
   assert.match(en, /^\| GPT<br>6\.1<br>\*\*Sol\*\*<br>Effort: Medium<br>\(older option\) \| /m);
   assert.match(en, /^\| GPT<br>6\.2<br>\*\*Astra\*\*<br>Effort: Extra High \/ Max \| /m);
   assert.match(uk, /^\| Claude<br>\*\*Fable\*\*<br>5\.2<br>Рівень: Medium \| /m);
-  assert.match(en, /^\| Model \| Usage \| API example \|/m);
-  assert.match(uk, /^\| Модель \| Витрати ліміту \| Приклад API \|/m);
+  assert.match(en, /^\| GPT-6\.2 Sol \| \$0\.014 \|/m, "the task-cost table keeps one-line names");
+  assert.match(en, /^\| Model \| Usage \| API price per 1M \|/m);
+  assert.match(uk, /^\| Модель \| Витрата ліміту \| Ціна API за 1M \|/m);
 
   const cells = (markdown: string) => modelRows(markdown).map((row) => row.split(" | ").slice(1).join(" | "));
   assert.deepEqual(cells(en), cells(chapter("en")), "only the first column changes");

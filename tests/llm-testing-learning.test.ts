@@ -138,7 +138,7 @@ test("the model reference separates providers with bilingual usage, money and tr
   const topic = llmTestingCatalog.topics.find((candidate: Topic) => candidate.id === "ai-models-and-usage") as Topic;
   const identities: string[][] = [];
   for (const markdown of [topic.markdown, topic.markdownUk]) {
-    assert.equal((markdown.match(/^\| ---/gm) ?? []).length, 2, "one table per provider");
+    assert.equal((markdown.match(/^\| ---/gm) ?? []).length, 3, "one table per provider and one task-cost table");
     const rows: string[] = [];
     for (const provider of ["GPT", "Claude"]) {
       const section = markdown.split(/^## /m).find((part: string) => part.startsWith(`${provider}\n`));
@@ -149,7 +149,7 @@ test("the model reference separates providers with bilingual usage, money and tr
       for (const row of table.slice(2)) {
         const cells = row.split("|").map((cell: string) => cell.trim());
         assert.ok(cells[1].startsWith(provider), "providers are not mixed");
-        assert.match(cells[3], /^\$\d+\.\d+$/, "a numeric API cost example");
+        assert.match(cells[3], /^\$\d+(?:\.\d+)? \/ \$\d+(?:\.\d+)?$/, "API input / output price per 1M tokens");
         for (const cell of cells.slice(4, 6)) {
           const points = cell.split("<br>");
           assert.equal(points.length, 6, "strengths and weaknesses have six separate lines");
@@ -164,6 +164,30 @@ test("the model reference separates providers with bilingual usage, money and tr
   for (const model of ["GPT-6 Luna", "GPT-6.2 Astra", "Claude Haiku 5.5", "Claude Fable 5.2"]) {
     assert.ok(identities[0].some((row) => row.startsWith(model)), `${model} spans the provider's range`);
   }
+});
+
+test("the task-cost table follows from each model's published input and output price", () => {
+  const topic = llmTestingCatalog.topics.find((candidate: Topic) => candidate.id === "ai-models-and-usage") as Topic;
+  const costTables: string[][] = [];
+  for (const markdown of [topic.markdown, topic.markdownUk]) {
+    const prices = new Map<string, [number, number]>();
+    for (const line of markdown.split("\n")) {
+      const match = /^\| ((?:GPT|Claude)[^|·]*?) · [^|]+ \| [^|]+ \| \$([\d.]+) \/ \$([\d.]+) \|/.exec(line);
+      if (match) prices.set(match[1], [Number(match[2]), Number(match[3])]);
+    }
+    const section = markdown.split(/^## /m).at(-1) as string;
+    const rows = section.split("\n").filter((line: string) => /^\| (GPT|Claude)/.test(line));
+    assert.deepEqual(rows.map((row) => row.split(" | ")[0].slice(2)), [...prices.keys()], "every model has a cost row");
+    for (const row of rows) {
+      const [model, quick, review] = row.split("|").slice(1, 4).map((cell: string) => cell.trim());
+      const [input, output] = prices.get(model) as [number, number];
+      const cost = (inputTokens: number, outputTokens: number) => (inputTokens * input + outputTokens * output) / 1e6;
+      assert.ok(Math.abs(Number(quick.slice(1)) - cost(2000, 1000)) < 1e-9, `${model} quick answer`);
+      assert.ok(Math.abs(Number(review.slice(1)) - cost(50000, 5000)) < 1e-9, `${model} pull-request review`);
+    }
+    costTables.push(rows);
+  }
+  assert.deepEqual(costTables[0], costTables[1], "the cost table is identical in both languages");
 });
 
 test("chapters are study material, not a learning plan: no practice, exercise or capstone sections", () => {

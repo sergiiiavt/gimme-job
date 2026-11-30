@@ -106,8 +106,8 @@ const topics: LlmTestingTopic[] = [
     label: "AI models & usage",
     labelUk: "Моделі AI та ліміти",
     level: "beginner",
-    description: "Separate GPT and Claude tables: effort, estimated usage, API cost examples, strengths and weaknesses, with subscription prices.",
-    descriptionUk: "Окремі таблиці GPT і Claude: рівень міркувань, приблизні витрати ліміту, приклади ціни API, сильні й слабкі сторони та ціни підписок.",
+    description: "Separate GPT and Claude tables: effort, estimated plan usage, API prices, strengths and weaknesses, plus the API cost of typical tasks and subscription prices.",
+    descriptionUk: "Окремі таблиці GPT і Claude: рівень міркувань, приблизна витрата ліміту, ціни API, сильні й слабкі сторони, а також ціна типових задач через API і ціни підписок.",
   }, aiModelsAndUsage, aiModelsAndUsageUk, []),
   chapter({
     id: "embeddings-similarity",

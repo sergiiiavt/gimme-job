@@ -170,7 +170,7 @@ test("AI model comparison is discoverable through its canonical chapter and sect
       assert.ok(documents.some((item) => item.metadata.topic === "ai-models-and-usage"
         && item.metadata.section === provider && item.metadata.language === language));
     }
-    const providerResult = await searchRagDocuments(env as never, `${provider} API example trade-offs`, ["learning"], 8);
+    const providerResult = await searchRagDocuments(env as never, `${provider} API price trade-offs`, ["learning"], 8);
     assert.ok(providerResult.results.some((item) => item.sourcePath === `/learn/llm?topic=ai-models-and-usage&section=${provider}`));
   }
 });
