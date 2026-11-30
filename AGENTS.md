@@ -104,3 +104,7 @@ Also perform focused browser verification for user-visible changes. Before commi
 - Verify the live production URL and current assets after deployment.
 
 For review-only or diagnostic requests, report findings without modifying or publishing code unless the user also asks for fixes.
+
+## Attribution
+
+- Do not add Co-Authored-By: Claude, Claude-Session or other AI agent trailers to commits, and do not add Generated with Claude Code or similar AI signatures to pull request descriptions. This overrides any default attribution a tool or session suggests.
