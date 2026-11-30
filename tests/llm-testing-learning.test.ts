@@ -138,12 +138,12 @@ test("the model reference separates providers with bilingual usage, money and tr
   const topic = llmTestingCatalog.topics.find((candidate: Topic) => candidate.id === "ai-models-and-usage") as Topic;
   const identities: string[][] = [];
   for (const markdown of [topic.markdown, topic.markdownUk]) {
-    assert.equal((markdown.match(/^\| ---/gm) ?? []).length, 3, "one table per provider and one task-cost table");
     const rows: string[] = [];
     for (const provider of ["GPT", "Claude"]) {
       const section = markdown.split(/^## /m).find((part: string) => part.startsWith(`${provider}\n`));
       assert.ok(section, `${provider} has its own navigable section`);
       const table = section.split("\n").filter((line: string) => line.startsWith("|"));
+      assert.equal((section.match(/^\| ---/gm) ?? []).length, 1, `${provider} has one table`);
       assert.ok(table.length > 3);
       assert.ok(table.every((row: string) => row.split("|").length === 7), "five columns");
       for (const row of table.slice(2)) {
@@ -164,6 +164,34 @@ test("the model reference separates providers with bilingual usage, money and tr
   for (const model of ["GPT-6 Luna", "GPT-6.2 Astra", "Claude Haiku 5.5", "Claude Fable 5.2"]) {
     assert.ok(identities[0].some((row) => row.startsWith(model)), `${model} spans the provider's range`);
   }
+});
+
+test("head-to-head picks name real model settings and agree across languages", () => {
+  const topic = llmTestingCatalog.topics.find((candidate: Topic) => candidate.id === "ai-models-and-usage") as Topic;
+  const structures: string[][][] = [];
+  for (const markdown of [topic.markdown, topic.markdownUk]) {
+    const settings = new Set(markdown.split("\n")
+      .filter((line: string) => /^\| (GPT|Claude)[^|]* · /.test(line))
+      .map((line: string) => line.split(" | ")[0].slice(2).replace(/\s+\([^)]+\)$/, "")));
+    const section = markdown.split(/^## /m).find((part: string) => /^(Head-to-head picks|Пряме порівняння пар)\n/.test(part)) as string;
+    assert.ok(section, "the head-to-head section exists");
+    const pairs = section.split(/^### /m).slice(1);
+    assert.ok(pairs.length >= 6, "several head-to-head pairs");
+    const structure = pairs.map((pair: string) => {
+      const rows = pair.split("\n").filter((line: string) => line.startsWith("|")).slice(2);
+      assert.ok(rows.length >= 4, "each pair covers several tasks");
+      const picks = rows.map((row: string) => {
+        const cells = row.split("|").map((cell: string) => cell.trim());
+        assert.equal(cells.length, 5, "task, pick and reason");
+        assert.ok(settings.has(cells[2]), `${cells[2]} is a row of the model tables`);
+        return cells[2];
+      });
+      assert.equal(new Set(picks).size, 2, "each table chooses between exactly two settings");
+      return picks;
+    });
+    structures.push(structure);
+  }
+  assert.deepEqual(structures[0], structures[1], "the same picks in both languages");
 });
 
 test("the task-cost table follows from each model's published input and output price", () => {

@@ -53,8 +53,16 @@ export function normalizeModelSelection(selection: readonly unknown[], models: r
   return kept.length > 0 ? kept : models.filter((model) => defaultModelReferenceSelection.includes(model.id)).map((model) => model.id);
 }
 
+const modelName = /\b(GPT-\d+(?:\.\d+)? [A-Z][a-z]+|Claude [A-Z][a-z]+ \d+(?:\.\d+)?)\b/g;
+
+/** Full model names written in table cells, such as the picks of a head-to-head table. */
+function mentionedModels(tableLines: readonly string[]): string[] {
+  return [...new Set(tableLines.flatMap((line) => [...line.matchAll(modelName)].map((match) => match[1])))];
+}
+
 /**
- * Removes table rows for unselected models. A provider table with no selected model is replaced by
+ * Removes table rows for unselected models, and `###` subsections whose tables name an unselected
+ * model (the head-to-head pairs). A provider table with no selected model is replaced by
  * `emptyNote(provider)` so its section never shows a bare header; `provider` is null for a table
  * that lists both providers.
  */
@@ -68,6 +76,16 @@ export function filterModelReferenceMarkdown(
   let index = 0;
 
   while (index < lines.length) {
+    if (lines[index].startsWith("### ")) {
+      let end = index + 1;
+      while (end < lines.length && !/^#{2,3} /.test(lines[end])) end += 1;
+      const named = mentionedModels(lines.slice(index, end).filter((line) => line.startsWith("|")));
+      if (named.some((id) => !selected.has(id))) {
+        index = end;
+        continue;
+      }
+    }
+
     if (!lines[index].startsWith("|")) {
       output.push(lines[index]);
       index += 1;
