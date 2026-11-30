@@ -774,9 +774,8 @@
   padding: clamp(18px, 2.5vw, 28px);
 }
 .article[data-topic="ai-models-and-usage"] table {
-  min-width: 780px;
-  table-layout: fixed;
   font-size: 14px;
+  table-layout: fixed;
 }
 .article[data-topic="ai-models-and-usage"] th,
 .article[data-topic="ai-models-and-usage"] td {
@@ -785,20 +784,30 @@
   overflow-wrap: break-word;
   padding: 10px 8px;
 }
-.article[data-topic="ai-models-and-usage"] th:first-child { width: 11%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(2) { width: 9%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(3) { width: 9%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(4) { width: 35.5%; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(5) { width: 35.5%; }
-.article[data-topic="ai-models-and-usage"] :is(th, td):nth-child(-n + 3) {
+
+/* Model tables: five columns, narrow model/usage/price, tinted strengths and weaknesses. */
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) { min-width: 780px; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:first-child { width: 11%; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:nth-child(2) { width: 9%; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:nth-child(3) { width: 9%; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:nth-child(4) { width: 35.5%; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:nth-child(5) { width: 35.5%; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) :is(th, td):nth-child(-n + 3) {
   font-size: 13px;
   line-height: 1.4;
 }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) td:nth-child(4) { background: #f1f8f2; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:nth-child(4) { background: #e5f1e7; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) td:nth-child(5) { background: #fff3f2; }
+.article[data-topic="ai-models-and-usage"] table:has(th:nth-child(5)) th:nth-child(5) { background: #f9e8e6; }
 
-.article[data-topic="ai-models-and-usage"] td:nth-child(4) { background: #f1f8f2; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(4) { background: #e5f1e7; }
-.article[data-topic="ai-models-and-usage"] td:nth-child(5) { background: #fff3f2; }
-.article[data-topic="ai-models-and-usage"] th:nth-child(5) { background: #f9e8e6; }
+/* Task-cost table: four columns of right-aligned prices. */
+.article[data-topic="ai-models-and-usage"] table:not(:has(th:nth-child(5))) { max-width: 720px; min-width: 480px; }
+.article[data-topic="ai-models-and-usage"] table:not(:has(th:nth-child(5))) th:first-child { width: 31%; }
+.article[data-topic="ai-models-and-usage"] table:not(:has(th:nth-child(5))) :is(th, td):not(:first-child) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 
 .modelPicker {
   background: #fff;

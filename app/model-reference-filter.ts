@@ -55,12 +55,13 @@ export function normalizeModelSelection(selection: readonly unknown[], models: r
 
 /**
  * Removes table rows for unselected models. A provider table with no selected model is replaced by
- * `emptyNote(provider)` so its section never shows a bare header.
+ * `emptyNote(provider)` so its section never shows a bare header; `provider` is null for a table
+ * that lists both providers.
  */
 export function filterModelReferenceMarkdown(
   markdown: string,
   selected: ReadonlySet<string>,
-  emptyNote: (provider: ModelProvider) => string,
+  emptyNote: (provider: ModelProvider | null) => string,
 ): string {
   const lines = markdown.split("\n");
   const output: string[] = [];
@@ -80,8 +81,8 @@ export function filterModelReferenceMarkdown(
     }
 
     const models = block.map(rowModel);
-    const provider = models.find(Boolean)?.provider;
-    if (!provider) {
+    const providers = new Set(models.filter(Boolean).map((model) => model?.provider));
+    if (providers.size === 0) {
       output.push(...block);
       continue;
     }
@@ -91,7 +92,7 @@ export function filterModelReferenceMarkdown(
       return !model || selected.has(model.id);
     });
     if (kept.some((line) => rowModel(line))) output.push(...kept);
-    else output.push(`*${emptyNote(provider)}*`);
+    else output.push(`*${emptyNote(providers.size === 1 ? models.find(Boolean)?.provider ?? null : null)}*`);
   }
 
   return output.join("\n");
@@ -158,7 +159,7 @@ export function createModelSelectionStore(storage: () => SelectionStorage, stora
   };
 }
 
-const firstColumnHeader = /^\| (Model · effort|Модель · міркування) \|/;
+const firstColumnHeader = /^\| (Model · effort|Модель · рівень міркувань) \|/;
 
 /** "GPT-6.2 Sol" → ["GPT", "6.2", "**Sol**"]; "Claude Opus 5.5" → ["Claude", "**Opus**", "5.5"]. */
 function nameLines(id: string, provider: ModelProvider) {
@@ -179,6 +180,7 @@ export function formatModelReferenceColumns(markdown: string, language: "en" | "
     const model = rowModel(line);
     if (!model) return line;
     const cell = line.split(" | ")[0].slice(2);
+    if (!cell.includes(" · ")) return line;
     const [, effortAndNote = ""] = cell.split(" · ");
     const note = /\s+(\([^)]+\))$/.exec(effortAndNote);
     const effort = note ? effortAndNote.slice(0, note.index) : effortAndNote;

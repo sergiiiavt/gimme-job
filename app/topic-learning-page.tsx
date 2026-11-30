@@ -229,8 +229,8 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
     const visible = hasSourceRegistry ? stripSourceSections(markdown) : markdown;
     if (!isModelReference) return visible;
     const filtered = filterModelReferenceMarkdown(visible, new Set(modelSelection), (provider) => uk
-      ? `Не вибрано жодної моделі ${provider}. Позначте її вгорі сторінки.`
-      : `No ${provider} model selected. Tick one at the top of the page.`);
+      ? `Не вибрано жодної моделі${provider ? ` ${provider}` : ""}. Позначте її вгорі сторінки.`
+      : `No ${provider ? `${provider} ` : ""}model selected. Tick one at the top of the page.`);
     return formatModelReferenceColumns(filtered, language);
   }, [hasSourceRegistry, isModelReference, language, markdown, modelSelection, uk]);
   const { headings, headingIdOverrides } = useMemo(() => {
