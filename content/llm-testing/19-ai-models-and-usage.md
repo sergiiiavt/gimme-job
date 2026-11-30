@@ -51,6 +51,93 @@ Checked 30 Nov 2026. [Model fit](https://learn.chatgpt.com/docs/model-selection)
 
 Checked 30 Nov 2026. [Models and API prices](https://platform.claude.com/docs/en/models/overview) · [Effort settings](https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings) · [Plan prices](https://claude.com/pricing) · [Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan) · [Fable safeguards](https://www.anthropic.com/news/claude-fable-and-mythos-5-2).
 
+## Head-to-head picks
+
+Direct answers for close calls between two settings. Each table names a task and the better pick for it; the reasons rest on the providers' guidance linked below and, like the main tables, are editorial guidance rather than benchmark results. Pairs with a model unticked at the top of the page are hidden.
+
+### Sonnet 5.5 High or Opus 5.5 Medium?
+
+A close call on cost: Anthropic says Sonnet 5.5 at higher effort performs at a comparable level to Opus 5.5 at a similar cost per task, and both rate High plan usage above. Choose by the shape of the task: Sonnet for well-scoped work, Opus for judgment.
+
+| Task | Pick | Why |
+| --- | --- | --- |
+| Implement a feature from a clear ticket with acceptance criteria | Claude Sonnet 5.5 · High | Well-scoped work is Sonnet's strength; extra thinking covers edge cases. |
+| Fix a bug that has a stack trace and steps to reproduce | Claude Sonnet 5.5 · High | The evidence points to the cause; little open-ended judgment is needed. |
+| Write a test suite from an existing test plan | Claude Sonnet 5.5 · High | The plan fixes the scope; the work is careful execution. |
+| Produce documents, slides or spreadsheets | Claude Sonnet 5.5 · High | Anthropic names polished documents, slides and spreadsheets as a Sonnet strength. |
+| Design a test strategy from vague requirements | Claude Opus 5.5 · Medium | Open-ended work that depends on judgment about risk and priorities. |
+| Change unfamiliar code whose intent is unclear | Claude Opus 5.5 · Medium | Anthropic positions Opus for complex work that needs careful judgment. |
+| Not sure | Claude Opus 5.5 · Medium | Anthropic recommends starting with Opus 5.5, and Medium is its default. |
+
+### Sonnet 5.5 High or Opus 5.5 High?
+
+Opus High costs more per task: twice the token price plus more thinking than Opus Medium, Very high plan usage against High. Pay for it when a wrong answer is expensive.
+
+| Task | Pick | Why |
+| --- | --- | --- |
+| A routine feature, test suite or document | Claude Sonnet 5.5 · High | Opus High rarely changes the result of well-scoped work but costs more. |
+| Many similar tasks: bulk test cases or the same change in many files | Claude Sonnet 5.5 · High | Volume multiplies the price difference. |
+| Long agent sessions on the Pro plan | Claude Sonnet 5.5 · High | Opus High drains the shared allowance fastest. |
+| A bug Sonnet High already failed to fix | Claude Opus 5.5 · High | Move to the stronger model and keep the thinking budget. |
+| An architecture or data-model decision that is costly to reverse | Claude Opus 5.5 · High | Anthropic says Opus stays clearly stronger at complex, open-ended work. |
+| Concurrency, recovery or security test design | Claude Opus 5.5 · High | Many interacting failure modes reward deeper reasoning. |
+| Not sure | Claude Sonnet 5.5 · High | Start here and escalate to Opus High after a failed attempt. |
+
+### Opus 5.5 Medium or Opus 5.5 High?
+
+Same model and token price; High thinks longer, so it is slower and moves plan usage from High to Very high. Anthropic reports that Opus 5.5 at Medium matches or exceeds Opus 5 at High on coding and knowledge-work evaluations.
+
+| Task | Pick | Why |
+| --- | --- | --- |
+| Daily features, reviews and documentation | Claude Opus 5.5 · Medium | The default and strong enough for most work. |
+| Interactive work: quick iterations and follow-up questions | Claude Opus 5.5 · Medium | Faster replies; High adds waiting time to every turn. |
+| Close to your weekly limit | Claude Opus 5.5 · Medium | High reaches plan limits faster. |
+| A Medium answer was shallow or missed cases | Claude Opus 5.5 · High | Raise effort before switching to a bigger model. |
+| Tricky logic: state machines, concurrency, dates and time zones | Claude Opus 5.5 · High | When one missed case breaks the result, longer thinking pays off. |
+| Cross-checking long specifications or many sources | Claude Opus 5.5 · High | More thinking lets it compare more material before answering. |
+| Not sure | Claude Opus 5.5 · Medium | Start at the default and raise effort only when the answer falls short. |
+
+### GPT-6.2 Sol High or Astra Medium?
+
+Astra costs four times Sol per token, and on Plus OpenAI estimates 6–50 Astra messages against 17–180 Sol messages per five hours. OpenAI suggests starting most Work and Codex tasks on Sol and keeping Astra for demanding professional work.
+
+| Task | Pick | Why |
+| --- | --- | --- |
+| Implement a feature from a clear ticket | GPT-6.2 Sol · High | Everyday coding is what Sol is for; Astra's price buys little here. |
+| Write a test suite from a test plan | GPT-6.2 Sol · High | Careful execution of a fixed scope. |
+| Many similar tasks | GPT-6.2 Sol · High | The fourfold token price multiplies with volume. |
+| Build slides or spreadsheets from a template | GPT-6.2 Astra · Medium | OpenAI lists template-based slides and spreadsheets as Astra work. |
+| Analyze scientific or research data | GPT-6.2 Astra · Medium | Also on OpenAI's list of demanding Astra work. |
+| Carry a hard project across a large codebase from start to finish | GPT-6.2 Astra · Medium | OpenAI describes Astra as the model for the hardest projects, from start to finish. |
+| Not sure | GPT-6.2 Sol · High | OpenAI's suggested starting point; move to Astra when Sol falls short. |
+
+### GPT-6.2 Sol Extra High / Max or Astra Medium?
+
+Both rate Very high plan usage. On Cognition's FrontierCode 2.0, OpenAI reports Sol within 0.5 points of Astra at about one-fifth the cost per task, with both at max effort. The top settings are slow, so the Sol side suits unattended work.
+
+| Task | Pick | Why |
+| --- | --- | --- |
+| Code changes in a real codebase that must be merge-ready | GPT-6.2 Sol · Extra High / Max | Near-Astra results on FrontierCode 2.0 at about a fifth of the cost, both at max. |
+| Long unattended coding runs | GPT-6.2 Sol · Extra High / Max | The lower cost per task adds up over many steps. |
+| Interactive work where you wait for each answer | GPT-6.2 Astra · Medium | The top Sol settings are slow; Astra Medium answers sooner. |
+| Documents, slides and data analysis | GPT-6.2 Astra · Medium | Astra's listed strengths beyond code. |
+| Not sure, coding task | GPT-6.2 Sol · Extra High / Max | The benchmark gap is small and the cost gap is large. |
+
+### GPT-6.2 Astra Medium or Astra High?
+
+Same model and token price; High thinks longer and uses more of the allowance, although both rate Very high plan usage. OpenAI's advice is to keep the lightest setting that meets your quality bar.
+
+| Task | Pick | Why |
+| --- | --- | --- |
+| Most Astra work: projects, documents and data | GPT-6.2 Astra · Medium | Enough for the work Astra is chosen for. |
+| Interactive iteration | GPT-6.2 Astra · Medium | Faster replies on every turn. |
+| Close to your five-hour or weekly limit | GPT-6.2 Astra · Medium | High uses the allowance faster. |
+| A Medium answer missed cases or stopped short | GPT-6.2 Astra · High | Raise effort when the lighter setting falls below your bar. |
+| Failure analysis across several services | GPT-6.2 Astra · High | Many interacting causes reward longer reasoning. |
+| Not sure | GPT-6.2 Astra · Medium | Start lighter, then raise effort if needed. |
+
+Checked 30 Nov 2026. [Sonnet 5.5 and Opus 5.5](https://www.anthropic.com/claude-sonnet-5-5) · [Opus 5.5 effort](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) · [Claude models](https://platform.claude.com/docs/en/models/overview) · [GPT-6.2 launch](https://openai.com/index/introducing-gpt-6-2-astra-sol) · [Model fit](https://learn.chatgpt.com/docs/model-selection).
+
 ## API cost by task
 
 What one task costs at standard API rates, without batch discounts, tools or tax. Use it to compare models, not to predict a bill: thinking is billed as output, so an effort that doubles the thinking roughly doubles the output part of the cost. On Claude Pro, Fable is billed at these rates through usage credits.

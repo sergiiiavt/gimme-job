@@ -42,7 +42,7 @@ test("the default view keeps the most-used models of both providers", () => {
   const rows = modelRows(filtered);
   assert.ok(rows.length > 0 && rows.length < modelRows(chapter("en")).length, "the default view is shorter");
   assert.ok(rows.every((row) => defaultModelReferenceSelection.some((id) => row.startsWith(`| ${id} · `) || row.startsWith(`| ${id} |`))));
-  assert.equal((filtered.match(/^\| ---/gm) ?? []).length, 3, "every table keeps its header");
+  assert.equal((filtered.match(/^\| ---/gm) ?? []).length, (chapter("en").match(/^\| ---/gm) ?? []).length, "every table and head-to-head pair stays");
 });
 
 test("unselected models disappear and an empty provider shows a note instead of a bare table", () => {
@@ -112,4 +112,14 @@ test("the first column puts each name word and the effort on its own line", () =
   const cells = (markdown: string) => modelRows(markdown).map((row) => row.split(" | ").slice(1).join(" | "));
   assert.deepEqual(cells(en), cells(chapter("en")), "only the first column changes");
   assert.equal(modelRows(en).length, modelRows(chapter("en")).length);
+});
+
+test("a head-to-head pair is hidden when one of its models is unticked", () => {
+  const withoutOpus = defaultModelReferenceSelection.filter((id) => id !== "Claude Opus 5.5");
+  const filtered = filterModelReferenceMarkdown(chapter("en"), new Set(withoutOpus), note);
+  const pairs = (markdown: string) => markdown.split("\n").filter((line) => line.startsWith("### "));
+  assert.deepEqual(pairs(filtered), pairs(chapter("en")).filter((heading) => !heading.includes("Opus")));
+  assert.ok(pairs(filtered).some((heading) => heading.includes("Astra")), "GPT pairs stay");
+  assert.match(filtered, /^## Head-to-head picks$/m, "the section heading stays for navigation");
+  assert.doesNotMatch(filtered, /Claude Opus 5\.5 · Medium \|/);
 });
