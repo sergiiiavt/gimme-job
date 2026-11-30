@@ -790,3 +790,8 @@
 .article[data-topic="ai-models-and-usage"] th:nth-child(3) { width: 16%; }
 .article[data-topic="ai-models-and-usage"] th:nth-child(4) { width: 27%; }
 .article[data-topic="ai-models-and-usage"] th:nth-child(5) { width: 27%; }
+
+.article[data-topic="ai-models-and-usage"] td:nth-child(4) { background: #f1f8f2; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(4) { background: #e5f1e7; }
+.article[data-topic="ai-models-and-usage"] td:nth-child(5) { background: #fff3f2; }
+.article[data-topic="ai-models-and-usage"] th:nth-child(5) { background: #f9e8e6; }
