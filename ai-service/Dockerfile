@@ -7,7 +7,7 @@ COPY worker ./worker
 COPY scripts/build-search-corpus.mjs ./scripts/build-search-corpus.mjs
 RUN node scripts/build-search-corpus.mjs
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
