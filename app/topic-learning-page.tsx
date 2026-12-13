@@ -217,6 +217,10 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
   topic: TopicLearningItem;
 }>) {
   const uk = language === "uk";
+  const chapterLabel = uk ? "Розділ" : "Chapter";
+  const chapterEyebrow = showChapterNumber
+    ? `${eyebrow} · ${chapterLabel} ${String(chapterNumber).padStart(2, "0")} / ${String(chapterCount).padStart(2, "0")}`
+    : eyebrow;
   const markdown = uk ? topic.markdownUk : topic.markdown;
   const topicSources = useMemo(() => {
     const sourcesById = new Map((catalog.sources ?? []).map((source) => [source.id, source]));
@@ -247,7 +251,7 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
   return (
     <>
       <LearningHero
-        eyebrow={showChapterNumber ? `${eyebrow} · ${uk ? "Розділ" : "Chapter"} ${String(chapterNumber).padStart(2, "0")} / ${String(chapterCount).padStart(2, "0")}` : eyebrow}
+        eyebrow={chapterEyebrow}
         title={uk ? catalog.titleUk : catalog.title}
       />
 

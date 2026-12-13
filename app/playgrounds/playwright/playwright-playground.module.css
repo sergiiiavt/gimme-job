@@ -105,7 +105,6 @@
 }
 :global(html:root body) .log pre:has(> code) {
   margin: 8px 0 12px;
-  max-height: 220px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

@@ -108,7 +108,7 @@ jobs:
         working-directory: examples/playwright-lab
         run: |
           npm ci --ignore-scripts
-          npx playwright-core install --with-deps chromium --only-shell
+          node node_modules/playwright-core/cli.js install --with-deps chromium --only-shell
           npm test
 
       # Dependabot runs receive no repository secrets; main is re-analyzed after merge.
