@@ -24,7 +24,7 @@ test("navigation keeps the intended group and item structure", () => {
   assert.deepEqual(navigationGroups.map((entry) => entry.id), ["career", "playgrounds", "learning", "misc"]);
   assert.deepEqual(group("career").items.map((entry) => entry.id), ["jobs", "resume", "interview", "trends"]);
   assert.equal(group("playgrounds").label, "Playground");
-  assert.deepEqual(group("playgrounds").items.map((entry) => entry.id), ["ai-assistant", "websocket-playground", "database-playground"]);
+  assert.deepEqual(group("playgrounds").items.map((entry) => entry.id), ["ai-assistant", "websocket-playground", "database-playground", "playwright-playground"]);
   assert.deepEqual(group("misc").items.map((entry) => entry.id), ["news", "games"]);
   assert.deepEqual(
     learningClusters.flatMap((cluster) => cluster.itemIds),
@@ -43,6 +43,7 @@ test("external navigation items keep canonical destinations independent of displ
   const assistant = item("playgrounds", "ai-assistant");
   const websocket = item("playgrounds", "websocket-playground");
   const database = item("playgrounds", "database-playground");
+  const playwright = item("playgrounds", "playwright-playground");
   const games = item("misc", "games");
 
   assert.equal(assistant.external, true);
@@ -51,6 +52,8 @@ test("external navigation items keep canonical destinations independent of displ
   assert.equal(websocket.publicHref, "/playgrounds/websocket");
   assert.equal(database.external, true);
   assert.equal(database.publicHref, "/playgrounds/databases");
+  assert.equal(playwright.external, true);
+  assert.equal(playwright.publicHref, "/playgrounds/playwright");
   assert.equal(games.external, true);
   assert.equal(games.publicHref, "/games");
   const docker = item("learning", "docker");

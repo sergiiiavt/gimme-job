@@ -397,6 +397,8 @@ function SidebarItemIcon({ id }: { id: NavigationItem["id"] }) {
       return <svg {...props}><path d="M5 20V12h3v8M10.5 20V7h3v13M16 20V4h3v16"/></svg>;
     case "strategy":
       return <svg {...props}><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 20c.6-4 2.5-6 5.5-6s5 2 5.5 6M14 15c3.8-.5 6 1.2 6.5 4.5"/></svg>;
+    case "playwright-playground":
+      return <svg {...props}><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18m-12 5 2 2 4-4"/></svg>;
     case "websocket-playground":
       return <svg {...props}><path d="M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4zM8 10l-2 2 2 2M16 10l2 2-2 2M10 15l4-6"/></svg>;
     case "games":

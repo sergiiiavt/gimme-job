@@ -1,0 +1,146 @@
+.page {
+  max-width: 1240px;
+  padding-top: 38px;
+  padding-bottom: 56px;
+}
+.header, .toolbar, .panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header {
+  margin-bottom: 20px;
+}
+.header h1 {
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  margin: 0;
+}
+.header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.toolbar {
+  margin-bottom: 14px;
+}
+.switcher, .resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.switcher a, .panelHeading button {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.switcher a[aria-current="true"] {
+  border-color: #a7c6a1;
+  background: #e4efe2;
+  color: #284d34;
+  font-weight: 650;
+}
+.switcher a:hover, .panelHeading button:hover {
+  border-color: var(--green);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.panelHeading {
+  min-height: 57px;
+  padding: 8px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.panelHeading h2 {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 0;
+}
+.panelHeading button {
+  min-height: 34px;
+}
+.panel iframe {
+  display: block;
+  width: 100%;
+  height: 316px;
+  border: 0;
+  background: #f5f7f4;
+}
+.recording {
+  padding: 14px 16px;
+}
+.version, .event {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.command, :global(html:root body) .log pre:has(> code) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  overflow: auto;
+  font-size: 12px;
+}
+.command {
+  margin: 0 0 12px;
+}
+:global(html:root body) .log pre:has(> code) {
+  margin: 8px 0 12px;
+  max-height: 220px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.log summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.outcome {
+  display: inline-block;
+  background: #e4efe2;
+  color: #284d34;
+  border-radius: 5px;
+  font-weight: 650;
+  margin: 0 0 6px;
+  padding: 3px 8px;
+}
+.outcome[data-timeout="true"] {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.resources {
+  gap: 10px 16px;
+}
+.resources a, .reference a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reference {
+  margin: 18px 0 0;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .page { padding-top: 56px; }
+  .switcher a { min-height: 44px; }
+}

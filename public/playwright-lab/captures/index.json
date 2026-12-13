@@ -1,0 +1,55 @@
+{
+  "version": "1.66.0",
+  "chromium": "160.0.8195.19",
+  "recordedAt": "2026-12-13",
+  "runs": [
+    {
+      "scene": "ready",
+      "action": "click",
+      "event": "click",
+      "log": null
+    },
+    {
+      "scene": "ready",
+      "action": "hover",
+      "event": "pointerenter",
+      "log": null
+    },
+    {
+      "scene": "overlay",
+      "action": "click",
+      "event": "none",
+      "log": "locator.click: Timeout 1200ms exceeded.\nCall log:\n  - waiting for getByTestId('target')\n    - locator resolved to <button type=\"button\" data-testid=\"target\">Save</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"overlay\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"overlay\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"overlay\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n"
+    },
+    {
+      "scene": "overlay",
+      "action": "hover",
+      "event": "none",
+      "log": "locator.hover: Timeout 1200ms exceeded.\nCall log:\n  - waiting for getByTestId('target')\n    - locator resolved to <button type=\"button\" data-testid=\"target\">Save</button>\n  - attempting hover action\n    2 × waiting for element to be visible and stable\n      - element is visible and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"overlay\">…</div> intercepts pointer events\n    - retrying hover action\n    - waiting 20ms\n    2 × waiting for element to be visible and stable\n      - element is visible and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"overlay\">…</div> intercepts pointer events\n    - retrying hover action\n      - waiting 100ms\n    2 × waiting for element to be visible and stable\n      - element is visible and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"overlay\">…</div> intercepts pointer events\n    - retrying hover action\n      - waiting 500ms\n"
+    },
+    {
+      "scene": "disabled",
+      "action": "click",
+      "event": "none",
+      "log": "locator.click: Timeout 1200ms exceeded.\nCall log:\n  - waiting for getByTestId('target')\n    - locator resolved to <button disabled type=\"button\" data-testid=\"target\">Save</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 500ms\n"
+    },
+    {
+      "scene": "disabled",
+      "action": "hover",
+      "event": "pointerenter",
+      "log": null
+    },
+    {
+      "scene": "hidden",
+      "action": "click",
+      "event": "none",
+      "log": "locator.click: Timeout 1200ms exceeded.\nCall log:\n  - waiting for getByTestId('target')\n    - locator resolved to <button hidden=\"\" type=\"button\" data-testid=\"target\">Save</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 500ms\n"
+    },
+    {
+      "scene": "hidden",
+      "action": "hover",
+      "event": "none",
+      "log": "locator.hover: Timeout 1200ms exceeded.\nCall log:\n  - waiting for getByTestId('target')\n    - locator resolved to <button hidden=\"\" type=\"button\" data-testid=\"target\">Save</button>\n  - attempting hover action\n    2 × waiting for element to be visible and stable\n      - element is not visible\n    - retrying hover action\n    - waiting 20ms\n    2 × waiting for element to be visible and stable\n      - element is not visible\n    - retrying hover action\n      - waiting 100ms\n    2 × waiting for element to be visible and stable\n      - element is not visible\n    - retrying hover action\n      - waiting 500ms\n"
+    }
+  ]
+}

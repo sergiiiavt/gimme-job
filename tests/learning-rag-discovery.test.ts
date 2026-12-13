@@ -197,3 +197,14 @@ test("new certification practice and worked sections are derived with canonical 
   assert.ok(hit.results.some((item) => item.sourcePath === "/learn/certifications?topic=ctfl-test-techniques&section=worked-decision-table-and-state-model&track=ctfl-v4"));
   assert.ok(documents.some((item) => item.metadata.topic === "ctfl-hands-on-lab" && item.metadata.section === "requirements-and-expected-coverage"));
 });
+
+test("Playwright hit-target failures resolve to the actionability section", async () => {
+  const docs = staticRagDocuments().filter((doc) =>
+    doc.metadata.route === "/learn/playwright" && doc.metadata.section === "pointer-events");
+  assert.equal(docs.length, 2, "English and Ukrainian share the canonical section ID");
+  assert.ok(docs.every((doc) => doc.metadata.topic === "actionability"));
+  const result = await searchRagDocuments(env as never, "Playwright intercepts pointer events overlay", ["learning"], 8);
+  assert.ok(result.results.some((item) =>
+    item.sourcePath === "/learn/playwright?topic=actionability&section=pointer-events"),
+  "the error text is searchable by its precise section link");
+});

@@ -62,6 +62,7 @@ type TopicLearningPageProps = Readonly<{
   defaultTopicId: string;
   mode: SiteMode;
   secondaryTitle: string;
+  showChapterNumber?: boolean;
   supplements?: readonly TopicLearningSupplement[];
 }>;
 
@@ -99,6 +100,7 @@ export default function TopicLearningPage({
   defaultTopicId,
   mode,
   secondaryTitle,
+  showChapterNumber = true,
   supplements = [],
 }: TopicLearningPageProps) {
   const pathname = usePathname();
@@ -136,7 +138,7 @@ export default function TopicLearningPage({
     content = <UnderConstructionView eyebrow={secondaryTitle} topic={activeTopic} {...rail}/>;
   } else {
     const chapterNumber = topics.findIndex((topic) => topic.id === activeTopic.id) + 1;
-    content = <ChapterView catalog={catalog} chapterCount={topics.length} chapterNumber={chapterNumber} eyebrow={secondaryTitle} topic={activeTopic} {...rail}/>;
+    content = <ChapterView catalog={catalog} chapterCount={topics.length} chapterNumber={chapterNumber} eyebrow={secondaryTitle} showChapterNumber={showChapterNumber} topic={activeTopic} {...rail}/>;
   }
 
   return (
@@ -207,10 +209,11 @@ function UnderConstructionView({ eyebrow, language, onLanguageChange, topic }: V
   );
 }
 
-function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, onLanguageChange, topic }: ViewProps & Readonly<{
+function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, onLanguageChange, showChapterNumber, topic }: ViewProps & Readonly<{
   catalog: TopicLearningCatalog;
   chapterCount: number;
   chapterNumber: number;
+  showChapterNumber: boolean;
   topic: TopicLearningItem;
 }>) {
   const uk = language === "uk";
@@ -244,7 +247,7 @@ function ChapterView({ catalog, chapterCount, chapterNumber, eyebrow, language, 
   return (
     <>
       <LearningHero
-        eyebrow={`${eyebrow} · ${uk ? "Розділ" : "Chapter"} ${String(chapterNumber).padStart(2, "0")} / ${String(chapterCount).padStart(2, "0")}`}
+        eyebrow={showChapterNumber ? `${eyebrow} · ${uk ? "Розділ" : "Chapter"} ${String(chapterNumber).padStart(2, "0")} / ${String(chapterCount).padStart(2, "0")}` : eyebrow}
         title={uk ? catalog.titleUk : catalog.title}
       />
 

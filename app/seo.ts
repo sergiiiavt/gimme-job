@@ -80,6 +80,11 @@ export const SITE_PAGE_SEO = {
     description: "A live WebSocket chat for practising WebSocket testing: connections, frames, reconnects, broadcasts, boundaries, and DevTools inspection.",
     path: "/playgrounds/websocket",
   },
+  playwrightPlayground: {
+    title: "Playwright Playground",
+    description: "Compare locator.click() and locator.hover() against a live DOM fixture and inspect recorded Chromium traces.",
+    path: "/playgrounds/playwright",
+  },
   games: {
     title: "Games",
     description: "Small browser games built as a GimmeJob technology playground, with generated platform battlefields and selectable difficulty.",
@@ -108,6 +113,11 @@ export const LEARNING_SEO: Readonly<Record<string, SeoPage>> = {
     description: "Practical QA strategy, risk-based testing, estimation, planning, and quality leadership learning materials.",
     path: "/learn/strategy",
     maturity: "under-construction",
+  },
+  playwright: {
+    title: "Playwright Reference",
+    description: "Source-backed Playwright reference with actionability checks, runnable examples, debugging notes and recorded Chromium traces.",
+    path: "/learn/playwright",
   },
   automation: {
     title: "Test Automation Learning",
