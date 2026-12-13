@@ -1,0 +1,12 @@
+{
+  "name": "gimmejob-playwright-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node actionability.mjs",
+    "record": "node actionability.mjs --record"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

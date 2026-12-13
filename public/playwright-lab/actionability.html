@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actionability · Playwright Lab</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif; background: #f5f7f4; color: #17201d; }
+  body { margin: 0; padding: 24px; }
+  main { max-width: 420px; margin: auto; padding: 20px; border: 1px solid #dce4dc; border-radius: 10px; background: #fff; }
+  h1 { margin: 0 0 4px; font-size: 18px; }
+  p { margin: 0; color: #4f6558; }
+  .slot { position: relative; display: grid; place-items: center; isolation: isolate; min-height: 112px; margin: 12px 0; border: 1px solid #e1e9e1; border-radius: 8px; background: #f7faf6; }
+  [data-testid=target] { background: #e2efdf; color: #274c34; border: 1px solid #a8c7a6; padding: 9px 18px; border-radius: 6px; font: inherit; font-weight: 650; }
+  [data-testid=target]:hover { outline: 2px solid #568862; outline-offset: 3px; }
+  [data-testid=target]:disabled { background: #ebeeeb; color: #627066; border-color: #d1d9d1; }
+  .overlay { position: absolute; inset: 0; place-content: center; justify-items: center; background: #f2be5840; color: #5b420d; }
+  .overlay:not([hidden]) { display: grid; }
+  .overlay span { transform: translate(28px, 20px); background: #fff1cf; border: 1px solid #c8a762; border-radius: 5px; padding: 4px 8px; }
+</style>
+<main>
+  <h1 id="heading">Save changes</h1>
+  <p id="prompt">Try the button with the mouse or keyboard.</p>
+  <div class="slot">
+    <button type="button" data-testid="target">Save</button>
+    <div class="overlay" hidden><span>Overlay</span></div>
+  </div>
+  <p id="result" role="status" data-event="none">No events on the button yet</p>
+</main>
+<script>
+  const query = new URLSearchParams(location.search);
+  const scene = query.get("scene");
+  const uk = query.get("lang") === "uk";
+  const target = document.querySelector("[data-testid=target]");
+  const overlay = document.querySelector(".overlay");
+  const result = document.querySelector("#result");
+  target.hidden = scene === "hidden";
+  target.disabled = scene === "disabled";
+  overlay.hidden = scene !== "overlay";
+  if (uk) {
+    document.documentElement.lang = "uk";
+    document.querySelector("#heading").textContent = "Збереження змін";
+    document.querySelector("#prompt").textContent = "Спробуйте кнопку мишею або клавіатурою.";
+    target.textContent = "Зберегти";
+    overlay.firstElementChild.textContent = "Оверлей";
+    result.textContent = "Кнопка ще не отримала подій";
+  }
+  target.addEventListener("pointerenter", () => {
+    if (result.dataset.event === "click") return;
+    result.dataset.event = "pointerenter";
+    result.textContent = uk ? "Кнопка отримала pointerenter" : "Button received pointerenter";
+  });
+  target.addEventListener("click", () => {
+    result.dataset.event = "click";
+    result.textContent = uk ? "Кнопка отримала click" : "Button received click";
+  });
+</script>
+</html>

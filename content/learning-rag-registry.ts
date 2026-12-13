@@ -25,6 +25,7 @@ import metricsEstimationCatalog from "./metrics-estimation/catalog";
 import networkingCatalog from "./networking/catalog";
 import observabilityCatalog from "./observability-learning/catalog";
 import performanceTestingCatalog from "./performance-testing/catalog";
+import playwrightCatalog from "./playwright-learning/catalog";
 import pythonCurriculum from "./python-learning/catalog";
 import pythonQuickReference from "./python-learning/quick-reference.json";
 import qaFundamentalsCatalog from "./qa-fundamentals/catalog";
@@ -62,6 +63,7 @@ export const learningRagSources: readonly LearningRagSource[] = [
     trackAliases: automationTrackAliases,
     value: automationCurriculum,
   },
+  { key: "playwright", route: "/learn/playwright", value: playwrightCatalog },
   { key: "testing-tools", route: "/learn/testing-tools", value: testingToolsCatalog },
   { key: "cloud-devops", route: "/learn/cloud-devops", value: cloudDevopsCatalog },
   { key: "docker", route: "/learn/docker", value: dockerCatalog },

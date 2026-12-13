@@ -104,6 +104,13 @@ jobs:
           python -m unittest discover -s examples/observability-lab -v
           find examples/observability-lab -type d -name __pycache__ -prune -exec rm -rf {} +
 
+      - name: Verify Playwright Playground recordings
+        working-directory: examples/playwright-lab
+        run: |
+          npm ci --ignore-scripts
+          node node_modules/playwright-core/cli.js install --with-deps chromium --only-shell
+          npm test
+
       # Dependabot runs receive no repository secrets; main is re-analyzed after merge.
       - name: SonarQube Cloud quality gate
         if: github.event.pull_request.user.login != 'dependabot[bot]'

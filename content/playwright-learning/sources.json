@@ -1,0 +1,42 @@
+[
+  {
+    "id": "actionability",
+    "title": "Auto-waiting",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/actionability",
+    "role": "Action matrix, visibility, stability, hit targets, enabled state and force."
+  },
+  {
+    "id": "locator",
+    "title": "Locator API",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/docs/api/class-locator#locator-click",
+    "role": "Locator click, trial actions and the optional per-action timeout."
+  },
+  {
+    "id": "pointer-action",
+    "title": "Pointer action implementation · v1.66.0",
+    "publisher": "Playwright",
+    "kind": "source-code",
+    "url": "https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright-core/src/server/dom.ts",
+    "role": "State checks, scrolling, click point, hit targets and retry loop."
+  },
+  {
+    "id": "injected-code",
+    "title": "DOM checks · v1.66.0",
+    "publisher": "Playwright",
+    "kind": "source-code",
+    "url": "https://github.com/microsoft/playwright/blob/v1.66.0/packages/injected/src/injectedScript.ts",
+    "role": "Browser-side element and hit-target checks."
+  },
+  {
+    "id": "trace-viewer",
+    "title": "Trace Viewer",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/trace-viewer",
+    "role": "Inspecting saved runs, action logs and DOM snapshots."
+  }
+]

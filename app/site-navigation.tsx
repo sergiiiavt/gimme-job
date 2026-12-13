@@ -367,6 +367,7 @@ function SidebarItemIcon({ id }: { id: NavigationItem["id"] }) {
       return <svg {...props}><circle cx="6" cy="5" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><path d="M6 8v8M18 8v1a6 6 0 0 1-6 6H6"/></svg>;
     case "programming":
       return <svg {...props}><path d="m8 6-5 6 5 6M16 6l5 6-5 6M14 4l-4 16"/></svg>;
+    case "playwright-playground":
     case "automation":
       return <svg {...props}><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg>;
     case "testing-tools":

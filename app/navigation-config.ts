@@ -1,5 +1,5 @@
 export type SiteSection = "about" | "jobs" | "resume" | "interview" | "python-interview" | "certifications" | "strategy" | "programming" | "automation" | "api" | "data" | "mobile" | "embedded" | "performance" | "security" | "devops" | "observability" | "networking" | "linux" | "llm" | "agentic" | "standards" | "trends" | "news";
-export type ExternalNavigationId = "ai-assistant" | "qa-fundamentals" | "git" | "testing-tools" | "docker" | "metrics-estimation" | "websocket-playground" | "database-playground" | "games";
+export type ExternalNavigationId = "ai-assistant" | "qa-fundamentals" | "git" | "testing-tools" | "docker" | "metrics-estimation" | "websocket-playground" | "database-playground" | "playwright-playground" | "games";
 export type NavigationGroupId = "career" | "learning" | "playgrounds" | "misc";
 
 export interface SectionNavigationItem {
@@ -82,6 +82,12 @@ export const navigationGroups: NavigationGroup[] = [
         label: "Database",
         external: true,
         publicHref: "/playgrounds/databases",
+      },
+      {
+        id: "playwright-playground",
+        label: "Playwright",
+        external: true,
+        publicHref: "/playgrounds/playwright",
       },
     ],
   },
