@@ -28,7 +28,7 @@ const labels = {
     state: "Стан кнопки", action: "Дія Playwright", liveDom: "Живий DOM", reset: "Скинути",
     fixture: "Сторінка зі станом кнопки", recording: "Запис прогону", completed: "Дію виконано",
     noEvent: "Кнопка не отримала події.", event: "Подія на кнопці",
-    log: "Журнал Playwright", trace: "Завантажити трасу", reference: "Довідка про цей стан кнопки →",
+    log: "Журнал Playwright", trace: "Завантажити трейс", reference: "Довідка про цей стан кнопки →",
   },
 } as const;
 

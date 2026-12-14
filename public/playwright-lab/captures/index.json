@@ -1,7 +1,7 @@
 {
   "version": "1.66.0",
   "chromium": "160.0.8195.19",
-  "recordedAt": "2026-12-13",
+  "recordedAt": "2026-12-14",
   "runs": [
     {
       "scene": "ready",
