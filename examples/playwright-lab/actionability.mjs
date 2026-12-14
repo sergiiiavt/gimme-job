@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium, errors } from "playwright-core";
+import { LOCAL_PATH, readZip, sanitizeTrace, traceTextEntries } from "./trace-zip.mjs";
 
 const root = new URL("../../", import.meta.url);
 const publicLab = new URL("public/playwright-lab/", root);
@@ -51,11 +52,53 @@ try {
           assert.equal(event, expectedEvents[action], id);
         }
         runs.push({ scene, action, event, log });
-        if (record) await context.tracing.stop({ path: fileURLToPath(new URL(`${id}.zip`, captures)) });
+        if (record) {
+          const tracePath = fileURLToPath(new URL(`${id}.zip`, captures));
+          await context.tracing.stop({ path: tracePath });
+          await writeFile(tracePath, sanitizeTrace(await readFile(tracePath)));
+        }
         console.log(`${id}: ${blocker ?? event}`);
       } finally {
         await context.close();
       }
+    }
+  }
+  // Behaviour the reference describes without a recording. Checked on every run, never published.
+  const extraPage = (body) => `<!doctype html>${body}<p id="result" data-event="none"></p><script>
+    document.querySelector("[data-testid=target]").addEventListener("click", () => { document.querySelector("#result").dataset.event = "click"; });
+  </script>`;
+  const claims = [
+    { id: "force-overlay", scene: "overlay", act: (t) => t.click({ force: true, timeout: 1200 }), event: "none" },
+    { id: "force-disabled", scene: "disabled", act: (t) => t.click({ force: true, timeout: 1200 }), immediate: true, noClick: true },
+    { id: "force-hidden", scene: "hidden", act: (t) => t.click({ force: true, timeout: 1200 }), immediate: true, error: /Element is not visible/ },
+    { id: "keyboard-overlay", scene: "overlay", act: (t) => t.press("Enter", { timeout: 1200 }), event: "click" },
+    { id: "inert-click", body: extraPage('<div inert><button data-testid="target">Save</button></div>'), act: (t) => t.click({ timeout: 1200 }), error: /element is inert/, event: "none" },
+    { id: "inert-hover", body: extraPage('<div inert><button data-testid="target">Save</button></div>'), act: (t) => t.hover({ timeout: 1200 }), error: /<body>…<\/body> intercepts pointer events/ },
+    { id: "modal-click", body: extraPage('<button data-testid="target">Save</button><dialog>Modal</dialog><script>document.querySelector("dialog").showModal()</script>'), act: (t) => t.click({ timeout: 1200 }), error: /<dialog open="">Modal<\/dialog> intercepts pointer events/, event: "none" },
+  ];
+  for (const claim of claims) {
+    const context = await browser.newContext({ viewport: { width: 560, height: 350 } });
+    try {
+      await context.route(`${fixtureOrigin}/**`, (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: claim.body ?? fixture }));
+      const page = await context.newPage();
+      await page.goto(`${fixtureOrigin}/actionability?scene=${claim.scene ?? "ready"}`);
+      const started = Date.now();
+      let error = null;
+      try {
+        await claim.act(page.getByTestId("target"));
+      } catch (caught) {
+        error = caught;
+      }
+      const elapsed = Date.now() - started;
+      const event = await page.locator("#result").getAttribute("data-event");
+      if (claim.error) assert.match(error?.message.replace(/\u001b\[[\d;]*m/g, "") ?? "", claim.error, claim.id);
+      else assert.ifError(error);
+      if (claim.event) assert.equal(event, claim.event, claim.id);
+      if (claim.noClick) assert.notEqual(event, "click", claim.id);
+      if (claim.immediate) assert.ok(elapsed < 1000, `${claim.id} should not wait for the timeout (took ${elapsed} ms)`);
+      console.log(`${claim.id}: ${claim.error ? "fails as described" : `resolves, event ${event}`}`);
+    } finally {
+      await context.close();
     }
   }
   if (record) {
@@ -75,6 +118,9 @@ try {
       else assert.equal(captured.log, null);
       const trace = await readFile(new URL(`${run.scene}-${run.action}.zip`, captures));
       assert.equal(trace.subarray(0, 2).toString(), "PK", "Published capture should be a ZIP archive");
+      for (const entry of traceTextEntries(readZip(trace))) {
+        assert.doesNotMatch(entry.text, LOCAL_PATH, `${run.scene}-${run.action}.zip ${entry.name} contains a local absolute path`);
+      }
     }
   }
 } finally {
