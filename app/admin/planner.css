@@ -87,8 +87,8 @@
 }
 .ap-notice {
   display: block;
-  color: #1d5b3a;
-  background: #e3f4ea;
+  color: #1d305b;
+  background: #e7eaf0;
   padding: 8px 12px;
   border-radius: 8px;
 }
@@ -280,8 +280,8 @@
 }
 .ap-chip-done,
 .ap-ch-published {
-  background: #e1f3e8;
-  color: #1d5b3a;
+  background: #e1e6f3;
+  color: #1d305b;
 }
 .ap-ch-scheduled {
   background: #e1ecfc;
@@ -324,7 +324,7 @@
   border-left-color: #bd7625;
 }
 .ap .ap-status-done {
-  border-left-color: #238051;
+  border-left-color: #233f80;
   opacity: 0.8;
 }
 .ap .ap-overdue {

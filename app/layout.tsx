@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_DESIGN_MODE, designModeBootstrap } from "./design-mode";
 import GlobalSearch from "./global-search";
 import InterviewNavigationState from "./interview-navigation-state";
 import PrimaryNavScrollState from "./primary-nav-scroll-state";
@@ -30,19 +31,7 @@ import "./http-status-accordion.css";
 import "./site-code-blocks.css";
 import "./new-design.css";
 import "./global-search.css";
-
-const DESIGN_STORAGE_KEY = "gimmejob-design";
-
-const designModeBootstrap = String.raw`
-(() => {
-  try {
-    const stored = window.localStorage.getItem("${DESIGN_STORAGE_KEY}");
-    document.documentElement.dataset.design = stored === "old" ? "old" : "new";
-  } catch {
-    document.documentElement.dataset.design = "new";
-  }
-})();
-`;
+import "./technical-design.css";
 
 // Every page renders per request; vinext 1.x would otherwise cache pages that read search params.
 export const dynamic = "force-dynamic";
@@ -114,7 +103,7 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html data-design="new" lang="en" suppressHydrationWarning>
+    <html data-design={DEFAULT_DESIGN_MODE} lang="en" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: designModeBootstrap }}/>
         <JsonLd data={websiteJsonLd}/>

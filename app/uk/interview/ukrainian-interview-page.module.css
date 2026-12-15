@@ -1,13 +1,13 @@
 .page {
   min-height: 100vh;
-  background: #f6f7f5;
-  color: #28312c;
+  background: #f5f6f7;
+  color: #282b31;
 }
 
 .topbar {
   align-items: center;
   background: #ffffff;
-  border-bottom: 1px solid #e0e4df;
+  border-bottom: 1px solid #dfe1e4;
   display: flex;
   justify-content: space-between;
   min-height: 54px;
@@ -15,7 +15,7 @@
 }
 
 .brand {
-  color: #2f3b34;
+  color: #2f333b;
   font-size: 15px;
   font-weight: 800;
   text-decoration: none;
@@ -29,9 +29,9 @@
 
 .languages a,
 .languages span {
-  border: 1px solid #d8ddd7;
+  border: 1px solid #d6d9de;
   border-radius: 6px;
-  color: #53615a;
+  color: #515763;
   font-size: 11px;
   font-weight: 700;
   padding: 5px 8px;
@@ -39,9 +39,9 @@
 }
 
 .languages span {
-  background: #e7f0df;
-  border-color: #b7c9a8;
-  color: #345523;
+  background: #e2e6ed;
+  border-color: #a8b3c9;
+  color: #2f2355;
 }
 
 .content {
@@ -52,7 +52,7 @@
 
 .breadcrumb {
   align-items: center;
-  color: #6a756f;
+  color: #646c7b;
   display: flex;
   flex-wrap: wrap;
   font-size: 11px;
@@ -61,19 +61,19 @@
 }
 
 .breadcrumb a {
-  color: #4f6258;
+  color: #4f5562;
   text-decoration: none;
 }
 
 .hero {
   background: #ffffff;
-  border: 1px solid #e0e4df;
+  border: 1px solid #dfe1e4;
   border-radius: 12px;
   padding: 22px 24px;
 }
 
 .hero > p {
-  color: #608044;
+  color: #524480;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -88,7 +88,7 @@
 }
 
 .hero > span {
-  color: #5e6963;
+  color: #5a606d;
   display: block;
   line-height: 1.65;
   max-width: 880px;
@@ -106,7 +106,7 @@
 }
 
 .stats span {
-  color: #6a756f;
+  color: #646c7b;
   font-size: 12px;
 }
 
@@ -120,9 +120,9 @@
 .domains a {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #d8ddd7;
+  border: 1px solid #d6d9de;
   border-radius: 6px;
-  color: #435049;
+  color: #424751;
   display: inline-flex;
   font-size: 11px;
   font-weight: 650;
@@ -132,13 +132,13 @@
 }
 
 .domains a:hover {
-  background: #f0f3ee;
+  background: #eef0f3;
 }
 
 .domains .activeDomain {
-  background: #e7f0df;
-  border-color: #b7c9a8;
-  color: #345523;
+  background: #e2e6ed;
+  border-color: #a8b3c9;
+  color: #2f2355;
 }
 
 .related {
@@ -150,7 +150,7 @@
 }
 
 .related > span {
-  color: #6a756f;
+  color: #646c7b;
   font-size: 10px;
   font-weight: 700;
   margin-right: 2px;
@@ -158,9 +158,9 @@
 }
 
 .related a {
-  border: 1px solid #d8ddd7;
+  border: 1px solid #d6d9de;
   border-radius: 999px;
-  color: #435049;
+  color: #424751;
   font-size: 10px;
   padding: 4px 8px;
   text-decoration: none;
@@ -173,14 +173,14 @@
 }
 
 .back {
-  color: #45623c;
+  color: #3c4962;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .permalink {
-  color: #45623c;
+  color: #3c4962;
   font-size: 12px;
   font-weight: 700;
   justify-self: start;
@@ -193,7 +193,7 @@
 
 .question {
   background: #ffffff;
-  border: 1px solid #e0e4df;
+  border: 1px solid #dfe1e4;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -222,9 +222,9 @@
 
 .questionMeta span,
 .tags span {
-  background: #f1f3f0;
+  background: #f0f1f3;
   border-radius: 999px;
-  color: #66716b;
+  color: #616876;
   font-size: 9px;
   font-style: normal;
   font-weight: 650;
@@ -232,7 +232,7 @@
 }
 
 .answer {
-  border-top: 1px solid #ecefec;
+  border-top: 1px solid #ecedef;
   display: grid;
   gap: 18px;
   padding: 18px;
@@ -246,7 +246,7 @@
 
 .answer p,
 .answer li {
-  color: #49554e;
+  color: #474c57;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -274,8 +274,8 @@
 }
 
 .codeExample {
-  background: #f7f8f6;
-  border: 1px solid #e1e5e0;
+  background: #f6f7f8;
+  border: 1px solid #e0e2e5;
   border-radius: 8px;
   overflow: hidden;
   padding: 12px;
@@ -288,9 +288,9 @@
 }
 
 .codeExamples pre {
-  background: #171b19;
+  background: #16181c;
   border-radius: 7px;
-  color: #edf0ee;
+  color: #edeef0;
   font-size: 12px;
   line-height: 1.55;
   margin: 0 0 10px;
@@ -310,9 +310,9 @@
 
 .sources a {
   background: #fafbfa;
-  border: 1px solid #e2e5e2;
+  border: 1px solid #e1e3e6;
   border-radius: 7px;
-  color: #3e4c44;
+  color: #3e434c;
   display: grid;
   gap: 2px;
   padding: 9px 10px;
@@ -324,7 +324,7 @@
 }
 
 .sources a span {
-  color: #758079;
+  color: #6e7687;
   font-size: 9px;
 }
 
@@ -336,7 +336,7 @@
 }
 
 .share > span {
-  color: #6a756f;
+  color: #646c7b;
   font-size: 10px;
   font-weight: 700;
   margin-right: 2px;
@@ -347,9 +347,9 @@
 .follow a {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #d8ddd7;
+  border: 1px solid #d6d9de;
   border-radius: 999px;
-  color: #435049;
+  color: #424751;
   display: inline-flex;
   font-size: 11px;
   font-weight: 650;
@@ -360,13 +360,13 @@
 
 .share a:hover,
 .follow a:hover {
-  background: #f0f3ee;
+  background: #eef0f3;
 }
 
 .follow {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e0e4df;
+  border: 1px solid #dfe1e4;
   border-radius: 10px;
   display: flex;
   flex-wrap: wrap;
@@ -377,7 +377,7 @@
 }
 
 .follow p {
-  color: #49554e;
+  color: #474c57;
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
@@ -391,7 +391,7 @@
 
 .empty {
   background: #ffffff;
-  border: 1px solid #e0e4df;
+  border: 1px solid #dfe1e4;
   border-radius: 10px;
   margin-top: 16px;
   padding: 22px;
@@ -402,7 +402,7 @@
 }
 
 .empty a {
-  color: #45623c;
+  color: #3c4962;
   font-weight: 700;
 }
 

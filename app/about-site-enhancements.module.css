@@ -46,16 +46,16 @@
 }
 
 .sourceNode {
-  background: #f8faf8;
-  border: 1px solid #dfe5e0;
+  background: #f8f9fa;
+  border: 1px solid #dfe1e5;
   border-radius: 8px;
   min-width: 0;
   padding: 8px 9px;
 }
 
 .sourceNode:hover {
-  background: #f1f6f2;
-  border-color: #cbd8ce;
+  background: #f1f3f6;
+  border-color: #cbcfd8;
 }
 
 .sourceNode strong,
@@ -64,12 +64,12 @@
 }
 
 .sourceNode strong {
-  color: #26362e;
+  color: #262b36;
   font-size: 10px;
 }
 
 .sourceNode span {
-  color: #7c8881;
+  color: #767e8e;
   font-size: 8px;
   line-height: 1.35;
   margin-top: 3px;
@@ -131,7 +131,7 @@
 .workflowRow {
   align-items: stretch;
   background: #fbfcfb;
-  border: 1px solid #e0e6e1;
+  border: 1px solid #e0e2e6;
   border-radius: 10px;
   display: grid;
   gap: 10px;
@@ -141,27 +141,27 @@
 
 .workflowLabel {
   align-content: center;
-  border-right: 1px solid #e1e6e2;
+  border-right: 1px solid #e1e3e6;
   display: grid;
   gap: 3px;
   padding-right: 10px;
 }
 
 .workflowLabel span {
-  color: #7d8982;
+  color: #777f8f;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: .08em;
 }
 
 .workflowLabel strong {
-  color: #314339;
+  color: #313743;
   font-size: 10px;
   line-height: 1.25;
 }
 
 .workflowLabel small {
-  color: #87928b;
+  color: #818998;
   font-size: 8px;
 }
 
@@ -251,7 +251,7 @@
 .workflowArrow svg {
   fill: none;
   height: 12px;
-  stroke: #a7b1aa;
+  stroke: #a4a9b4;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.4;
@@ -295,7 +295,7 @@
   }
 
   .workflowLabel {
-    border-bottom: 1px solid #e1e6e2;
+    border-bottom: 1px solid #e1e3e6;
     border-right: 0;
     grid-template-columns: auto 1fr auto;
     padding: 0 0 8px;
@@ -338,33 +338,33 @@
 
 /* New design: supporting architecture rails stay subordinate to the actual
    technology flow and use the same small technical typography. */
-:global(html[data-design="new"]) .tocRail section,
-:global(html[data-design="new"]) .sourceNode,
-:global(html[data-design="new"]) .workflowRow {
+:global(html:is([data-design="new"], [data-design="technical"])) .tocRail section,
+:global(html:is([data-design="new"], [data-design="technical"])) .sourceNode,
+:global(html:is([data-design="new"], [data-design="technical"])) .workflowRow {
   border-radius: 6px;
   box-shadow: none;
 }
 
-:global(html[data-design="new"]) .tocRail section > span,
-:global(html[data-design="new"]) .workflowLabel span {
+:global(html:is([data-design="new"], [data-design="technical"])) .tocRail section > span,
+:global(html:is([data-design="new"], [data-design="technical"])) .workflowLabel span {
   font-size: 8px;
   letter-spacing: .03em;
   text-transform: none;
 }
 
-:global(html[data-design="new"]) .tocRail a {
+:global(html:is([data-design="new"], [data-design="technical"])) .tocRail a {
   font-size: 9.5px;
 }
 
-:global(html[data-design="new"]) .sourceNode strong {
+:global(html:is([data-design="new"], [data-design="technical"])) .sourceNode strong {
   font-size: 10px;
 }
 
-:global(html[data-design="new"]) .sourceNode span,
-:global(html[data-design="new"]) .workflowLabel small {
+:global(html:is([data-design="new"], [data-design="technical"])) .sourceNode span,
+:global(html:is([data-design="new"], [data-design="technical"])) .workflowLabel small {
   font-size: 8px;
 }
 
-:global(html[data-design="new"]) .workflowLabel strong {
+:global(html:is([data-design="new"], [data-design="technical"])) .workflowLabel strong {
   font-size: 10px;
 }

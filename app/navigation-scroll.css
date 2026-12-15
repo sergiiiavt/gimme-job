@@ -18,7 +18,7 @@
 .kb-navigation .kb-nav-list:hover,
 .kb-navigation .kb-nav-list:focus-within,
 .kb-navigation .kb-nav-list.is-scrolling {
-  scrollbar-color: rgba(86, 99, 91, .34) transparent;
+  scrollbar-color: rgba(83, 89, 102, .34) transparent;
 }
 
 .kb-navigation .kb-nav-list::-webkit-scrollbar {
@@ -37,5 +37,5 @@
 .kb-navigation .kb-nav-list:hover::-webkit-scrollbar-thumb,
 .kb-navigation .kb-nav-list:focus-within::-webkit-scrollbar-thumb,
 .kb-navigation .kb-nav-list.is-scrolling::-webkit-scrollbar-thumb {
-  background: rgba(86, 99, 91, .34);
+  background: rgba(83, 89, 102, .34);
 }

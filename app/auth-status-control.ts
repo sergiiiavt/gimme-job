@@ -38,9 +38,9 @@ const controlStyle = {
 const triggerStyle = {
   alignItems: "center",
   background: "#ffffff",
-  border: "1px solid #dce2dd",
+  border: "1px solid #dcdee2",
   borderRadius: "50%",
-  boxShadow: "0 8px 24px rgba(28,39,35,.10)",
+  boxShadow: "0 8px 24px rgba(28,32,39,.10)",
   cursor: "pointer",
   display: "flex",
   height: "42px",
@@ -51,10 +51,10 @@ const triggerStyle = {
 } as const;
 const avatarStyle = {
   alignItems: "center",
-  background: "#e8eee8",
-  border: "1px solid #d6ded7",
+  background: "#e8eaee",
+  border: "1px solid #d6d9de",
   borderRadius: "50%",
-  color: "#315542",
+  color: "#323d54",
   display: "flex",
   fontSize: "12px",
   fontWeight: 750,
@@ -70,10 +70,10 @@ const avatarImageStyle = {
 } as const;
 const menuStyle = {
   background: "#ffffff",
-  border: "1px solid #dce2dd",
+  border: "1px solid #dcdee2",
   borderRadius: "13px",
-  boxShadow: "0 18px 48px rgba(28,39,35,.16)",
-  color: "#28342e",
+  boxShadow: "0 18px 48px rgba(28,32,39,.16)",
+  color: "#282c34",
   maxHeight: "calc(100vh - 82px)",
   overflowY: "auto",
   padding: "16px",
@@ -95,7 +95,7 @@ const menuAvatarStyle = {
   width: "38px",
 } as const;
 const primaryStyle = {
-  color: "#28342e",
+  color: "#282c34",
   display: "block",
   fontSize: "13px",
   fontWeight: 700,
@@ -104,7 +104,7 @@ const primaryStyle = {
   whiteSpace: "nowrap",
 } as const;
 const secondaryStyle = {
-  color: "#7a8580",
+  color: "#737b8c",
   display: "block",
   fontSize: "10px",
   marginTop: "2px",
@@ -119,33 +119,33 @@ const statusRowStyle = {
   marginTop: "12px",
 } as const;
 const statusDotStyle = {
-  background: "#30a873",
+  background: "#3054a8",
   borderRadius: "50%",
   height: "7px",
   width: "7px",
 } as const;
 const sectionStyle = {
-  borderTop: "1px solid #e6e9e6",
+  borderTop: "1px solid #e5e7ea",
   marginTop: "14px",
   paddingTop: "14px",
 } as const;
 const sectionTitleStyle = {
-  color: "#34443b",
+  color: "#343944",
   display: "block",
   fontSize: "11px",
   fontWeight: 750,
   marginBottom: "8px",
 } as const;
 const mutedStyle = {
-  color: "#69746e",
+  color: "#636b7a",
   fontSize: "10px",
   lineHeight: 1.5,
   margin: 0,
 } as const;
 const addressRowStyle = {
   alignItems: "center",
-  background: "#f5f7f4",
-  border: "1px solid #e1e6e1",
+  background: "#f4f5f7",
+  border: "1px solid #e1e3e6",
   borderRadius: "8px",
   display: "grid",
   gap: "8px",
@@ -154,16 +154,16 @@ const addressRowStyle = {
   padding: "8px",
 } as const;
 const addressStyle = {
-  color: "#435149",
+  color: "#434851",
   fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
   fontSize: "9px",
   overflowWrap: "anywhere",
 } as const;
 const buttonStyle = {
   background: "#ffffff",
-  border: "1px solid #d8dfd9",
+  border: "1px solid #d8dadf",
   borderRadius: "7px",
-  color: "#405048",
+  color: "#404550",
   cursor: "pointer",
   fontSize: "10px",
   fontWeight: 700,
@@ -173,8 +173,8 @@ const buttonStyle = {
 const primaryButtonStyle = {
   ...buttonStyle,
   alignItems: "center",
-  background: "#315a43",
-  borderColor: "#315a43",
+  background: "#313d5a",
+  borderColor: "#313d5a",
   color: "#ffffff",
   display: "flex",
   justifyContent: "center",
@@ -183,7 +183,7 @@ const primaryButtonStyle = {
   width: "100%",
 } as const;
 const instructionStyle = {
-  color: "#647169",
+  color: "#606775",
   fontSize: "10px",
   lineHeight: 1.5,
   margin: "9px 0 0",
@@ -194,7 +194,7 @@ const instructionItemStyle = {
   paddingLeft: "2px",
 } as const;
 const footerStyle = {
-  borderTop: "1px solid #e6e9e6",
+  borderTop: "1px solid #e5e7ea",
   marginTop: "14px",
   paddingTop: "10px",
 } as const;
@@ -212,10 +212,10 @@ const logoutStyle = {
 } as const;
 const anonymousStyle = {
   background: "#ffffff",
-  border: "1px solid #dce2dd",
+  border: "1px solid #dcdee2",
   borderRadius: "8px",
-  boxShadow: "0 8px 24px rgba(28,39,35,.08)",
-  color: "#315a43",
+  boxShadow: "0 8px 24px rgba(28,32,39,.08)",
+  color: "#313d5a",
   display: "inline-flex",
   fontSize: "11px",
   fontWeight: 700,
@@ -312,10 +312,10 @@ const pausedSectionStyle = {
   opacity: 0.6,
 } as const;
 const pausedBadgeStyle = {
-  background: "#eef0ee",
-  border: "1px solid #d8dfd9",
+  background: "#edeef1",
+  border: "1px solid #d8dadf",
   borderRadius: "999px",
-  color: "#5d6862",
+  color: "#595f6c",
   fontSize: "9px",
   fontWeight: 750,
   marginLeft: "6px",

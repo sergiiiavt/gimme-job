@@ -30,15 +30,15 @@
 }
 
 .vacancy-audit-entry {
-  background: #fafbf9;
+  background: #f9fafb;
   border: 1px solid var(--line);
-  border-left: 3px solid #aab4ad;
+  border-left: 3px solid #a7acb7;
   border-radius: 8px;
   padding: 9px 11px;
 }
 
 .vacancy-audit-entry-automation {
-  border-left-color: var(--green);
+  border-left-color: var(--accent);
 }
 
 .vacancy-audit-entry-head {

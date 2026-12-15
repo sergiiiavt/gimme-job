@@ -34,9 +34,9 @@
 .technicalPanel,
 .workbench {
   background: #fff;
-  border: 1px solid #dfe5df;
+  border: 1px solid #dfe1e5;
   border-radius: 14px;
-  color: #27342c;
+  color: #272b34;
   min-width: 0;
   overflow: hidden;
 }
@@ -74,24 +74,24 @@
 
 .engineSwitch button {
   background: #fff;
-  border: 1px solid #dce3dc;
+  border: 1px solid #dcdee3;
   border-radius: 8px;
-  color: #667269;
+  color: #616877;
   font-size: 11px;
   font-weight: 750;
   min-height: 34px;
   padding: 7px 11px;
 }
 
-.engineSwitch button:hover { background: #f6f8f6; color: #3f5145; }
+.engineSwitch button:hover { background: #f6f7f8; color: #3f4551; }
 .engineSwitch .activeEngine {
-  background: #edf4e8;
-  border-color: #bfd0b3;
-  color: #315321;
+  background: #eaedf2;
+  border-color: #b3bdd0;
+  color: #2d2153;
 }
 
 .sideTabs {
-  border-bottom: 1px solid #e6ebe6;
+  border-bottom: 1px solid #e6e8eb;
   display: grid;
   flex: 0 0 auto;
   grid-template-columns: 1fr 1fr;
@@ -102,15 +102,15 @@
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: #77827b;
+  color: #707889;
   font-size: 12.5px;
   font-weight: 750;
   min-height: 45px;
   padding: 9px 10px 10px;
 }
 
-.sideTabs button:hover { color: #38463d; }
-.sideTabs .activeSideTab { border-bottom-color: #5f7d4d; color: #31462c; }
+.sideTabs button:hover { color: #383d46; }
+.sideTabs .activeSideTab { border-bottom-color: #4d5d7d; color: #2c3546; }
 
 .databaseView,
 .examplesView {
@@ -122,7 +122,7 @@
 
 .databaseTools {
   align-items: center;
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid #edeef0;
   display: flex;
   flex: 0 0 auto;
   justify-content: space-between;
@@ -131,7 +131,7 @@
 }
 
 .databaseTools > span {
-  color: #7c8880;
+  color: #767e8e;
   font-size: 9.5px;
   font-weight: 750;
   letter-spacing: .03em;
@@ -141,14 +141,14 @@
 .databaseTools > div { display: flex; gap: 4px; }
 .databaseTools button {
   background: transparent;
-  border: 1px solid #e0e5e0;
+  border: 1px solid #e0e2e5;
   border-radius: 6px;
-  color: #657168;
+  color: #606776;
   font-size: 9px;
   font-weight: 700;
   padding: 4px 6px;
 }
-.databaseTools button:hover:not(:disabled) { background: #f4f7f4; color: #3e4b42; }
+.databaseTools button:hover:not(:disabled) { background: #f4f5f7; color: #3e424b; }
 .databaseTools button:disabled { cursor: default; opacity: .45; }
 
 .tables,
@@ -176,7 +176,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #4b5951;
+  color: #4a4f5a;
   display: grid;
   font-size: 12.5px;
   gap: 8px;
@@ -188,35 +188,35 @@
 }
 
 .tableButton > span:last-child {
-  color: #949e97;
+  color: #8f96a3;
   font-size: 10px;
 }
 
-.tableHeader:hover { background: #f0f3f0; }
-.selectedTable { background: #edf4e8; }
-.chevron { color: #708366; font-size: 15px; line-height: 1; }
+.tableHeader:hover { background: #f0f1f3; }
+.selectedTable { background: #eaedf2; }
+.chevron { color: #667083; font-size: 15px; line-height: 1; }
 
 .quickSelect {
   background: #fff;
-  border: 1px solid #dbe3d8;
+  border: 1px solid #d8dce3;
   border-radius: 6px;
-  color: #557440;
+  color: #4c4074;
   font-size: 8.5px;
   font-weight: 800;
   margin-right: 7px;
   padding: 4px 5px;
 }
-.quickSelect:hover:not(:disabled) { background: #e8f1e2; }
+.quickSelect:hover:not(:disabled) { background: #e4e8ef; }
 .quickSelect:disabled { cursor: default; opacity: .45; }
 
 .columnList {
-  border-top: 1px solid rgba(207, 220, 199, .75);
+  border-top: 1px solid rgba(199, 206, 220, .75);
   padding: 6px 8px 8px 25px;
 }
 
 .columnRow {
   align-items: center;
-  color: #5b6860;
+  color: #585e6b;
   display: flex;
   font-size: 11.5px;
   justify-content: space-between;
@@ -225,7 +225,7 @@
 }
 
 .columnRow small {
-  color: #939d96;
+  color: #8e95a2;
   font-size: 9.5px;
   margin-left: 8px;
   max-width: 50%;
@@ -241,9 +241,9 @@
 }
 
 .columnName em {
-  background: #dfead8;
+  background: #dcd8ea;
   border-radius: 4px;
-  color: #58733f;
+  color: #4b3f73;
   font-size: 8px;
   font-style: normal;
   font-weight: 800;
@@ -252,8 +252,8 @@
 }
 
 .sideHint {
-  border-top: 1px solid #e6ebe6;
-  color: #849089;
+  border-top: 1px solid #e6e8eb;
+  color: #7e8696;
   flex: 0 0 auto;
   font-size: 10px;
   line-height: 1.5;
@@ -262,7 +262,7 @@
 }
 
 .exampleCategories {
-  border-bottom: 1px solid #e6ebe6;
+  border-bottom: 1px solid #e6e8eb;
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;
@@ -271,50 +271,50 @@
 }
 
 .exampleCategories button {
-  background: #f6f8f6;
-  border: 1px solid #e0e6e0;
+  background: #f6f7f8;
+  border: 1px solid #e0e2e6;
   border-radius: 999px;
-  color: #69756d;
+  color: #646b7a;
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.2;
   padding: 6px 9px;
 }
 
-.exampleCategories button:hover { background: #eef3ee; color: #455349; }
+.exampleCategories button:hover { background: #eef0f3; color: #444954; }
 .exampleCategories .activeCategory {
-  background: #e8f0e3;
-  border-color: #cbdac2;
-  color: #385a29;
+  background: #e4e8ef;
+  border-color: #c2cada;
+  color: #34295a;
 }
 
 .examplesList { padding: 10px; }
 
 .exampleCard {
   background: #fff;
-  border: 1px solid #e2e7e2;
+  border: 1px solid #e2e4e7;
   border-radius: 9px;
   margin-bottom: 9px;
   padding: 10px;
 }
 
 .exampleCard h2 {
-  color: #405047;
+  color: #404550;
   font-size: 12px;
   margin: 0 0 4px;
 }
 
 .exampleCard p {
-  color: #78837c;
+  color: #71798a;
   font-size: 10.5px;
   line-height: 1.45;
   margin: 0 0 8px;
 }
 
 .exampleCard pre {
-  background: #141917;
+  background: #141619;
   border-radius: 7px;
-  color: #dfe7e1;
+  color: #dfe2e7;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 9.5px;
   line-height: 1.5;
@@ -335,7 +335,7 @@
 .exampleCard button {
   background: transparent;
   border: 0;
-  color: #507532;
+  color: #423275;
   font-size: 10.5px;
   font-weight: 800;
   padding: 2px 0;
@@ -350,8 +350,8 @@
 
 .queryTabs {
   align-items: stretch;
-  background: #f7f9f7;
-  border-bottom: 1px solid #dfe5df;
+  background: #f7f8f9;
+  border-bottom: 1px solid #dfe1e5;
   display: flex;
   min-height: 39px;
   min-width: 0;
@@ -370,8 +370,8 @@
 
 .queryTab {
   align-items: center;
-  background: #edf1ed;
-  border: 1px solid #dce2dc;
+  background: #edeef1;
+  border: 1px solid #dcdee2;
   border-bottom: 0;
   border-radius: 7px 7px 0 0;
   display: flex;
@@ -382,14 +382,14 @@
 
 .activeQueryTab {
   background: #fff;
-  border-color: #cdd8c8;
+  border-color: #c8cdd8;
 }
 
 .queryTabSelect {
   align-items: center;
   background: transparent;
   border: 0;
-  color: #59655e;
+  color: #565c69;
   display: flex;
   gap: 5px;
   min-width: 0;
@@ -397,9 +397,9 @@
 }
 
 .queryTabSelect small {
-  background: #dfe7dc;
+  background: #dce0e7;
   border-radius: 4px;
-  color: #63735d;
+  color: #5d6473;
   flex: 0 0 auto;
   font-size: 7.5px;
   font-weight: 800;
@@ -419,7 +419,7 @@
 .closeTab {
   background: transparent;
   border: 0;
-  color: #98a19b;
+  color: #9399a6;
   font-size: 14px;
   line-height: 1;
   padding: 7px 6px 7px 2px;
@@ -430,14 +430,14 @@
   align-self: center;
   background: transparent;
   border: 0;
-  color: #647168;
+  color: #606775;
   flex: 0 0 auto;
   font-size: 18px;
   height: 30px;
   margin: 4px 6px 4px 2px;
   width: 30px;
 }
-.newTabButton:hover { color: #385c29; }
+.newTabButton:hover { color: #35295c; }
 
 .editorPane,
 .resultsPane {
@@ -446,11 +446,11 @@
   min-height: 0;
 }
 
-.editorPane { border-bottom: 1px solid #e3e8e3; }
+.editorPane { border-bottom: 1px solid #e3e5e8; }
 
 .sectionHeader {
   align-items: center;
-  border-bottom: 1px solid #e8ece8;
+  border-bottom: 1px solid #e8e9ec;
   display: flex;
   flex: 0 0 auto;
   justify-content: space-between;
@@ -463,10 +463,10 @@
   flex-direction: column;
 }
 
-.sectionHeader strong { color: #334239; font-size: 11px; }
+.sectionHeader strong { color: #333842; font-size: 11px; }
 .sectionHeader > div:first-child > span,
 .sectionHeader > span {
-  color: #929b95;
+  color: #8c93a1;
   font-size: 9px;
   margin-top: 1px;
 }
@@ -478,9 +478,9 @@
 }
 
 .editor {
-  background: #121715;
+  background: #121417;
   border: 0;
-  color: #e6ece7;
+  color: #e6e8ec;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 12.5px;
   height: 100%;
@@ -516,22 +516,22 @@
 
 .ghostButton,
 .dangerButton {
-  background: rgba(34, 43, 39, .92);
-  border: 1px solid #4c5752;
-  color: #d8e0da;
+  background: rgba(34, 37, 43, .92);
+  border: 1px solid #494f5a;
+  color: #d8dbe0;
 }
 
-.ghostButton:hover:not(:disabled) { background: rgba(54, 66, 60, .96); }
+.ghostButton:hover:not(:disabled) { background: rgba(54, 58, 66, .96); }
 .dangerButton { color: #f1b8b2; }
 .dangerButton:hover:not(:disabled) { background: rgba(81, 51, 48, .96); }
 
 .runButton {
-  background: #527a3f;
-  border: 1px solid #658e52;
+  background: #4d3f7a;
+  border: 1px solid #54678c;
   color: #fff;
   min-width: 78px;
 }
-.runButton:hover:not(:disabled) { background: #60894d; }
+.runButton:hover:not(:disabled) { background: #5b4d89; }
 
 .runButton:disabled,
 .ghostButton:disabled,
@@ -542,14 +542,14 @@
 
 .resultMeta {
   align-items: center;
-  color: #929a95;
+  color: #8b92a0;
   display: flex;
   font-size: 9px;
   gap: 9px;
   margin-left: auto;
 }
 
-.resultMeta span + span { border-left: 1px solid #e0e5e0; padding-left: 9px; }
+.resultMeta span + span { border-left: 1px solid #e0e2e5; padding-left: 9px; }
 
 .dataView {
   display: flex;
@@ -571,9 +571,9 @@
 }
 
 .mongoDocuments pre {
-  background: #121715;
+  background: #121417;
   border-radius: 7px;
-  color: #dfe7e1;
+  color: #dfe2e7;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 10.5px;
   line-height: 1.45;
@@ -594,10 +594,10 @@
 }
 
 .grid th {
-  background: #f3f5f3;
-  border-bottom: 1px solid #dfe5df;
-  border-right: 1px solid #e5eae5;
-  color: #546159;
+  background: #f3f4f5;
+  border-bottom: 1px solid #dfe1e5;
+  border-right: 1px solid #e5e7ea;
+  color: #515764;
   font-weight: 750;
   padding: 7px 9px;
   position: sticky;
@@ -607,21 +607,21 @@
 }
 
 .grid td {
-  border-bottom: 1px solid #edf0ed;
-  border-right: 1px solid #f0f2f0;
-  color: #46534b;
+  border-bottom: 1px solid #edeef0;
+  border-right: 1px solid #f0f1f2;
+  color: #454a54;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   padding: 6px 9px;
   vertical-align: top;
 }
 
-.grid tr:hover td { background: #fafcf9; }
-.nullCell { color: #a1a9a3 !important; font-style: italic; }
+.grid tr:hover td { background: #f9fafc; }
+.nullCell { color: #9ca2ae !important; font-style: italic; }
 
 .empty,
 .emptyResult,
 .successResult {
-  color: #929b95;
+  color: #8c93a1;
   font-size: 11px;
   margin: auto;
   padding: 20px;
@@ -629,7 +629,7 @@
 }
 
 .successResult {
-  color: #577047;
+  color: #475570;
   font-weight: 650;
 }
 
@@ -673,127 +673,127 @@
 
 /* New design: Database is a technical workbench, not a reading page. Keep the
    interface dense and use monospace only where the content is actually code/data. */
-:global(html[data-design="new"]) .workspaceLayout {
+:global(html:is([data-design="new"], [data-design="technical"])) .workspaceLayout {
   gap: 18px;
 }
 
-:global(html[data-design="new"]) .technicalPanel,
-:global(html[data-design="new"]) .workbench {
-  border-color: #dfe4df;
+:global(html:is([data-design="new"], [data-design="technical"])) .technicalPanel,
+:global(html:is([data-design="new"], [data-design="technical"])) .workbench {
+  border-color: #dfe1e4;
   border-radius: 8px;
   box-shadow: none;
   font-family: inherit;
 }
 
-:global(html[data-design="new"]) .engineSwitch button {
+:global(html:is([data-design="new"], [data-design="technical"])) .engineSwitch button {
   border-radius: 5px;
   font-size: 10px;
   min-height: 30px;
   padding: 5px 9px;
 }
 
-:global(html[data-design="new"]) .sideTabs button {
+:global(html:is([data-design="new"], [data-design="technical"])) .sideTabs button {
   font-size: 11px;
   min-height: 38px;
   padding: 7px 9px 8px;
 }
 
-:global(html[data-design="new"]) .databaseTools > span {
+:global(html:is([data-design="new"], [data-design="technical"])) .databaseTools > span {
   font-size: 8.5px;
   letter-spacing: .025em;
   text-transform: none;
 }
 
-:global(html[data-design="new"]) .databaseTools button {
+:global(html:is([data-design="new"], [data-design="technical"])) .databaseTools button {
   font-size: 8.5px;
 }
 
-:global(html[data-design="new"]) .tableButton {
+:global(html:is([data-design="new"], [data-design="technical"])) .tableButton {
   font-size: 11.5px;
   min-height: 37px;
 }
 
-:global(html[data-design="new"]) .columnRow {
+:global(html:is([data-design="new"], [data-design="technical"])) .columnRow {
   font-size: 10.5px;
 }
 
-:global(html[data-design="new"]) .columnRow small {
+:global(html:is([data-design="new"], [data-design="technical"])) .columnRow small {
   font-size: 9px;
 }
 
-:global(html[data-design="new"]) .columnName em,
-:global(html[data-design="new"]) .quickSelect {
+:global(html:is([data-design="new"], [data-design="technical"])) .columnName em,
+:global(html:is([data-design="new"], [data-design="technical"])) .quickSelect {
   font-size: 8px;
 }
 
-:global(html[data-design="new"]) .exampleCategories button {
+:global(html:is([data-design="new"], [data-design="technical"])) .exampleCategories button {
   border-radius: 5px;
   font-size: 9.5px;
   padding: 5px 7px;
 }
 
-:global(html[data-design="new"]) .exampleCard {
+:global(html:is([data-design="new"], [data-design="technical"])) .exampleCard {
   border-radius: 6px;
   padding: 9px;
 }
 
-:global(html[data-design="new"]) .exampleCard h2 {
+:global(html:is([data-design="new"], [data-design="technical"])) .exampleCard h2 {
   font-size: 11.5px;
 }
 
-:global(html[data-design="new"]) .exampleCard p {
+:global(html:is([data-design="new"], [data-design="technical"])) .exampleCard p {
   font-size: 10px;
   line-height: 1.45;
 }
 
-:global(html[data-design="new"]) .exampleCard pre,
-:global(html[data-design="new"]) .mongoDocuments pre {
+:global(html:is([data-design="new"], [data-design="technical"])) .exampleCard pre,
+:global(html:is([data-design="new"], [data-design="technical"])) .mongoDocuments pre {
   border-radius: 5px;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 10px;
 }
 
-:global(html[data-design="new"]) .queryTab {
+:global(html:is([data-design="new"], [data-design="technical"])) .queryTab {
   border-radius: 5px 5px 0 0;
 }
 
-:global(html[data-design="new"]) .queryTabSelect span {
+:global(html:is([data-design="new"], [data-design="technical"])) .queryTabSelect span {
   font-size: 9.5px;
 }
 
-:global(html[data-design="new"]) .queryTabSelect small {
+:global(html:is([data-design="new"], [data-design="technical"])) .queryTabSelect small {
   border-radius: 3px;
   font-size: 7.5px;
 }
 
-:global(html[data-design="new"]) .sectionHeader strong {
+:global(html:is([data-design="new"], [data-design="technical"])) .sectionHeader strong {
   font-size: 10.5px;
 }
 
-:global(html[data-design="new"]) .sectionHeader > div:first-child > span,
-:global(html[data-design="new"]) .sectionHeader > span,
-:global(html[data-design="new"]) .resultMeta {
+:global(html:is([data-design="new"], [data-design="technical"])) .sectionHeader > div:first-child > span,
+:global(html:is([data-design="new"], [data-design="technical"])) .sectionHeader > span,
+:global(html:is([data-design="new"], [data-design="technical"])) .resultMeta {
   font-size: 8.5px;
 }
 
-:global(html[data-design="new"]) .editor {
+:global(html:is([data-design="new"], [data-design="technical"])) .editor {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 12.5px;
   line-height: 1.55;
 }
 
-:global(html[data-design="new"]) .ghostButton,
-:global(html[data-design="new"]) .dangerButton,
-:global(html[data-design="new"]) .runButton {
+:global(html:is([data-design="new"], [data-design="technical"])) .ghostButton,
+:global(html:is([data-design="new"], [data-design="technical"])) .dangerButton,
+:global(html:is([data-design="new"], [data-design="technical"])) .runButton {
   border-radius: 5px;
   font-size: 9px;
   min-height: 28px;
 }
 
-:global(html[data-design="new"]) .grid {
+:global(html:is([data-design="new"], [data-design="technical"])) .grid {
   font-size: 10.5px;
 }
 
-:global(html[data-design="new"]) .grid td {
+:global(html:is([data-design="new"], [data-design="technical"])) .grid td {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }

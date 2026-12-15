@@ -41,7 +41,7 @@
 }
 
 .iq-header-prompt a {
-  color: var(--green);
+  color: var(--accent);
   font-weight: 700;
   text-underline-offset: 2px;
 }

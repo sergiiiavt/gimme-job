@@ -23,7 +23,7 @@ test("public header has one understated contextual sign-in link, not a second bu
   assert.match(source, /<span className="vacancy-header-context">Track and analyze jobs\? <\/span>/);
   assert.match(source, /<a href="\/workspace\/login" aria-label="Sign in to track and analyze vacancies">Sign in <span aria-hidden="true">→<\/span><\/a>/);
   assert.match(source, /<a href="\/workspace">Open personal tools <span aria-hidden="true">→<\/span><\/a>/);
-  assert.match(styles, /\.vacancy-header-prompt a\s*\{[^}]*color:\s*var\(--green\)/);
+  assert.match(styles, /\.vacancy-header-prompt a\s*\{[^}]*color:\s*var\(--accent\)/);
   assert.doesNotMatch(styles, /\.vacancy-workspace-public \.vacancy-signin-action/);
   assert.match(layout, /\.vacancy-workspace-public \.vacancy-page-intro\s*\{[^}]*display:\s*block/);
   assert.doesNotMatch(layout, /grid-template-columns:\s*minmax\(0,\s*1fr\) auto/);

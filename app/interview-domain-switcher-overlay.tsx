@@ -112,9 +112,9 @@ export default function InterviewDomainSwitcherOverlay() {
         .kb-subnav nav.iq-domain-switcher a {
           align-items: center;
           background: #fff;
-          border: 1px solid #d8ddd7;
+          border: 1px solid #d6d9de;
           border-radius: 6px;
-          color: #435049;
+          color: #424751;
           display: inline-flex;
           font-size: 10px;
           font-weight: 600;
@@ -129,13 +129,13 @@ export default function InterviewDomainSwitcherOverlay() {
           width: 100%;
         }
         .kb-subnav nav.iq-domain-switcher a:hover {
-          background: #f3f5f2;
-          color: #26322c;
+          background: #f2f3f5;
+          color: #262a32;
         }
         .kb-subnav nav.iq-domain-switcher a.active {
-          background: #e7f0df;
-          border-color: #b7c9a8;
-          color: #345523;
+          background: #e2e6ed;
+          border-color: #a8b3c9;
+          color: #2f2355;
         }
       `}</style>
     </>,

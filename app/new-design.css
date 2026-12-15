@@ -1,33 +1,31 @@
 /*
- * GimmeJob design v2
- * ------------------
- * This layer is deliberately conservative about geometry. Page-specific
- * components keep their own layout contracts; the new mode changes hierarchy,
- * density and surfaces without globally resizing every control.
+ * Shared hierarchy and density for New and Technical.
+ * Page-specific components keep their layout contracts.
  */
 
 /* The switcher belongs to the end of the scrollable primary navigation. */
 .kb-design-switcher-slot {
-  border-top: 1px solid #ecefec;
+  border-top: 1px solid var(--line);
+  container: design-switcher / inline-size;
   margin: 10px 4px 2px;
   padding-top: 9px;
 }
 
 .design-mode-switcher {
   align-items: center;
-  background: #f6f7f5;
-  border: 1px solid #e0e4e0;
+  background: #f5f6f7;
+  border: 1px solid #dfe1e5;
   border-radius: 5px;
   display: grid;
   gap: 2px;
-  grid-template-columns: auto 1fr 1fr;
+  grid-template-columns: auto repeat(3, minmax(min-content, 1fr));
   padding: 2px;
   width: 100%;
 }
 
 .design-mode-switcher > span {
-  color: #8a928e;
-  font-size: 8px;
+  color: #566174;
+  font-size: 10px;
   font-weight: 650;
   padding: 0 5px 0 4px;
 }
@@ -36,43 +34,53 @@
   background: transparent;
   border: 0;
   border-radius: 3px;
-  color: #66706b;
+  color: #606776;
   cursor: pointer;
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1;
-  min-height: 21px;
-  padding: 0 5px;
+  min-height: 28px;
+  padding: 0 4px;
 }
 
 .design-mode-switcher button:hover {
-  background: #ecefec;
-  color: #27312c;
+  background: #ecedef;
+  color: #272a31;
 }
 
 .design-mode-switcher button[aria-pressed="true"] {
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(28, 39, 35, .08);
-  color: #26312b;
+  background: var(--accent);
+  color: #fff;
 }
 
-html[data-design="new"] {
-  --bg: #f7f8f6;
+@container design-switcher (max-width: 150px) {
+  .design-mode-switcher {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  }
+
+  .design-mode-switcher > span {
+    grid-column: 1 / -1;
+    padding-block: 3px;
+  }
+}
+
+html:is([data-design="new"], [data-design="technical"]) {
+  --bg: #f6f7f8;
   --paper: #fff;
-  --ink: #1d2621;
-  --muted: #626c67;
-  --faint: #858e89;
-  --line: #e0e4e0;
-  --nav: #1d2621;
-  --green: #176f53;
-  --green-soft: #edf4f0;
+  --ink: #1d2026;
+  --muted: #5d6471;
+  --faint: #7e8695;
+  --line: #dfe1e5;
+  --nav: #1d2026;
+  --accent: #284ba4;
+  --accent-soft: #edeff4;
   --red-soft: #f8eeee;
   --amber-soft: #faf3df;
   --blue-soft: #eef3f8;
   --shadow: none;
 }
 
-html[data-design="new"] body {
+html:is([data-design="new"], [data-design="technical"]) body {
   background: var(--bg);
   color: var(--ink);
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
@@ -80,117 +88,117 @@ html[data-design="new"] body {
   line-height: 1.5;
 }
 
-html[data-design="new"] button:focus-visible,
-html[data-design="new"] a:focus-visible,
-html[data-design="new"] input:focus-visible,
-html[data-design="new"] select:focus-visible,
-html[data-design="new"] textarea:focus-visible,
-html[data-design="new"] summary:focus-visible {
+html:is([data-design="new"], [data-design="technical"]) button:focus-visible,
+html:is([data-design="new"], [data-design="technical"]) a:focus-visible,
+html:is([data-design="new"], [data-design="technical"]) input:focus-visible,
+html:is([data-design="new"], [data-design="technical"]) select:focus-visible,
+html:is([data-design="new"], [data-design="technical"]) textarea:focus-visible,
+html:is([data-design="new"], [data-design="technical"]) summary:focus-visible {
   outline: 2px solid rgba(49, 94, 156, .6);
   outline-offset: 2px;
 }
 
 /* Navigation keeps the existing 220/456px geometry so playgrounds and
    compact pages stay aligned. Only hierarchy and decoration change. */
-html[data-design="new"] .kb-navigation .kb-sidebar {
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-sidebar {
   background: #fbfcfb;
-  border-color: #e3e7e3;
+  border-color: #e2e4e8;
 }
 
-html[data-design="new"] .kb-navigation .kb-area-group {
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-area-group {
   background: transparent !important;
   border: 0 !important;
   border-radius: 0;
 }
 
-html[data-design="new"] .kb-navigation .kb-learning-catalog {
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-catalog {
   gap: 4px;
 }
 
-html[data-design="new"] .kb-navigation .kb-learning-cluster {
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster {
   background: transparent !important;
-  border: 1px solid #ecefec !important;
-  border-left: 2px solid #d9ded9 !important;
+  border: 1px solid #ecedef !important;
+  border-left: 2px solid #d8dadf !important;
   border-radius: 5px;
   padding: 2px 3px 2px 4px;
 }
 
-html[data-design="new"] .kb-navigation .kb-learning-cluster-foundation { border-left-color: #cbd7c5 !important; }
-html[data-design="new"] .kb-navigation .kb-learning-cluster-ai { border-left-color: #cad7e2 !important; }
-html[data-design="new"] .kb-navigation .kb-learning-cluster-build { border-left-color: #ded3b8 !important; }
-html[data-design="new"] .kb-navigation .kb-learning-cluster-systems { border-left-color: #d8cde0 !important; }
-html[data-design="new"] .kb-navigation .kb-learning-cluster-infra { border-left-color: #c9dbd1 !important; }
-html[data-design="new"] .kb-navigation .kb-learning-cluster-governance { border-left-color: #d5d8d4 !important; }
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster-foundation { border-left-color: #c5cbd7 !important; }
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster-ai { border-left-color: #cad7e2 !important; }
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster-build { border-left-color: #ded3b8 !important; }
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster-systems { border-left-color: #d8cde0 !important; }
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster-infra { border-left-color: #c9cfdb !important; }
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-learning-cluster-governance { border-left-color: #d2d5da !important; }
 
-html[data-design="new"] .kb-navigation .kb-area-group + .kb-area-group {
-  border-top: 1px solid #eef0ee !important;
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-area-group + .kb-area-group {
+  border-top: 1px solid #edeef1 !important;
   margin-top: 3px;
   padding-top: 7px;
 }
 
-html[data-design="new"] .kb-navigation .kb-area-group > h2 {
-  color: #7d8681;
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-area-group > h2 {
+  color: #757d8e;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .025em;
   text-transform: none;
 }
 
-html[data-design="new"] .kb-navigation .kb-nav-link {
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-nav-link {
   border-left-width: 2px;
   border-radius: 4px;
-  color: #46514b;
+  color: #444953;
   font-size: 11.5px;
   font-weight: 500 !important;
   min-height: 27px;
 }
 
-html[data-design="new"] .kb-navigation .kb-nav-link:hover {
-  background: #f1f3f1;
-  color: #25302a;
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-nav-link:hover {
+  background: #f1f2f3;
+  color: #252930;
 }
 
-html[data-design="new"] .kb-navigation .kb-nav-link.active,
-html[data-design="new"] .kb-area-group-learning .kb-learning-cluster .kb-nav-link.active,
-html[data-design="new"] .kb-nav-intro.active {
-  background: #edf1ed !important;
-  border-left-color: #60766a !important;
-  color: #243029 !important;
+html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-nav-link.active,
+html:is([data-design="new"], [data-design="technical"]) .kb-area-group-learning .kb-learning-cluster .kb-nav-link.active,
+html:is([data-design="new"], [data-design="technical"]) .kb-nav-intro.active {
+  background: #edeef1 !important;
+  border-left-color: #606776 !important;
+  color: #242830 !important;
   font-weight: 620 !important;
 }
 
-html[data-design="new"] .kb-nav-intro {
+html:is([data-design="new"], [data-design="technical"]) .kb-nav-intro {
   background: transparent !important;
   border-color: transparent !important;
 }
 
-html[data-design="new"] .kb-subnav {
+html:is([data-design="new"], [data-design="technical"]) .kb-subnav {
   background: #fafbfa;
-  border-color: #e1e5e1;
+  border-color: #e0e2e6;
 }
 
-html[data-design="new"] .kb-subnav nav button {
+html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav button {
   border-radius: 4px;
-  color: #58635d;
+  color: #545a67;
   font-size: 11.5px;
   min-height: 35px;
   padding: 7px 8px;
 }
 
-html[data-design="new"] .kb-subnav nav button.active {
-  background: #edf1ed;
-  color: #26322c;
+html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav button.active {
+  background: #edeef1;
+  color: #262a32;
   font-weight: 650;
 }
 
-html[data-design="new"] .kb-quick-reference-link {
+html:is([data-design="new"], [data-design="technical"]) .kb-quick-reference-link {
   background: transparent;
-  border-color: #e3e6e3;
+  border-color: #e2e4e7;
   border-radius: 4px;
   font-size: 10.5px;
 }
 
-html[data-design="new"] .kb-quick-reference-link small {
+html:is([data-design="new"], [data-design="technical"]) .kb-quick-reference-link small {
   font-size: 8px;
   letter-spacing: .02em;
   text-transform: none;
@@ -198,13 +206,13 @@ html[data-design="new"] .kb-quick-reference-link small {
 
 /* Shared page header: strong title, quiet context. No generic article/control
    font override here; individual surfaces decide their appropriate density. */
-html[data-design="new"] .kb-page-head {
+html:is([data-design="new"], [data-design="technical"]) .kb-page-head {
   margin-bottom: 24px;
 }
 
-html[data-design="new"] .kb-page-head > div:first-child > span,
-html[data-design="new"] .public-kicker {
-  color: #66736c;
+html:is([data-design="new"], [data-design="technical"]) .kb-page-head > div:first-child > span,
+html:is([data-design="new"], [data-design="technical"]) .public-kicker {
+  color: #626977;
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: .025em;
@@ -212,103 +220,103 @@ html[data-design="new"] .public-kicker {
   text-transform: none;
 }
 
-html[data-design="new"] .kb-page-head h1 {
+html:is([data-design="new"], [data-design="technical"]) .kb-page-head h1 {
   font-size: clamp(30px, 3.4vw, 42px);
   letter-spacing: -.04em;
   line-height: 1.04;
 }
 
-html[data-design="new"] .kb-page-head p,
-html[data-design="new"] .section-heading p {
+html:is([data-design="new"], [data-design="technical"]) .kb-page-head p,
+html:is([data-design="new"], [data-design="technical"]) .section-heading p {
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.6;
 }
 
-html[data-design="new"] .kb-page-stats small,
-html[data-design="new"] .stat-line small,
-html[data-design="new"] .feed-meta,
-html[data-design="new"] .vacancy-catalog-freshness {
+html:is([data-design="new"], [data-design="technical"]) .kb-page-stats small,
+html:is([data-design="new"], [data-design="technical"]) .stat-line small,
+html:is([data-design="new"], [data-design="technical"]) .feed-meta,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-catalog-freshness {
   color: var(--faint);
   font-size: 9.5px;
 }
 
 /* About: preserve the purpose/technology flow geometry. The previous pass
    broke this page by treating its compact overview label as a giant page h1. */
-html[data-design="new"] .about-tech-page {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-page {
   --about-section-gap: 8px;
 }
 
-html[data-design="new"] .about-tech-overview-heading h1,
-html[data-design="new"] .about-tech-stack-title {
-  color: #33423a;
+html:is([data-design="new"], [data-design="technical"]) .about-tech-overview-heading h1,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-stack-title {
+  color: #333842;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: .01em;
   text-transform: none;
 }
 
-html[data-design="new"] .about-tech-overview-heading p,
-html[data-design="new"] .about-tech-section-heading p {
-  color: #6b756f;
+html:is([data-design="new"], [data-design="technical"]) .about-tech-overview-heading p,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-section-heading p {
+  color: #656c7b;
   font-size: 11px;
   line-height: 1.5;
 }
 
-html[data-design="new"] .about-tech-purpose-grid,
-html[data-design="new"] .about-tech-section:not(.about-tech-overview),
-html[data-design="new"] .about-tech-node,
-html[data-design="new"] .about-tech-mini-node {
-  border-color: #e1e5e1;
+html:is([data-design="new"], [data-design="technical"]) .about-tech-purpose-grid,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-section:not(.about-tech-overview),
+html:is([data-design="new"], [data-design="technical"]) .about-tech-node,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-mini-node {
+  border-color: #e0e2e6;
   box-shadow: none;
 }
 
-html[data-design="new"] .about-tech-purpose-grid,
-html[data-design="new"] .about-tech-section:not(.about-tech-overview) {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-purpose-grid,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-section:not(.about-tech-overview) {
   border-radius: 8px;
 }
 
-html[data-design="new"] .about-tech-purpose-card {
-  border-color: #e4e7e4;
+html:is([data-design="new"], [data-design="technical"]) .about-tech-purpose-card {
+  border-color: #e3e5e8;
   border-radius: 6px;
   box-shadow: none;
 }
 
-html[data-design="new"] .about-tech-purpose-card h3 {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-purpose-card h3 {
   font-size: 13px;
 }
 
-html[data-design="new"] .about-tech-purpose-card p,
-html[data-design="new"] .about-tech-node p,
-html[data-design="new"] .about-tech-mini-node p {
-  color: #68736d;
+html:is([data-design="new"], [data-design="technical"]) .about-tech-purpose-card p,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-node p,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-mini-node p {
+  color: #636a78;
   font-size: 11px;
   line-height: 1.5;
 }
 
-html[data-design="new"] .about-tech-section-heading h2 {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-section-heading h2 {
   font-size: 17px;
   letter-spacing: -.015em;
 }
 
-html[data-design="new"] .about-tech-section-number {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-section-number {
   font-size: 10px;
   height: 27px;
   width: 27px;
 }
 
-html[data-design="new"] .about-tech-node,
-html[data-design="new"] .about-tech-mini-node {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-node,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-mini-node {
   border-radius: 6px;
 }
 
-html[data-design="new"] .about-tech-node > header strong,
-html[data-design="new"] .about-tech-mini-node strong {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-node > header strong,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-mini-node strong {
   font-size: 11px;
 }
 
-html[data-design="new"] .about-tech-link,
-html[data-design="new"] .about-tech-action {
+html:is([data-design="new"], [data-design="technical"]) .about-tech-link,
+html:is([data-design="new"], [data-design="technical"]) .about-tech-action {
   border-radius: 4px;
   font-size: 9px;
   min-height: 27px;
@@ -316,82 +324,82 @@ html[data-design="new"] .about-tech-action {
 
 /* Interview catalog: questions are primary; filters and language are utility
    controls and intentionally remain compact. */
-html[data-design="new"] .iq-toolbar,
-html[data-design="new"] .iq-list,
-html[data-design="new"] .iq-progress-summary,
-html[data-design="new"] .iq-progress-control,
-html[data-design="new"] .iq-media {
-  border-color: #e1e5e1;
+html:is([data-design="new"], [data-design="technical"]) .iq-toolbar,
+html:is([data-design="new"], [data-design="technical"]) .iq-list,
+html:is([data-design="new"], [data-design="technical"]) .iq-progress-summary,
+html:is([data-design="new"], [data-design="technical"]) .iq-progress-control,
+html:is([data-design="new"], [data-design="technical"]) .iq-media {
+  border-color: #e0e2e6;
   border-radius: 7px;
   box-shadow: none;
 }
 
-html[data-design="new"] .iq-question > summary {
+html:is([data-design="new"], [data-design="technical"]) .iq-question > summary {
   padding-bottom: 16px;
   padding-top: 16px;
 }
 
-html[data-design="new"] .iq-question h2 {
+html:is([data-design="new"], [data-design="technical"]) .iq-question h2 {
   font-size: 14px;
   line-height: 1.4;
 }
 
-html[data-design="new"] .iq-answer {
+html:is([data-design="new"], [data-design="technical"]) .iq-answer {
   gap: 18px 28px;
 }
 
-html[data-design="new"] .iq-answer p,
-html[data-design="new"] .iq-answer .iq-answer-points li {
+html:is([data-design="new"], [data-design="technical"]) .iq-answer p,
+html:is([data-design="new"], [data-design="technical"]) .iq-answer .iq-answer-points li {
   font-size: 13px;
   line-height: 1.65;
 }
 
-html[data-design="new"] .iq-answer-copy .iq-answer-lead {
+html:is([data-design="new"], [data-design="technical"]) .iq-answer-copy .iq-answer-lead {
   font-size: 13.5px;
 }
 
-html[data-design="new"] .iq-answer h3,
-html[data-design="new"] .iq-answer footer span,
-html[data-design="new"] .iq-filter-summary-copy small,
-html[data-design="new"] .iq-star-filter-copy small,
-html[data-design="new"] .iq-progress-summary span,
-html[data-design="new"] .iq-progress-control small,
-html[data-design="new"] .iq-question-tags em {
+html:is([data-design="new"], [data-design="technical"]) .iq-answer h3,
+html:is([data-design="new"], [data-design="technical"]) .iq-answer footer span,
+html:is([data-design="new"], [data-design="technical"]) .iq-filter-summary-copy small,
+html:is([data-design="new"], [data-design="technical"]) .iq-star-filter-copy small,
+html:is([data-design="new"], [data-design="technical"]) .iq-progress-summary span,
+html:is([data-design="new"], [data-design="technical"]) .iq-progress-control small,
+html:is([data-design="new"], [data-design="technical"]) .iq-question-tags em {
   font-size: 8.5px;
   letter-spacing: .03em;
 }
 
-html[data-design="new"] .iq-filter-summary-copy strong,
-html[data-design="new"] .iq-star-filter-copy strong,
-html[data-design="new"] .iq-filter-option,
-html[data-design="new"] .iq-clear,
-html[data-design="new"] .iq-pagination button,
-html[data-design="new"] .iq-pagination span {
+html:is([data-design="new"], [data-design="technical"]) .iq-filter-summary-copy strong,
+html:is([data-design="new"], [data-design="technical"]) .iq-star-filter-copy strong,
+html:is([data-design="new"], [data-design="technical"]) .iq-filter-option,
+html:is([data-design="new"], [data-design="technical"]) .iq-clear,
+html:is([data-design="new"], [data-design="technical"]) .iq-pagination button,
+html:is([data-design="new"], [data-design="technical"]) .iq-pagination span {
   font-size: 10.5px;
 }
 
-html[data-design="new"] .iq-filter-control summary,
-html[data-design="new"] .iq-star-filter {
+html:is([data-design="new"], [data-design="technical"]) .iq-filter-control summary,
+html:is([data-design="new"], [data-design="technical"]) .iq-star-filter {
   border-radius: 6px;
 }
 
-html[data-design="new"] .iq-lang-toggle {
+html:is([data-design="new"], [data-design="technical"]) .iq-lang-toggle {
   gap: 3px;
 }
 
-html[data-design="new"] .iq-lang-toggle button {
+html:is([data-design="new"], [data-design="technical"]) .iq-lang-toggle button {
   border-radius: 4px;
   font-size: 8px;
   min-height: 22px;
   padding: 0 7px;
 }
 
-html[data-design="new"] .iq-answer-tags button {
+html:is([data-design="new"], [data-design="technical"]) .iq-answer-tags button {
   font-size: 9px;
   padding: 4px 6px;
 }
 
-html[data-design="new"] .iq-code-block {
+html:is([data-design="new"], [data-design="technical"]) .iq-code-block {
   border-radius: 6px;
   font-size: 12px;
   line-height: 1.6;
@@ -399,133 +407,133 @@ html[data-design="new"] .iq-code-block {
 
 /* Vacancies are a dense operational table. Improve scanning without turning
    labels, chips and statuses into body-sized controls. */
-html[data-design="new"] .vacancy-feed-tools {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-feed-tools {
   gap: 8px;
   padding: 12px 14px;
 }
 
-html[data-design="new"] .vacancy-search input,
-html[data-design="new"] .vacancy-date-filter input,
-html[data-design="new"] .vacancy-filter-summary-label,
-html[data-design="new"] .vacancy-filter-option,
-html[data-design="new"] .vacancy-clear-filters {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-search input,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-date-filter input,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-filter-summary-label,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-filter-option,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-clear-filters {
   font-size: 10.5px;
 }
 
-html[data-design="new"] .vacancy-date-filter > span,
-html[data-design="new"] .vacancy-filter-summary-count {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-date-filter > span,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-filter-summary-count {
   font-size: 8.5px;
 }
 
-html[data-design="new"] .vacancy-date-filter,
-html[data-design="new"] .vacancy-multifilter summary {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-date-filter,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-multifilter summary {
   border-radius: 5px;
 }
 
-html[data-design="new"] .vacancy-filter-menu {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-filter-menu {
   border-radius: 6px;
-  box-shadow: 0 10px 24px rgba(28, 39, 35, .11);
+  box-shadow: 0 10px 24px rgba(28, 32, 39, .11);
 }
 
-html[data-design="new"] .vacancy-table-head {
-  color: #6b756f;
+html:is([data-design="new"], [data-design="technical"]) .vacancy-table-head {
+  color: #656c7b;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .015em;
   text-transform: none;
 }
 
-html[data-design="new"] .vacancy-table-row {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-table-row {
   min-height: 58px;
 }
 
-html[data-design="new"] .vacancy-cell,
-html[data-design="new"] .vacancy-text-cell,
-html[data-design="new"] .vacancy-posted,
-html[data-design="new"] .vacancy-salary {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-cell,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-text-cell,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-posted,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-salary {
   font-size: 10.5px;
   line-height: 1.4;
 }
 
-html[data-design="new"] .vacancy-title-cell strong {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-title-cell strong {
   font-size: 12.5px;
   font-weight: 680;
   line-height: 1.35;
 }
 
-html[data-design="new"] .vacancy-tag,
-html[data-design="new"] .vacancy-status-cell .status,
-html[data-design="new"] .vacancy-match strong,
-html[data-design="new"] .vacancy-match span {
+html:is([data-design="new"], [data-design="technical"]) .vacancy-tag,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-status-cell .status,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-match strong,
+html:is([data-design="new"], [data-design="technical"]) .vacancy-match span {
   font-size: 9px;
 }
 
 /* Resume is document-like, not an app dashboard. */
-html[data-design="new"] .resume-sheet {
-  border-color: #e0e4e0;
+html:is([data-design="new"], [data-design="technical"]) .resume-sheet {
+  border-color: #dfe1e5;
   border-radius: 8px;
   box-shadow: none;
 }
 
-html[data-design="new"] .resume-header > span,
-html[data-design="new"] .resume-section > h2 {
+html:is([data-design="new"], [data-design="technical"]) .resume-header > span,
+html:is([data-design="new"], [data-design="technical"]) .resume-section > h2 {
   font-size: 9px;
   letter-spacing: .06em;
 }
 
-html[data-design="new"] .resume-contact span,
-html[data-design="new"] .resume-contact a,
-html[data-design="new"] .resume-credentials span,
-html[data-design="new"] .resume-skill-grid li,
-html[data-design="new"] .resume-additional li,
-html[data-design="new"] .resume-timeline li,
-html[data-design="new"] .resume-education span,
-html[data-design="new"] .resume-education time,
-html[data-design="new"] .resume-education > p {
+html:is([data-design="new"], [data-design="technical"]) .resume-contact span,
+html:is([data-design="new"], [data-design="technical"]) .resume-contact a,
+html:is([data-design="new"], [data-design="technical"]) .resume-credentials span,
+html:is([data-design="new"], [data-design="technical"]) .resume-skill-grid li,
+html:is([data-design="new"], [data-design="technical"]) .resume-additional li,
+html:is([data-design="new"], [data-design="technical"]) .resume-timeline li,
+html:is([data-design="new"], [data-design="technical"]) .resume-education span,
+html:is([data-design="new"], [data-design="technical"]) .resume-education time,
+html:is([data-design="new"], [data-design="technical"]) .resume-education > p {
   font-size: 11px;
 }
 
-html[data-design="new"] .resume-section > p,
-html[data-design="new"] .resume-education strong {
+html:is([data-design="new"], [data-design="technical"]) .resume-section > p,
+html:is([data-design="new"], [data-design="technical"]) .resume-education strong {
   font-size: 12px;
 }
 
 /* Public landing / catalog pages: remove decorative effects but keep their
    existing scale rather than forcing dashboard typography onto them. */
-html[data-design="new"] .public-hero::before,
-html[data-design="new"] .public-hero::after {
+html:is([data-design="new"], [data-design="technical"]) .public-hero::before,
+html:is([data-design="new"], [data-design="technical"]) .public-hero::after {
   display: none;
 }
 
-html[data-design="new"] .public-jobs,
-html[data-design="new"] .module-grid article,
-html[data-design="new"] .kb-topic-grid article,
-html[data-design="new"] .coming-soon > div {
-  border-color: #e1e5e1;
+html:is([data-design="new"], [data-design="technical"]) .public-jobs,
+html:is([data-design="new"], [data-design="technical"]) .module-grid article,
+html:is([data-design="new"], [data-design="technical"]) .kb-topic-grid article,
+html:is([data-design="new"], [data-design="technical"]) .coming-soon > div {
+  border-color: #e0e2e6;
   border-radius: 7px;
   box-shadow: none;
 }
 
-html[data-design="new"] .module-grid article:hover,
-html[data-design="new"] .hero-actions a:hover {
+html:is([data-design="new"], [data-design="technical"]) .module-grid article:hover,
+html:is([data-design="new"], [data-design="technical"]) .hero-actions a:hover {
   box-shadow: none;
   transform: none;
 }
 
-html[data-design="new"] .public-job p,
-html[data-design="new"] .module-grid p,
-html[data-design="new"] .principle-grid p,
-html[data-design="new"] .public-empty span {
+html:is([data-design="new"], [data-design="technical"]) .public-job p,
+html:is([data-design="new"], [data-design="technical"]) .module-grid p,
+html:is([data-design="new"], [data-design="technical"]) .principle-grid p,
+html:is([data-design="new"], [data-design="technical"]) .public-empty span {
   font-size: 11px;
   line-height: 1.55;
 }
 
-html[data-design="new"] .public-job-copy > div:first-child span,
-html[data-design="new"] .public-job-copy time,
-html[data-design="new"] .public-job-meta span,
-html[data-design="new"] .module-grid article > div span,
-html[data-design="new"] .module-grid article > div em,
-html[data-design="new"] .module-grid small {
+html:is([data-design="new"], [data-design="technical"]) .public-job-copy > div:first-child span,
+html:is([data-design="new"], [data-design="technical"]) .public-job-copy time,
+html:is([data-design="new"], [data-design="technical"]) .public-job-meta span,
+html:is([data-design="new"], [data-design="technical"]) .module-grid article > div span,
+html:is([data-design="new"], [data-design="technical"]) .module-grid article > div em,
+html:is([data-design="new"], [data-design="technical"]) .module-grid small {
   font-size: 8.5px;
   letter-spacing: .01em;
   text-transform: none;
@@ -536,17 +544,17 @@ html[data-design="new"] .module-grid small {
     margin-bottom: 10px;
   }
 
-  html[data-design="new"] .kb-navigation .kb-nav-link {
+  html:is([data-design="new"], [data-design="technical"]) .kb-navigation .kb-nav-link {
     font-size: 10.5px;
   }
 }
 
 @media (max-width: 610px) {
-  html[data-design="new"] .kb-page-head h1 {
+  html:is([data-design="new"], [data-design="technical"]) .kb-page-head h1 {
     font-size: 28px;
   }
 
-  html[data-design="new"] .iq-answer {
+  html:is([data-design="new"], [data-design="technical"]) .iq-answer {
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -554,7 +562,7 @@ html[data-design="new"] .module-grid small {
 
 @media (prefers-reduced-motion: reduce) {
   .design-mode-switcher *,
-  html[data-design="new"] * {
+  html:is([data-design="new"], [data-design="technical"]) * {
     scroll-behavior: auto !important;
   }
 }

@@ -28,7 +28,7 @@ test("question link overlay inserts centered circular horizontal-chain controls"
   assert.match(overlay, /link\.title = "Direct link"/);
   assert.match(overlay, /iq-question-direct-link/);
   assert.match(overlay, /background: "#fff"/);
-  assert.match(overlay, /border: "1px solid #dfe4df"/);
+  assert.match(overlay, /border: "1px solid #dfe1e4"/);
   assert.match(overlay, /borderRadius: "999px"/);
   assert.match(overlay, /M9 7H7/);
   assert.match(overlay, /querySelector<HTMLElement>\("\.iq-star-icon"\)/);

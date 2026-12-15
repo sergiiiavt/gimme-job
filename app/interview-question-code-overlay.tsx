@@ -66,9 +66,9 @@ function createCopyButton(code: string, language: string) {
   applyStyles(button, {
     alignItems: "center",
     background: "#ffffff",
-    border: "1px solid #d7ddd8",
+    border: "1px solid #d6d9de",
     borderRadius: "6px",
-    color: "#59655e",
+    color: "#565c69",
     cursor: "pointer",
     display: "inline-flex",
     fontSize: "10px",
@@ -116,10 +116,10 @@ function createMetaChip(text: string) {
   const chip = document.createElement("span");
   chip.textContent = text;
   applyStyles(chip, {
-    background: "#f2f6f3",
-    border: "1px solid #d9e2dc",
+    background: "#f2f3f6",
+    border: "1px solid #d9dce2",
     borderRadius: "999px",
-    color: "#536159",
+    color: "#515763",
     fontSize: "10px",
     fontWeight: "700",
     lineHeight: "1.2",
@@ -161,8 +161,8 @@ function createSqlMetadata(example: InterviewCodeExample, language: "en" | "uk",
     const note = document.createElement("p");
     note.textContent = runtimeNote;
     applyStyles(note, {
-      borderLeft: "2px solid #c8d5cc",
-      color: "#65736b",
+      borderLeft: "2px solid #c8ccd5",
+      color: "#616877",
       fontSize: "10.5px",
       lineHeight: "1.45",
       margin: "0",
@@ -194,7 +194,7 @@ function createCodeExampleCard(example: InterviewCodeExample, language: "en" | "
   const title = document.createElement("strong");
   title.textContent = language === "uk" && example.titleUk ? example.titleUk : example.title;
   applyStyles(title, {
-    color: "#344039",
+    color: "#343840",
     fontSize: "11px",
     lineHeight: "1.3",
   });
@@ -203,7 +203,7 @@ function createCodeExampleCard(example: InterviewCodeExample, language: "en" | "
   const explanation = document.createElement("p");
   explanation.textContent = language === "uk" && example.explanationUk ? example.explanationUk : example.explanation;
   applyStyles(explanation, {
-    color: "#59655e",
+    color: "#565c69",
     fontSize: "11px",
     lineHeight: "1.5",
     margin: "0",
@@ -219,8 +219,8 @@ function createCodeExampleCard(example: InterviewCodeExample, language: "en" | "
     const result = document.createElement("p");
     result.textContent = `${language === "uk" ? "Очікуваний результат" : "Expected result"}: ${expected}`;
     applyStyles(result, {
-      borderTop: "1px solid #e7ebe8",
-      color: "#66716a",
+      borderTop: "1px solid #e7e8eb",
+      color: "#616876",
       fontSize: "10.5px",
       lineHeight: "1.45",
       margin: "0",
@@ -273,7 +273,7 @@ function createLegacyPythonSection(question: CodeEnhancedInterviewQuestion, lang
       const paragraph = document.createElement("p");
       paragraph.textContent = segment.text;
       applyStyles(paragraph, {
-        color: "#59655e",
+        color: "#565c69",
         fontSize: "11px",
         lineHeight: "1.5",
         margin: "0",
@@ -298,7 +298,7 @@ function createLegacyPythonSection(question: CodeEnhancedInterviewQuestion, lang
       ? `Приклад Python${segments.filter((item) => item.type === "code").length > 1 ? ` ${codeIndex + 1}` : ""}`
       : `Python example${segments.filter((item) => item.type === "code").length > 1 ? ` ${codeIndex + 1}` : ""}`;
     applyStyles(title, {
-      color: "#344039",
+      color: "#343840",
       fontSize: "11px",
       lineHeight: "1.3",
     });

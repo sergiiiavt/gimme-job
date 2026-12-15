@@ -48,7 +48,7 @@ test("publishes practical SQL tasks and code-aware interview rendering", async (
   assert.match(overlay, /navigator\.clipboard\.writeText\(code\)/);
   assert.match(highlighter, /const sqlKeywords = new Set/);
   assert.match(highlighter, /"#569cd6"/);
-  assert.match(highlighter, /"#6a9955"/);
+  assert.match(highlighter, /"#8d9bb0"/);
   assert.match(highlighter, /"#ce9178"/);
 
   assert.match(deepLink, /Practical example/);

@@ -9,6 +9,8 @@
   background-repeat: no-repeat;
   background-size: contain;
   box-sizing: border-box;
+  /* Shift the navigation mark to blue and indigo using the approved PNG. */
+  filter: hue-rotate(28deg);
   width: 188px;
 }
 

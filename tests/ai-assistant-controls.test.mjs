@@ -30,7 +30,7 @@ test("shared AI controls visibly distinguish active dictation", async () => {
   assert.match(layout, /import "\.\/ai-assistant-controls\.css"/);
   assert.match(css, /button\[aria-label="Stop voice input"\]\[aria-pressed="true"\]/);
   assert.match(css, /aiAssistantListeningPulse/);
-  assert.match(css, /background: #e7f4e8 !important/);
+  assert.match(css, /background: #e9ecf2 !important/);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
 

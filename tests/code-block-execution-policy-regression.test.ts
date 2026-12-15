@@ -30,7 +30,7 @@ test("static Python retains formatting and visible syntax colors", () => {
   const tokens = highlightInterviewCode(locustRuntimeFragment, "python");
   assert.equal(tokens.map((token) => token.text).join(""), locustRuntimeFragment);
   assert.ok(tokens.some((token) => token.text === "def" && token.color === "#569cd6"));
-  assert.ok(tokens.some((token) => token.text === "getattr" && token.color === "#4ec9b0"));
+  assert.ok(tokens.some((token) => token.text === "getattr" && token.color === "#85bbfa"));
   assert.ok(tokens.some((token) => token.text.includes("\n    ")));
   assert.ok(tokens.some((token) => token.color === "#ce9178"));
 });
@@ -39,7 +39,7 @@ test("static non-Python code receives generic syntax coloring instead of plain m
   const tokens = highlightInterviewCode('const answer = 42; // demo\nconsole.log("ok")', "typescript");
   const colors = new Set(tokens.map((token) => token.color).filter(Boolean));
   assert.ok(colors.has("#569cd6"));
-  assert.ok(colors.has("#b5cea8"));
-  assert.ok(colors.has("#6a9955"));
+  assert.ok(colors.has("#d4bbf6"));
+  assert.ok(colors.has("#8d9bb0"));
   assert.ok(colors.has("#ce9178"));
 });

@@ -151,9 +151,9 @@ function DifficultyPicker({ onSelect }: { onSelect: (difficulty: DifficultyId) =
       className={styles.gameSurface}
       style={{ alignItems: "center", background: "#101722", display: "flex", justifyContent: "center" }}
     >
-      <div style={{ color: "#dfe8e2", lineHeight: 1.5, maxWidth: 520, padding: 24, textAlign: "center" }}>
+      <div style={{ color: "#dfe2e8", lineHeight: 1.5, maxWidth: 520, padding: 24, textAlign: "center" }}>
         <h2 style={{ fontSize: 22, margin: "0 0 6px" }}>Choose difficulty</h2>
-        <p style={{ color: "#9eaaa3", fontSize: 13, margin: "0 0 18px" }}>
+        <p style={{ color: "#9ba1ad", fontSize: 13, margin: "0 0 18px" }}>
           Every game generates a new reachable battlefield. Reinforcements keep arriving until you clear every enemy.
         </p>
         <div aria-label="Select platformer difficulty" className={styles.selector} role="group">
@@ -163,7 +163,7 @@ function DifficultyPicker({ onSelect }: { onSelect: (difficulty: DifficultyId) =
             </button>
           ))}
         </div>
-        <p style={{ color: "#718078", fontSize: 11, margin: "14px 0 0" }}>
+        <p style={{ color: "#6c7485", fontSize: 11, margin: "14px 0 0" }}>
           Easy 4.7s / 1 phase · Normal 2.8s / 3 phase · Hard 1.55s / 6 phase · Impossible 1.05s / all phase
         </p>
       </div>
@@ -193,10 +193,10 @@ function VictoryOverlay({
       style={{
         alignItems: "center",
         background: "rgba(7, 11, 20, .84)",
-        border: "1px solid rgba(215, 246, 90, .34)",
+        border: "1px solid rgba(175, 199, 255, .34)",
         borderRadius: 14,
         boxShadow: "0 18px 50px rgba(0, 0, 0, .34)",
-        color: "#dfe8e2",
+        color: "#dfe2e8",
         display: "flex",
         flexDirection: "column",
         left: "50%",
@@ -210,8 +210,8 @@ function VictoryOverlay({
         zIndex: 5,
       }}
     >
-      <h2 style={{ color: "#d7f65a", fontSize: 27, lineHeight: 1.1, margin: "0 0 10px" }}>{title}</h2>
-      <p style={{ color: "#c8d3cc", fontSize: 13, lineHeight: 1.45, margin: "0 0 18px", maxWidth: 430 }}>{message}</p>
+      <h2 style={{ color: "#afc7ff", fontSize: 27, lineHeight: 1.1, margin: "0 0 10px" }}>{title}</h2>
+      <p style={{ color: "#c8ccd3", fontSize: 13, lineHeight: 1.45, margin: "0 0 18px", maxWidth: 430 }}>{message}</p>
       <div className={styles.selector} role="group" aria-label={`${title} actions`}>
         <button onClick={onPrimary} type="button">{primaryLabel}</button>
         {secondaryLabel && onSecondary && (
@@ -251,7 +251,7 @@ function projectileStyle(projectile: Projectile): { fill: string; radius: number
     return { fill: "#ff665d", radius: 5 };
   }
   if (projectile.kind === "rocket") return { fill: "#ffb25b", radius: 7 };
-  if (projectile.kind === "bomb") return { fill: "#d7f65a", radius: 9 };
+  if (projectile.kind === "bomb") return { fill: "#afc7ff", radius: 9 };
   return { fill: "#76e8ff", radius: 4 };
 }
 
@@ -739,7 +739,7 @@ function PlatformerGame({
       for (let x = 0; x < PLATFORM_WORLD_WIDTH; x += 80) ctx.fillRect(x, 0, 1, PLATFORM_WORLD_HEIGHT);
       for (let y = 0; y < PLATFORM_WORLD_HEIGHT; y += 80) ctx.fillRect(0, y, PLATFORM_WORLD_WIDTH, 1);
 
-      ctx.fillStyle = "#314338";
+      ctx.fillStyle = "#313743";
       for (const platform of platforms) ctx.fillRect(platform.x, platform.y, platform.w, platform.h);
       for (const enemy of enemies) {
         const shotMode = platformEnemyShotMode(enemy, difficulty);
@@ -778,14 +778,14 @@ function PlatformerGame({
       drawCrosshair(ctx, aim, !dead && !won);
       ctx.restore();
 
-      ctx.fillStyle = "#dfe8e2";
+      ctx.fillStyle = "#dfe2e8";
       ctx.font = "14px system-ui, sans-serif";
       ctx.fillText(
         `Difficulty ${difficultyConfig.label} · Score ${score} · Deaths ${deaths} · Enemies ${enemies.length} · Map ${mapId}`,
         20,
         30,
       );
-      ctx.fillStyle = dead ? "#e89083" : invincible ? "#76e8ff" : "#9eaaa3";
+      ctx.fillStyle = dead ? "#e89083" : invincible ? "#76e8ff" : "#9ba1ad";
       ctx.fillText(
         dead
           ? "Respawning…"
@@ -1387,7 +1387,7 @@ function GravityGame({ resetToken }: { resetToken: number }) {
       const ratio = base.health / base.maxHealth;
       ctx.fillStyle = "rgba(7,11,20,.72)";
       ctx.fillRect(base.x - 28, base.y - 38, 56, 6);
-      ctx.fillStyle = "#d7f65a";
+      ctx.fillStyle = "#afc7ff";
       ctx.fillRect(base.x - 28, base.y - 38, 56 * ratio, 6);
     }
 
@@ -1448,7 +1448,7 @@ function GravityGame({ resetToken }: { resetToken: number }) {
       const ratio = station.health / station.maxHealth;
       ctx.fillStyle = "rgba(7,11,20,.72)";
       ctx.fillRect(station.x - 34, station.y + 38, 68, 6);
-      ctx.fillStyle = "#d7f65a";
+      ctx.fillStyle = "#afc7ff";
       ctx.fillRect(station.x - 34, station.y + 38, 68 * ratio, 6);
     }
 
@@ -1506,14 +1506,14 @@ function GravityGame({ resetToken }: { resetToken: number }) {
       const invincible = now < invincibleUntil;
       const aimDirection = dead || won ? null : currentFireDirection();
       const displayZoom = Math.round(zoom / GRAVITY_BASE_ZOOM * 100);
-      ctx.fillStyle = "#dfe8e2";
+      ctx.fillStyle = "#dfe2e8";
       ctx.font = "14px system-ui, sans-serif";
       ctx.fillText(
         `Bases ${bases.length - basesRemaining}/${bases.length} · Threats ${threatsRemaining} · Deaths ${deaths} · Zoom ${displayZoom}% · Map ${mapId}`,
         20,
         30,
       );
-      ctx.fillStyle = dead ? "#e89083" : invincible ? "#76e8ff" : "#9eaaa3";
+      ctx.fillStyle = dead ? "#e89083" : invincible ? "#76e8ff" : "#9ba1ad";
       ctx.fillText(
         dead
           ? "Respawning…"
@@ -1534,11 +1534,11 @@ function GravityGame({ resetToken }: { resetToken: number }) {
       if (won) {
         ctx.fillStyle = "rgba(7, 11, 20, .80)";
         ctx.fillRect(WIDTH / 2 - 250, HEIGHT / 2 - 58, 500, 116);
-        ctx.fillStyle = "#d7f65a";
+        ctx.fillStyle = "#afc7ff";
         ctx.font = "700 27px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("System secured", WIDTH / 2, HEIGHT / 2 - 7);
-        ctx.fillStyle = "#dfe8e2";
+        ctx.fillStyle = "#dfe2e8";
         ctx.font = "14px system-ui, sans-serif";
         ctx.fillText("Every enemy base on every planet has been destroyed.", WIDTH / 2, HEIGHT / 2 + 25);
         ctx.textAlign = "start";

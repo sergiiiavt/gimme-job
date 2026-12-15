@@ -23,21 +23,21 @@
 }
 
 .header h1 {
-  color: #17231d;
+  color: #171b23;
   font-size: 24px;
   letter-spacing: -.025em;
   margin: 0;
 }
 
 .header p {
-  color: #7c8780;
+  color: #757d8e;
   font-size: 12px;
   margin: 4px 0 0;
 }
 
 .selector {
-  background: #f1f4f1;
-  border: 1px solid #dfe5df;
+  background: #f1f2f4;
+  border: 1px solid #dfe1e5;
   border-radius: 9px;
   display: inline-flex;
   gap: 3px;
@@ -48,7 +48,7 @@
   background: transparent;
   border: 0;
   border-radius: 6px;
-  color: #667169;
+  color: #616876;
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -58,18 +58,18 @@
 }
 
 .selector button:hover {
-  color: #2c3831;
+  color: #2c3038;
 }
 
 .selector .active {
   background: #fff;
-  box-shadow: 0 1px 3px rgba(23, 35, 29, .08);
-  color: #28352d;
+  box-shadow: 0 1px 3px rgba(23, 27, 35, .08);
+  color: #282c35;
 }
 
 .gameCard {
   background: #fff;
-  border: 1px solid #dfe5df;
+  border: 1px solid #dfe1e5;
   border-radius: 14px;
   overflow: hidden;
   width: 100%;
@@ -132,9 +132,9 @@
 }
 
 .weaponSelector button.weaponActive {
-  background: rgba(215, 246, 90, .16);
-  border-color: #d7f65a;
-  box-shadow: inset 0 0 0 1px rgba(215, 246, 90, .16);
+  background: rgba(175, 199, 255, .16);
+  border-color: #afc7ff;
+  box-shadow: inset 0 0 0 1px rgba(175, 199, 255, .16);
   color: #fff;
 }
 
@@ -144,7 +144,7 @@
 }
 
 .weaponSelector small {
-  color: #9eaaa3;
+  color: #9ba1ad;
   font-size: 8px;
   font-weight: 800;
   line-height: 1;
@@ -152,14 +152,14 @@
 }
 
 .weaponSelector button.weaponActive small {
-  color: #d7f65a;
+  color: #afc7ff;
 }
 
 .controls {
   align-items: center;
   background: #fbfcfb;
-  border-top: 1px solid #e6ebe6;
-  color: #758078;
+  border-top: 1px solid #e6e8eb;
+  color: #6e7687;
   display: flex;
   font-size: 11px;
   gap: 12px;
@@ -170,9 +170,9 @@
 
 .controls button {
   background: #fff;
-  border: 1px solid #d8dfd8;
+  border: 1px solid #d8dadf;
   border-radius: 7px;
-  color: #46534b;
+  color: #454a54;
   cursor: pointer;
   font: inherit;
   font-size: 10.5px;
@@ -182,7 +182,7 @@
 }
 
 .controls button:hover {
-  background: #f3f6f3;
+  background: #f3f4f6;
 }
 
 @media (min-width: 701px) {
@@ -258,32 +258,32 @@
 }
 
 /* New design: the game canvas remains dominant; surrounding controls stay quiet. */
-:global(html[data-design="new"]) .header h1 {
+:global(html:is([data-design="new"], [data-design="technical"])) .header h1 {
   font-size: 22px;
 }
 
-:global(html[data-design="new"]) .header p {
+:global(html:is([data-design="new"], [data-design="technical"])) .header p {
   font-size: 11px;
 }
 
-:global(html[data-design="new"]) .selector,
-:global(html[data-design="new"]) .gameCard {
-  border-color: #dfe4df;
+:global(html:is([data-design="new"], [data-design="technical"])) .selector,
+:global(html:is([data-design="new"], [data-design="technical"])) .gameCard {
+  border-color: #dfe1e4;
   border-radius: 7px;
   box-shadow: none;
 }
 
-:global(html[data-design="new"]) .selector button {
+:global(html:is([data-design="new"], [data-design="technical"])) .selector button {
   border-radius: 4px;
   font-size: 10px;
   min-height: 28px;
 }
 
-:global(html[data-design="new"]) .controls {
+:global(html:is([data-design="new"], [data-design="technical"])) .controls {
   font-size: 10.5px;
 }
 
-:global(html[data-design="new"]) .controls button {
+:global(html:is([data-design="new"], [data-design="technical"])) .controls button {
   border-radius: 5px;
   font-size: 9.5px;
 }

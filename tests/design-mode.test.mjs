@@ -1,19 +1,32 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { DEFAULT_DESIGN_MODE, DESIGN_OPTIONS, DESIGN_STORAGE_KEY, designModeBootstrap } from "../app/design-mode.ts";
+
+const sharedDesignSelector = String.raw`html:is\(\[data-design="new"\], \[data-design="technical"\]\)`;
 
 async function read(path) {
   return readFile(new URL(`../${path}`, import.meta.url), "utf8");
 }
 
-test("root layout boots the saved design before page content", async () => {
-  const layout = await read("app/layout.tsx");
+test("bootstraps all saved designs and falls back when storage is unavailable or invalid", () => {
+  assert.deepEqual(DESIGN_OPTIONS.map(({ value }) => value), ["old", "new", "technical"]);
 
-  assert.match(layout, /data-design="new"/);
-  assert.match(layout, /gimmejob-design/);
-  assert.match(layout, /localStorage\.getItem/);
-  assert.match(layout, /new-design\.css/);
-  assert.doesNotMatch(layout, /className="design-mode-switcher"/);
+  const boot = (getItem) => {
+    const dataset = {};
+    runInNewContext(designModeBootstrap, {
+      document: { documentElement: { dataset } },
+      window: { localStorage: { getItem } },
+    });
+    return dataset.design;
+  };
+  for (const { value } of DESIGN_OPTIONS) {
+    assert.equal(boot((key) => key === DESIGN_STORAGE_KEY ? value : null), value);
+  }
+  assert.equal(boot(() => "unsupported"), DEFAULT_DESIGN_MODE);
+  assert.equal(boot(() => null), DEFAULT_DESIGN_MODE);
+  assert.equal(boot(() => { throw new Error("Storage is disabled"); }), DEFAULT_DESIGN_MODE);
 });
 
 test("design switcher is compact, persistent and non-floating", async () => {
@@ -22,26 +35,25 @@ test("design switcher is compact, persistent and non-floating", async () => {
     read("app/new-design.css"),
   ]);
 
-  assert.match(switcher, /data-design-option="old"/);
-  assert.match(switcher, /data-design-option="new"/);
+  assert.match(switcher, /DESIGN_OPTIONS\.map/);
   assert.match(switcher, /localStorage\.setItem/);
   assert.match(switcher, /aria-pressed/);
   assert.match(css, /\.kb-design-switcher-slot/);
-  assert.match(css, /\.design-mode-switcher button[\s\S]*font-size:\s*8\.5px/);
+  assert.match(css, /\.design-mode-switcher button\s*\{[^}]*min-height:\s*28px/);
   assert.doesNotMatch(css, /\.design-mode-switcher[\s\S]{0,240}position:\s*fixed/);
 });
 
-test("new design avoids blanket control sizing and geometry overrides", async () => {
+test("New and Technical share page-aware sizing without geometry overrides", async () => {
   const css = await read("app/new-design.css");
 
-  assert.match(css, /html\[data-design="new"\] \.vacancy-table-head/);
-  assert.match(css, /html\[data-design="new"\] \.iq-lang-toggle button/);
-  assert.match(css, /html\[data-design="new"\] \.about-tech-overview-heading h1/);
+  for (const selector of [".vacancy-table-head", ".iq-lang-toggle button", ".about-tech-overview-heading h1"]) {
+    assert.match(css, new RegExp(`${sharedDesignSelector} \\.${selector.slice(1)}`));
+  }
   assert.match(css, /prefers-reduced-motion/);
 
-  assert.doesNotMatch(css, /html\[data-design="new"\] button,\s*\nhtml\[data-design="new"\] input/);
-  assert.doesNotMatch(css, /html\[data-design="new"\] \.kb-main\s*\{[^}]*margin-left/s);
-  assert.doesNotMatch(css, /html\[data-design="new"\] \.kb-navigation\s*\{[^}]*width:/s);
+  assert.doesNotMatch(css, new RegExp(String.raw`${sharedDesignSelector} button,\s*${sharedDesignSelector} input`));
+  assert.doesNotMatch(css, new RegExp(String.raw`${sharedDesignSelector} \.kb-main\s*\{[^}]*margin-left`));
+  assert.doesNotMatch(css, new RegExp(String.raw`${sharedDesignSelector} \.kb-navigation\s*\{[^}]*width:`));
 });
 
 test("page families own their new-design density rules", async () => {
@@ -65,7 +77,7 @@ test("page families own their new-design density rules", async () => {
 
   for (const path of paths) {
     const source = await read(path);
-    assert.match(source, /:global\(html\[data-design="new"\]\)/, path);
+    assert.match(source, new RegExp(String.raw`:global\(${sharedDesignSelector}\)`), path);
   }
 });
 
@@ -81,7 +93,7 @@ test("shared learning track switchers use two columns with a centered odd final 
 test("new design keeps learning topic clusters subtly separated", async () => {
   const css = await read("app/new-design.css");
 
-  assert.match(css, /html\[data-design="new"\] \.kb-navigation \.kb-learning-cluster \{[^}]*border:\s*1px solid #ecefec !important;[^}]*border-left:\s*2px solid #d9ded9 !important;[^}]*border-radius:\s*5px/s);
+  assert.match(css, new RegExp(String.raw`${sharedDesignSelector} \.kb-navigation \.kb-learning-cluster \{[^}]*border:\s*1px solid [^;]+;[^}]*border-left:\s*2px solid [^;]+;[^}]*border-radius:\s*5px`));
   for (const tone of ["foundation", "ai", "build", "systems", "infra", "governance"]) {
     assert.match(css, new RegExp(`kb-learning-cluster-${tone}[^}]*border-left-color:`));
   }

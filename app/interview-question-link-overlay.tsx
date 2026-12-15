@@ -43,9 +43,9 @@ function applyLinkLayout(summary: HTMLElement, link: HTMLAnchorElement) {
   Object.assign(link.style, {
     alignItems: "center",
     background: "#fff",
-    border: "1px solid #dfe4df",
+    border: "1px solid #dfe1e4",
     borderRadius: "999px",
-    color: "#69766f",
+    color: "#646c7b",
     cursor: "pointer",
     display: "inline-flex",
     height: "28px",
@@ -78,14 +78,14 @@ function createDirectLink(pathname: string, questionId: string) {
   link.dataset.questionId = questionId;
   link.innerHTML = '<svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8.5 12h7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>';
   link.addEventListener("mouseenter", () => {
-    link.style.background = "#f5f8f6";
-    link.style.borderColor = "#cbd5cf";
+    link.style.background = "#f5f6f8";
+    link.style.borderColor = "#cbced5";
     link.style.color = "#315e9c";
   });
   link.addEventListener("mouseleave", () => {
     link.style.background = "#fff";
-    link.style.borderColor = "#dfe4df";
-    link.style.color = "#69766f";
+    link.style.borderColor = "#dfe1e4";
+    link.style.color = "#646c7b";
   });
   link.addEventListener("click", (event) => event.stopPropagation());
   return link;

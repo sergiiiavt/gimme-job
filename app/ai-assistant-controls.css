@@ -2,8 +2,8 @@
 
 .ai-assistant-language-selector {
   align-items: center;
-  background: #f4f6f4;
-  border: 1px solid #e0e4e1;
+  background: #f4f5f6;
+  border: 1px solid #dfe1e5;
   border-radius: 7px;
   display: inline-flex;
   gap: 2px;
@@ -14,7 +14,7 @@
   background: transparent;
   border: 0;
   border-radius: 5px;
-  color: #747d78;
+  color: #6c7485;
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -26,8 +26,8 @@
 
 .ai-assistant-language-selector button[aria-pressed="true"] {
   background: #fff;
-  box-shadow: 0 1px 4px rgba(31, 46, 37, 0.09);
-  color: #2f5d42;
+  box-shadow: 0 1px 4px rgba(31, 36, 46, 0.09);
+  color: #2f3d5d;
 }
 
 .ai-assistant-language-selector button:disabled {
@@ -45,9 +45,9 @@
 .ai-assistant-voice-button {
   align-items: center;
   background: #fff !important;
-  border: 1px solid #d9dfdb !important;
+  border: 1px solid #d9dbe0 !important;
   border-radius: 6px !important;
-  color: #53605a !important;
+  color: #515762 !important;
   display: inline-flex;
   justify-content: center;
   min-height: 36px !important;
@@ -56,17 +56,17 @@
 }
 
 .ai-assistant-voice-button:hover:not(:disabled) {
-  background: #f5f8f5 !important;
-  border-color: #aab5ae !important;
+  background: #f5f6f8 !important;
+  border-color: #a8adb7 !important;
 }
 
 button.ai-assistant-voice-button[aria-pressed="true"],
 button[aria-label="Stop voice input"][aria-pressed="true"] {
   animation: aiAssistantListeningPulse 1.3s ease-in-out infinite;
-  background: #e7f4e8 !important;
-  border-color: #6f9f72 !important;
-  box-shadow: 0 0 0 3px rgba(88, 141, 92, .12);
-  color: #28733d !important;
+  background: #e9ecf2 !important;
+  border-color: #6f7f9f !important;
+  box-shadow: 0 0 0 3px rgba(88, 106, 141, .12);
+  color: #283e73 !important;
 }
 
 /* The four interview setup labels should read as normal labels, not bold headings. */
@@ -77,10 +77,10 @@ main:has(a[href="/interview"]) label:has(select) > span {
 
 @keyframes aiAssistantListeningPulse {
   0%, 100% {
-    box-shadow: 0 0 0 2px rgba(88, 141, 92, .08);
+    box-shadow: 0 0 0 2px rgba(88, 106, 141, .08);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(88, 141, 92, .16);
+    box-shadow: 0 0 0 5px rgba(88, 106, 141, .16);
   }
 }
 
