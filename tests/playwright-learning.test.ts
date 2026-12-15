@@ -124,6 +124,11 @@ test("the lab has a pinned requirements file, a test file per chapter and a READ
   for (const line of readFileSync(join(labFolder, "requirements.txt"), "utf8").trim().split(/\r?\n/)) {
     assert.match(line, /^[\w-]+==\d+(\.\d+)+$/, `pinned requirement: ${line}`);
   }
+  const pins = readFileSync(join(labFolder, "requirements.txt"), "utf8").trim().split(/\r?\n/);
+  const workflow = readFileSync(fileURLToPath(new URL("../.github/workflows/ci.yml", import.meta.url)), "utf8");
+  const ciInstall = workflow.match(/python -m pip install --only-binary :all: \\\n\s+(playwright==[^\n]+)/);
+  assert.ok(ciInstall, "CI installs the lab packages with pinned versions");
+  assert.deepEqual(ciInstall[1].trim().split(/\s+/), pins, "CI installs exactly the versions in requirements.txt");
   const tests = readdirSync(join(labFolder, "tests")).filter((name) => /^test_\d\d_.+\.py$/.test(name)).sort();
   assert.equal(tests.length, chapterIds.length, "one test file per chapter");
   const gettingStarted = playwrightCatalog.topics[0];
