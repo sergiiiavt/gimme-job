@@ -1,7 +1,8 @@
 .page {
   box-sizing: border-box;
   margin: 0 auto;
-  max-width: 1580px;
+  --kb-content-max: 1580px;
+  max-width: var(--kb-content-max);
   padding: 36px 34px 22px;
   width: 100%;
 }
@@ -187,12 +188,14 @@
 
 @media (min-width: 701px) {
   .page {
-    max-width: min(1580px, calc(200vh - 284px));
+    --kb-content-max: min(1580px, calc(200vh - 284px));
+    --neo-cap-rounding: down;
+    --neo-content-growth: 0px;
   }
 
   @supports (height: 100dvh) {
     .page {
-      max-width: min(1580px, calc(200dvh - 284px));
+      --kb-content-max: min(1580px, calc(200dvh - 284px));
     }
   }
 }

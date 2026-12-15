@@ -1,6 +1,7 @@
 .page {
-  max-width: 1640px;
-  padding: 8px 10px 36px !important;
+  --kb-content-max: 1640px;
+  max-width: var(--kb-content-max);
+  padding: 8px var(--neo-content-inset, 10px) 36px !important;
 }
 
 .topbar {
@@ -376,7 +377,7 @@
 
 @media (max-width: 900px) {
   .page {
-    padding: 52px 8px 28px !important;
+    padding: 52px var(--neo-content-inset, 8px) 28px !important;
   }
 
   .topbar {

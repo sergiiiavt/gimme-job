@@ -22,5 +22,5 @@ test("long learning TOCs scroll internally without clamping link text", async ()
   assert.match(styles, /scrollbar-width:\s*none/);
   assert.match(styles, /::-webkit-scrollbar/);
   assert.doesNotMatch(styles, /line-clamp|display:\s*-webkit-box/);
-  assert.match(styles, /grid-template-columns:\s*minmax\(0, 1fr\) 228px/);
+  assert.match(styles, /grid-template-columns:\s*minmax\(0, 1fr\) var\(--learning-rail-width, 228px\)/);
 });

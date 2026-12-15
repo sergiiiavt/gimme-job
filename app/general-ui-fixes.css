@@ -33,13 +33,13 @@
 
 @media (min-width: 1181px) {
   .kb-content div:has(> aside[aria-label="Learning material navigation"], > aside[aria-label="Навігація навчального матеріалу"]) {
-    grid-template-columns: minmax(0, 1fr) 228px !important;
+    grid-template-columns: minmax(0, 1fr) var(--learning-rail-width, 228px) !important;
   }
 }
 
 @media (min-width: 961px) and (max-width: 1180px) {
   .kb-content div:has(> aside[aria-label="Learning material navigation"], > aside[aria-label="Навігація навчального матеріалу"]) {
-    grid-template-columns: minmax(0, 1fr) 200px !important;
+    grid-template-columns: minmax(0, 1fr) var(--learning-rail-width, 200px) !important;
   }
 }
 

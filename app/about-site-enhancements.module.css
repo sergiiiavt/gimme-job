@@ -1,5 +1,6 @@
 :global(.about-tech-page) {
-  max-width: 1320px;
+  --kb-content-max: 1320px;
+  max-width: var(--kb-content-max);
 }
 
 .tocRail {
@@ -8,6 +9,13 @@
   top: 176px !important;
   width: 180px !important;
   z-index: 24;
+}
+
+@supports (width: round(down, 100%, 24px)) {
+  :global(html[data-design="technical"]) .tocRail {
+    right: calc(100% - round(down, 100%, var(--neo-cell)) + var(--neo-cell)) !important;
+    width: var(--neo-about-context-width) !important;
+  }
 }
 
 .tocRail section {

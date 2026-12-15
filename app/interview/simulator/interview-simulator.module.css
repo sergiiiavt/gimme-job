@@ -1,6 +1,7 @@
 .page {
   margin: 0 auto;
-  max-width: 1180px;
+  --kb-content-max: 1180px;
+  max-width: var(--kb-content-max);
   padding: 52px 30px 80px;
 }
 
