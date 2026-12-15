@@ -1,46 +1,48 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useSyncExternalStore } from "react";
+import {
+  DEFAULT_DESIGN_MODE,
+  DESIGN_OPTIONS,
+  DESIGN_STORAGE_KEY,
+  normalizeDesignMode,
+  type DesignMode,
+} from "./design-mode";
 
-type DesignMode = "old" | "new";
-
-const STORAGE_KEY = "gimmejob-design";
+const CHANGE_EVENT = "gimmejob:design-change";
 
 function currentMode(): DesignMode {
-  return document.documentElement.dataset.design === "old" ? "old" : "new";
+  return normalizeDesignMode(document.documentElement.dataset.design);
+}
+
+function subscribe(onChange: () => void) {
+  document.addEventListener(CHANGE_EVENT, onChange);
+  return () => document.removeEventListener(CHANGE_EVENT, onChange);
+}
+
+function selectMode(mode: DesignMode) {
+  document.documentElement.dataset.design = mode;
+
+  try {
+    window.localStorage.setItem(DESIGN_STORAGE_KEY, mode);
+  } catch {
+    // Switching remains available even when persistent storage is blocked.
+  }
+
+  document.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 export default function DesignModeSwitcher() {
-  const oldButtonRef = useRef<HTMLButtonElement>(null);
-  const newButtonRef = useRef<HTMLButtonElement>(null);
-
-  const syncPressedState = () => {
-    const mode = currentMode();
-    oldButtonRef.current?.setAttribute("aria-pressed", String(mode === "old"));
-    newButtonRef.current?.setAttribute("aria-pressed", String(mode === "new"));
-  };
-
-  useEffect(() => {
-    syncPressedState();
-  }, []);
-
-  const selectMode = (nextMode: DesignMode) => {
-    document.documentElement.dataset.design = nextMode;
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, nextMode);
-    } catch {
-      // Switching remains available even when persistent storage is blocked.
-    }
-
-    syncPressedState();
-  };
+  const selected = useSyncExternalStore(subscribe, currentMode, () => DEFAULT_DESIGN_MODE);
 
   return (
     <div aria-label="Site design" className="design-mode-switcher" role="group">
       <span>Design</span>
-      <button aria-pressed="false" data-design-option="old" onClick={() => selectMode("old")} ref={oldButtonRef} type="button">Old</button>
-      <button aria-pressed="true" data-design-option="new" onClick={() => selectMode("new")} ref={newButtonRef} type="button">New</button>
+      {DESIGN_OPTIONS.map(({value, label}) => (
+        <button aria-pressed={selected === value} data-design-option={value} key={value} onClick={() => selectMode(value)} type="button">
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

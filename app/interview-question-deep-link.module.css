@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: #f5f7f4;
+  background: #f4f5f7;
   padding: 36px 20px 72px;
 }
 
@@ -8,10 +8,10 @@
   width: min(900px, 100%);
   margin: 0 auto;
   background: #ffffff;
-  border: 1px solid #dfe5dc;
+  border: 1px solid #dcdfe5;
   border-radius: 16px;
   padding: 28px;
-  box-shadow: 0 14px 36px rgba(38, 55, 46, 0.06);
+  box-shadow: 0 14px 36px rgba(38, 44, 55, 0.06);
 }
 
 .topNav {
@@ -24,7 +24,7 @@
 
 .backLink,
 .meta a {
-  color: #315744;
+  color: #313c57;
   text-decoration: none;
 }
 
@@ -43,9 +43,9 @@ button.backLink {
 
 .copyButton,
 .language button {
-  border: 1px solid #cad5cd;
+  border: 1px solid #caced5;
   background: #ffffff;
-  color: #2d4036;
+  color: #2d3340;
   border-radius: 8px;
   cursor: pointer;
   font: inherit;
@@ -58,7 +58,7 @@ button.backLink {
 }
 
 .header h1 {
-  color: #1f2e26;
+  color: #1f242e;
   font-size: clamp(28px, 4vw, 42px);
   line-height: 1.16;
   margin: 16px 0 18px;
@@ -66,7 +66,7 @@ button.backLink {
 
 .eyebrow {
   display: block;
-  color: #68766e;
+  color: #646b7a;
   font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.08em;
@@ -83,9 +83,9 @@ button.backLink {
 .meta span,
 .meta a,
 .tags span {
-  border: 1px solid #e0e6e1;
+  border: 1px solid #e0e2e6;
   border-radius: 999px;
-  background: #f8faf7;
+  background: #f7f8fa;
   padding: 5px 9px;
   font-size: 12px;
 }
@@ -102,28 +102,28 @@ button.backLink {
 }
 
 .language .activeLanguage {
-  background: #e9f0eb;
-  border-color: #aebfb4;
+  background: #e9ebf0;
+  border-color: #aeb4bf;
   font-weight: 700;
 }
 
 .section,
 .sources {
-  border-top: 1px solid #e7ece8;
+  border-top: 1px solid #e7e9ec;
   margin-top: 28px;
   padding-top: 24px;
 }
 
 .section h2,
 .sources h2 {
-  color: #26372e;
+  color: #262c37;
   font-size: 17px;
   margin: 0 0 12px;
 }
 
 .section p,
 .section li {
-  color: #47574e;
+  color: #474c57;
   font-size: 15px;
   line-height: 1.75;
 }
@@ -153,7 +153,7 @@ button.backLink {
 
 .codeCard {
   background: #fbfcfb;
-  border: 1px solid #dfe6e0;
+  border: 1px solid #dfe1e6;
   border-radius: 12px;
   display: grid;
   gap: 12px;
@@ -169,7 +169,7 @@ button.backLink {
 }
 
 .codeHeader strong {
-  color: #314139;
+  color: #313641;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -199,10 +199,10 @@ button.backLink {
 }
 
 .codeMeta span {
-  border: 1px solid #d9e2dc;
+  border: 1px solid #d9dce2;
   border-radius: 999px;
-  background: #f2f6f3;
-  color: #536159;
+  background: #f2f3f6;
+  color: #515763;
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.2;
@@ -210,8 +210,8 @@ button.backLink {
 }
 
 .section .runtimeNote {
-  border-left: 2px solid #c8d5cc;
-  color: #65736b;
+  border-left: 2px solid #c8ccd5;
+  color: #616877;
   font-size: 11.5px;
   line-height: 1.5;
   margin: 0;
@@ -262,20 +262,20 @@ button.backLink {
 
 .section .codeExplanation,
 .section .expectedResult {
-  color: #536159;
+  color: #515763;
   font-size: 13px;
   line-height: 1.6;
   margin: 0;
 }
 
 .section .expectedResult {
-  border-top: 1px solid #e6ebe7;
-  color: #647168;
+  border-top: 1px solid #e6e8eb;
+  color: #606775;
   padding-top: 9px;
 }
 
 .expectedResult strong {
-  color: #405047;
+  color: #404550;
 }
 
 .tags {
@@ -286,7 +286,7 @@ button.backLink {
 }
 
 .tags span {
-  color: #53665b;
+  color: #535966;
 }
 
 .sources {
@@ -301,19 +301,19 @@ button.backLink {
 .sources a {
   display: grid;
   gap: 4px;
-  border: 1px solid #e1e7e2;
+  border: 1px solid #e1e3e7;
   border-radius: 10px;
   padding: 12px 14px;
-  color: #2d4036;
+  color: #2d3340;
   text-decoration: none;
 }
 
 .sources a:hover {
-  border-color: #bac9bf;
+  border-color: #babfc9;
 }
 
 .sources span {
-  color: #718078;
+  color: #6c7485;
   font-size: 12px;
 }
 
@@ -343,41 +343,41 @@ button.backLink {
 
 /* New design: standalone interview answers use document typography, while the
    EN/UA selector is a small utility rather than a primary action. */
-:global(html[data-design="new"]) .page {
-  background: #f7f8f6;
+:global(html:is([data-design="new"], [data-design="technical"])) .page {
+  background: #f6f7f8;
 }
 
-:global(html[data-design="new"]) .card {
-  border-color: #e0e4e0;
+:global(html:is([data-design="new"], [data-design="technical"])) .card {
+  border-color: #dfe1e5;
   border-radius: 8px;
   box-shadow: none;
   max-width: 860px;
 }
 
-:global(html[data-design="new"]) .header h1 {
+:global(html:is([data-design="new"], [data-design="technical"])) .header h1 {
   font-size: clamp(26px, 3.5vw, 36px);
   line-height: 1.15;
 }
 
-:global(html[data-design="new"]) .eyebrow {
+:global(html:is([data-design="new"], [data-design="technical"])) .eyebrow {
   font-size: 9px;
   letter-spacing: .04em;
   text-transform: none;
 }
 
-:global(html[data-design="new"]) .meta span,
-:global(html[data-design="new"]) .meta a,
-:global(html[data-design="new"]) .tags span {
+:global(html:is([data-design="new"], [data-design="technical"])) .meta span,
+:global(html:is([data-design="new"], [data-design="technical"])) .meta a,
+:global(html:is([data-design="new"], [data-design="technical"])) .tags span {
   border-radius: 5px;
   font-size: 10px;
   padding: 4px 7px;
 }
 
-:global(html[data-design="new"]) .language {
+:global(html:is([data-design="new"], [data-design="technical"])) .language {
   gap: 3px;
 }
 
-:global(html[data-design="new"]) .language button {
+:global(html:is([data-design="new"], [data-design="technical"])) .language button {
   border-radius: 4px;
   font-size: 8px;
   min-height: 22px;
@@ -385,29 +385,29 @@ button.backLink {
   padding: 3px 6px;
 }
 
-:global(html[data-design="new"]) .copyButton {
+:global(html:is([data-design="new"], [data-design="technical"])) .copyButton {
   border-radius: 5px;
   font-size: 10.5px;
   padding: 6px 9px;
 }
 
-:global(html[data-design="new"]) .section h2,
-:global(html[data-design="new"]) .sources h2 {
+:global(html:is([data-design="new"], [data-design="technical"])) .section h2,
+:global(html:is([data-design="new"], [data-design="technical"])) .sources h2 {
   font-size: 16px;
 }
 
-:global(html[data-design="new"]) .section p,
-:global(html[data-design="new"]) .section li {
+:global(html:is([data-design="new"], [data-design="technical"])) .section p,
+:global(html:is([data-design="new"], [data-design="technical"])) .section li {
   font-size: 14px;
   line-height: 1.7;
 }
 
-:global(html[data-design="new"]) .codeCard,
-:global(html[data-design="new"]) .sources a {
+:global(html:is([data-design="new"], [data-design="technical"])) .codeCard,
+:global(html:is([data-design="new"], [data-design="technical"])) .sources a {
   border-radius: 6px;
 }
 
-:global(html[data-design="new"]) .codeBlock {
+:global(html:is([data-design="new"], [data-design="technical"])) .codeBlock {
   border-radius: 6px;
   font-size: 12px;
 }

@@ -1,11 +1,11 @@
 .to-top-button {
   align-items: center;
   background: rgba(255, 255, 255, .96);
-  border: 1px solid #d9dfda;
+  border: 1px solid #d9dbe0;
   border-radius: 999px;
   bottom: 22px;
-  box-shadow: 0 8px 24px rgba(25, 36, 31, .12);
-  color: #33423a;
+  box-shadow: 0 8px 24px rgba(25, 29, 36, .12);
+  color: #333842;
   cursor: pointer;
   display: inline-flex;
   gap: 6px;
@@ -27,8 +27,8 @@
 }
 
 .to-top-button:hover {
-  background: #f5f8f2;
-  border-color: #bcc9b8;
+  background: #f2f4f7;
+  border-color: #b8bec9;
 }
 
 .to-top-button > span {

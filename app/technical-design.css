@@ -1,0 +1,95 @@
+html[data-design="technical"] {
+  --bg: #eef2f8;
+  --ink: #17253d;
+  --muted: #475773;
+  --faint: #576580;
+  --line: #ccd6e6;
+  --nav: #14223b;
+  --accent: #234bbb;
+  --accent-soft: #e4ecff;
+  --navigation-current-accent: var(--accent);
+  --navigation-current-outline: #9db2e4;
+  --technical-grid: #dce4f2;
+  --technical-panel: #f6f8fc;
+  --technical-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+html[data-design="technical"] body,
+html[data-design="technical"] .kb-shell {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--technical-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--technical-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html[data-design="technical"] .kb-shell {
+  color: var(--ink);
+}
+
+html[data-design="technical"] .kb-navigation .kb-sidebar,
+html[data-design="technical"] .kb-subnav {
+  background: var(--technical-panel);
+  border-color: var(--line);
+}
+
+html[data-design="technical"] .kb-navigation .kb-sidebar .kb-nav-link.active {
+  background: var(--accent-soft) !important;
+  color: var(--ink) !important;
+}
+
+html[data-design="technical"] .kb-navigation .kb-sidebar .kb-nav-link.active .kb-nav-icon {
+  color: var(--accent) !important;
+}
+
+html[data-design="technical"] .kb-navigation .kb-quick-reference-link.active,
+html[data-design="technical"] .kb-navigation .kb-subnav nav button.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+html[data-design="technical"] .kb-page-head,
+html[data-design="technical"] .about-tech-section-heading.about-tech-overview-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+
+html[data-design="technical"] .kb-page-head h1 {
+  letter-spacing: -.027em;
+}
+
+html[data-design="technical"] .about-tech-overview-heading h1 {
+  color: var(--ink);
+  font-size: clamp(18px, 2vw, 23px);
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+
+html[data-design="technical"] .kb-navigation .kb-area-group > h2,
+html[data-design="technical"] .kb-page-head > div:first-child > span,
+html[data-design="technical"] .about-tech-stack-title,
+html[data-design="technical"] .vacancy-table-head,
+html[data-design="technical"] .iq-question-tags em {
+  color: var(--muted);
+  font-family: var(--technical-mono);
+  letter-spacing: .02em;
+}
+
+html[data-design="technical"] .about-tech-purpose-grid,
+html[data-design="technical"] .about-tech-section:not(.about-tech-overview),
+html[data-design="technical"] .about-tech-purpose-card,
+html[data-design="technical"] .about-tech-node,
+html[data-design="technical"] .iq-toolbar,
+html[data-design="technical"] .iq-list,
+html[data-design="technical"] .vacancy-search {
+  border-color: var(--line);
+  border-radius: 4px;
+}
+
+html[data-design="technical"] .vacancy-table-head {
+  background: var(--technical-panel);
+}
+
+html[data-design="technical"] .design-mode-switcher {
+  background: var(--technical-panel);
+  border-color: var(--line);
+}

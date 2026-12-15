@@ -70,11 +70,11 @@
 
 .vacancy-date-popover summary:hover,
 .vacancy-date-popover[open] summary {
-  border-color: #a9b7b0;
+  border-color: #a8adb8;
 }
 
 .vacancy-date-popover[open] summary {
-  box-shadow: 0 0 0 3px rgba(22, 117, 87, .07);
+  box-shadow: 0 0 0 3px rgba(40, 75, 164, .07);
 }
 
 .vacancy-date-popover summary > span {
@@ -87,15 +87,15 @@
 }
 
 .vacancy-calendar-icon {
-  color: #64726b;
+  color: #606776;
   flex: 0 0 auto;
 }
 
 .vacancy-calendar-menu {
   background: #fff;
-  border: 1px solid #d6ddd7;
+  border: 1px solid #d6d8dd;
   border-radius: 11px;
-  box-shadow: 0 16px 40px rgba(28, 39, 35, .17);
+  box-shadow: 0 16px 40px rgba(28, 32, 39, .17);
   padding: 10px;
   position: absolute;
   right: 0;
@@ -123,7 +123,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
-  color: #56645d;
+  color: #545a66;
   cursor: pointer;
   display: inline-flex;
   font-size: 19px;
@@ -135,12 +135,12 @@
 }
 
 .vacancy-calendar-head button:hover:not(:disabled) {
-  background: #f3f6f2;
-  border-color: #dfe5df;
+  background: #f2f3f6;
+  border-color: #dfe1e5;
 }
 
 .vacancy-calendar-head button:disabled {
-  color: #c6cdca;
+  color: #c4c8cf;
   cursor: default;
 }
 
@@ -152,7 +152,7 @@
 }
 
 .vacancy-calendar-weekdays {
-  color: #929b97;
+  color: #8c93a1;
   font-size: 8px;
   font-weight: 750;
   margin-bottom: 4px;
@@ -175,7 +175,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
-  color: #35423c;
+  color: #353942;
   cursor: pointer;
   display: inline-flex;
   font-size: 10px;
@@ -185,36 +185,36 @@
 }
 
 .vacancy-calendar-day:hover:not(:disabled):not(.is-selected) {
-  background: #f0f4ef;
-  border-color: #e0e6e0;
+  background: #eff1f4;
+  border-color: #e0e2e6;
 }
 
 .vacancy-calendar-day.is-today:not(.is-selected) {
-  background: #eef6f2;
-  border-color: #91b8a8;
-  color: #126347;
+  background: #eff1f5;
+  border-color: #919eb8;
+  color: #122a63;
   font-weight: 850;
 }
 
 .vacancy-calendar-day.is-selected {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
   font-weight: 850;
 }
 
 .vacancy-calendar-day.is-selected.is-today {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #70a38f;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #7081a3;
 }
 
 .vacancy-calendar-day:disabled {
-  color: #d4d9d6;
+  color: #d2d5db;
   cursor: not-allowed;
 }
 
 .vacancy-calendar-footer {
   align-items: center;
-  border-top: 1px solid #edf0ed;
+  border-top: 1px solid #edeef0;
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
@@ -231,15 +231,15 @@
 }
 
 .vacancy-calendar-today {
-  color: var(--green);
+  color: var(--accent);
 }
 
 .vacancy-calendar-clear {
-  color: #68736d;
+  color: #636a78;
 }
 
 .vacancy-calendar-clear:disabled {
-  color: #bfc6c2;
+  color: #bcc0c9;
   cursor: default;
 }
 

@@ -1,7 +1,7 @@
 .videoTitle {
   margin: 34px 0 12px;
   scroll-margin-top: 24px;
-  color: #1e3026;
+  color: #1e2430;
   font-size: clamp(18px, 1.8vw, 22px);
   line-height: 1.35;
   letter-spacing: -.01em;
@@ -17,6 +17,6 @@
   }
 }
 
-:global(html[data-design="new"]) .videoTitle {
+:global(html:is([data-design="new"], [data-design="technical"])) .videoTitle {
   font-size: clamp(17px, 1.6vw, 20px);
 }

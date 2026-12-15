@@ -14,12 +14,12 @@
   background: transparent !important;
   border-left-color: var(--navigation-current-accent) !important;
   box-shadow: inset 0 0 0 1px var(--navigation-current-outline) !important;
-  color: #435049 !important;
+  color: #424751 !important;
   font-weight: 500 !important;
 }
 
 .kb-navigation .kb-sidebar .kb-nav-link.active .kb-nav-icon {
-  color: #69736e !important;
+  color: #636a79 !important;
 }
 
 /* Database Playground uses a database + terminal glyph instead of the generic fallback circle. */
@@ -56,7 +56,7 @@
   background: #eef5ff !important;
   border-color: #d8e6f6 !important;
   border-bottom-color: #9fc1ea !important;
-  color: #314335 !important;
+  color: #313743 !important;
 }
 
 .kb-navigation .kb-sidebar .kb-nav-intro:hover {
@@ -76,23 +76,23 @@
 }
 
 .kb-navigation .kb-quick-reference-link.active {
-  background: #e8f0df !important;
-  border: 1px solid #cadbb8 !important;
+  background: #e2e6ed !important;
+  border: 1px solid #c0b8db !important;
   box-shadow: none !important;
-  color: #3e5d27 !important;
+  color: #34275d !important;
 }
 
 /* Secondary sidebar: use the existing soft surface highlight only. */
 .kb-navigation .kb-subnav nav button.active {
-  background: #e6eddf !important;
+  background: #e0e4ec !important;
   border-left: 0 !important;
   box-shadow: none !important;
-  color: #284d37 !important;
+  color: #28334d !important;
   font-weight: 400 !important;
 }
 
 /*
- * Learning-material TOC hover keeps its existing soft green surface highlight,
+ * Learning-material TOC hover keeps its soft surface highlight,
  * but hover alone must not look like current-location navigation.
  */
 aside[aria-label="Learning material navigation"] section[aria-label="On this page"] a:not([aria-current="location"]):hover,

@@ -26,7 +26,7 @@ test("score typography is smaller and each band has a distinct color", () => {
   assert.match(styles, /\.score\.score-low\s*\{[\s\S]*var\(--red-soft\)[\s\S]*var\(--red\)/);
   assert.match(styles, /\.score\.score-fair\s*\{[\s\S]*var\(--amber-soft\)[\s\S]*var\(--amber\)/);
   assert.match(styles, /\.score\.score-good\s*\{[\s\S]*var\(--blue-soft\)[\s\S]*var\(--blue\)/);
-  assert.match(styles, /\.score\.score-strong\s*\{[\s\S]*var\(--green-soft\)[\s\S]*var\(--green\)/);
+  assert.match(styles, /\.score\.score-strong\s*\{[\s\S]*var\(--positive-soft\)[\s\S]*var\(--positive\)/);
 });
 
 test("vacancy score circle displays the canonical analysis verdict instead of MATCH", () => {
@@ -40,12 +40,12 @@ test("verdict words inside the score circle explicitly follow the score palette"
   assert.match(styles, /\.score\.score-low span\s*\{[\s\S]*color:\s*var\(--red\)/);
   assert.match(styles, /\.score\.score-fair span\s*\{[\s\S]*color:\s*var\(--amber\)/);
   assert.match(styles, /\.score\.score-good span\s*\{[\s\S]*color:\s*var\(--blue\)/);
-  assert.match(styles, /\.score\.score-strong span\s*\{[\s\S]*color:\s*var\(--green\)/);
+  assert.match(styles, /\.score\.score-strong span\s*\{[\s\S]*color:\s*var\(--positive\)/);
 });
 
 test("analysis header badge is forced to the same numeric score palette", () => {
   assert.match(styles, /:has\(\.score-low\) \.job-analysis \.verdict\s*\{[\s\S]*background:\s*var\(--red-soft\) !important;[\s\S]*color:\s*var\(--red\) !important/);
   assert.match(styles, /:has\(\.score-fair\) \.job-analysis \.verdict\s*\{[\s\S]*background:\s*var\(--amber-soft\) !important;[\s\S]*color:\s*var\(--amber\) !important/);
   assert.match(styles, /:has\(\.score-good\) \.job-analysis \.verdict\s*\{[\s\S]*background:\s*var\(--blue-soft\) !important;[\s\S]*color:\s*var\(--blue\) !important/);
-  assert.match(styles, /:has\(\.score-strong\) \.job-analysis \.verdict\s*\{[\s\S]*background:\s*var\(--green-soft\) !important;[\s\S]*color:\s*var\(--green\) !important/);
+  assert.match(styles, /:has\(\.score-strong\) \.job-analysis \.verdict\s*\{[\s\S]*background:\s*var\(--positive-soft\) !important;[\s\S]*color:\s*var\(--positive\) !important/);
 });

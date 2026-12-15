@@ -88,11 +88,11 @@
 }
 
 .vacancy-workspace .score.score-strong {
-  background: var(--green-soft);
-  color: var(--green);
+  background: var(--positive-soft);
+  color: var(--positive);
 }
 
-/* .detail-head span has its own green color in globals.css, so the verdict label
+/* .detail-head span has its own accent in globals.css, so the verdict label
    must be explicitly colored instead of relying on inheritance from the circle. */
 .vacancy-workspace .score.score-low span {
   color: var(--red);
@@ -107,11 +107,11 @@
 }
 
 .vacancy-workspace .score.score-strong span {
-  color: var(--green);
+  color: var(--positive);
 }
 
 /* The Analysis badge is forced from the numeric score class in the open vacancy.
-   Keep this mapping stronger than verdict-specific styles so 82/100 is green even when the verdict is Possible. */
+   Keep this mapping stronger than verdict-specific styles so 82/100 uses the strong score color. */
 .vacancy-workspace-personal .vacancy-detail-tab:has(.score-low) .job-analysis .verdict {
   background: var(--red-soft) !important;
   color: var(--red) !important;
@@ -128,8 +128,8 @@
 }
 
 .vacancy-workspace-personal .vacancy-detail-tab:has(.score-strong) .job-analysis .verdict {
-  background: var(--green-soft) !important;
-  color: var(--green) !important;
+  background: var(--positive-soft) !important;
+  color: var(--positive) !important;
 }
 
 .vacancy-workspace .vacancy-match.has-score strong {
@@ -158,7 +158,7 @@
 
 .vacancy-workspace .vacancy-match.score-strong strong,
 .vacancy-workspace .vacancy-match.score-strong span {
-  color: var(--green);
+  color: var(--positive);
 }
 
 .vacancy-workspace-public .vacancy-detail-tab {

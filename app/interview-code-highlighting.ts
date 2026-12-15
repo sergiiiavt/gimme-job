@@ -52,26 +52,26 @@ function tokenize(source: string, pattern: RegExp, colorForToken: (token: string
 }
 
 function sqlColor(token: string) {
-  if (token.startsWith("--")) return "#6a9955";
+  if (token.startsWith("--")) return "#8d9bb0";
   if (token.startsWith("'")) return "#ce9178";
   if (sqlKeywords.has(token.toUpperCase())) return "#569cd6";
   return "#d4d4d4";
 }
 
 function pythonColor(token: string) {
-  if (token.startsWith("#")) return "#6a9955";
+  if (token.startsWith("#")) return "#8d9bb0";
   if (token.startsWith("\"") || token.startsWith("'")) return "#ce9178";
   if (token.startsWith("@")) return "#dcdcaa";
-  if (/^\d/.test(token)) return "#b5cea8";
+  if (/^\d/.test(token)) return "#d4bbf6";
   if (pythonKeywords.has(token)) return "#569cd6";
-  if (pythonBuiltins.has(token)) return "#4ec9b0";
+  if (pythonBuiltins.has(token)) return "#85bbfa";
   return "#d4d4d4";
 }
 
 function genericColor(token: string) {
-  if (token.startsWith("//") || token.startsWith("/*") || token.startsWith("#")) return "#6a9955";
+  if (token.startsWith("//") || token.startsWith("/*") || token.startsWith("#")) return "#8d9bb0";
   if (token.startsWith("\"") || token.startsWith("'") || token.startsWith("`")) return "#ce9178";
-  if (/^\d/.test(token)) return "#b5cea8";
+  if (/^\d/.test(token)) return "#d4bbf6";
   if (genericKeywords.has(token.toLowerCase())) return "#569cd6";
   return "#d4d4d4";
 }

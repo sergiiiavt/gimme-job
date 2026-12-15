@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import type { AboutAccent } from "./about-site-content";
 import learningStyles from "./qa-fundamentals-page.module.css";
 import tocStyles from "./learning-document-ui.module.css";
 import styles from "./about-site-enhancements.module.css";
@@ -77,7 +78,7 @@ function HighlightNode({
   links,
   title,
 }: {
-  accent: "green" | "blue" | "purple" | "orange" | "neutral";
+  accent: AboutAccent;
   description: string;
   icon: "search" | "code" | "github" | "settings";
   links: Array<{ href: string; label: string }>;
@@ -121,7 +122,7 @@ function WorkflowNode({
   links = [],
   title,
 }: {
-  accent: "green" | "blue" | "purple" | "orange" | "neutral";
+  accent: AboutAccent;
   description: string;
   icon: WorkflowIcon;
   links?: Array<{ href: string; label: string }>;
@@ -205,7 +206,7 @@ function N8nFlowDiagram() {
           />
           <WorkflowArrow/>
           <WorkflowNode
-            accent="green"
+            accent="indigo"
             icon="analysis"
             title="Classification"
             description="Lifecycle, job alert, service, non-job, or review result is persisted."
@@ -254,7 +255,7 @@ function N8nFlowDiagram() {
           />
           <WorkflowArrow/>
           <WorkflowNode
-            accent="green"
+            accent="indigo"
             icon="gmail"
             title="Gmail / SMTP report"
             description="Daily automation statistics and important job events arrive as one email."
@@ -297,7 +298,7 @@ function ImplementationHighlights() {
           <VacancySourceStrip/>
           <div className={styles.highlightGrid}>
             <HighlightNode
-              accent="green"
+              accent="indigo"
               icon="search"
               title="Five source adapters"
               description="DOU, Djinni, Work.ua, Robota.ua, and Lobby X are converted into the same vacancy model before filtering and duplicate detection."
@@ -375,7 +376,7 @@ function ImplementationHighlights() {
               ]}
             />
             <HighlightNode
-              accent="green"
+              accent="indigo"
               icon="settings"
               title="Workflow 2 · Daily automation report"
               description="Runs at 08:00 Europe/Kyiv, requests the previous complete Kyiv day from the Bearer-protected D1 statistics API, formats received/processed/pending counts, job lifecycle events, job alerts, rule-vs-AI routing and OpenAI token usage, sends an HTML report through SMTP, and ends with an explicit report-sent step."

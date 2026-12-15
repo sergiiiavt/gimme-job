@@ -308,9 +308,9 @@
 }
 
 .databaseButtonActive {
-  border-color: #4f7d2d;
-  background: #314222;
-  color: #e4f1d8;
+  border-color: #402d7d;
+  background: #292242;
+  color: #ded8f1;
 }
 
 .databasePanel {
@@ -413,9 +413,9 @@
 }
 
 .databaseTabActive {
-  border-color: #5b8240;
-  background: #2d3a25;
-  color: #edf5e7;
+  border-color: #4f4082;
+  background: #252c3a;
+  color: #eaedf2;
 }
 
 .databaseTableMeta {
@@ -499,7 +499,7 @@
 }
 
 .tokenComment {
-  color: #6a9955;
+  color: #8d9bb0;
 }
 
 .tokenString {
@@ -515,7 +515,7 @@
 }
 
 .tokenNumber {
-  color: #b5cea8;
+  color: #d4bbf6;
 }
 
 @media (max-width: 800px) {
@@ -570,22 +570,22 @@
 }
 
 /* New design: preserve IDE conventions and monospace working text. */
-:global(html[data-design="new"]) .shell {
+:global(html:is([data-design="new"], [data-design="technical"])) .shell {
   border-radius: 8px;
   box-shadow: none;
 }
 
-:global(html[data-design="new"]) .actionDock {
+:global(html:is([data-design="new"], [data-design="technical"])) .actionDock {
   border-radius: 6px;
 }
 
-:global(html[data-design="new"]) .primaryButton,
-:global(html[data-design="new"]) .secondaryButton,
-:global(html[data-design="new"]) .clearButton {
+:global(html:is([data-design="new"], [data-design="technical"])) .primaryButton,
+:global(html:is([data-design="new"], [data-design="technical"])) .secondaryButton,
+:global(html:is([data-design="new"], [data-design="technical"])) .clearButton {
   font-size: 10.5px;
 }
 
-:global(html[data-design="new"]) .databaseTab {
+:global(html:is([data-design="new"], [data-design="technical"])) .databaseTab {
   border-radius: 5px;
   font-size: 10.5px;
 }

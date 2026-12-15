@@ -1,5 +1,5 @@
 .markdown {
-  color: #505b55;
+  color: #4d535e;
   font-size: 12px;
   line-height: 1.7;
   margin-top: 9px;
@@ -24,7 +24,7 @@
 .markdown h4,
 .markdown h5,
 .markdown h6 {
-  color: #2f3933;
+  color: #2f3239;
   font-weight: 700;
   line-height: 1.35;
   margin: 18px 0 7px;
@@ -48,17 +48,17 @@
 }
 
 .markdown blockquote {
-  border-left: 3px solid #dce2de;
-  color: #647069;
+  border-left: 3px solid #dcdee2;
+  color: #5f6675;
   margin: 10px 0 12px;
   padding: 2px 0 2px 12px;
 }
 
 .markdown pre {
-  background: #f6f8f7;
-  border: 1px solid #e1e6e3;
+  background: #f6f7f8;
+  border: 1px solid #e1e3e6;
   border-radius: 8px;
-  color: #29332d;
+  color: #292c33;
   font-size: 11px;
   line-height: 1.55;
   margin: 9px 0 13px;
@@ -73,23 +73,23 @@
 }
 
 .markdown :not(pre) > code {
-  background: #f1f4f2;
-  border: 1px solid #e2e7e4;
+  background: #f1f2f4;
+  border: 1px solid #e2e4e7;
   border-radius: 4px;
-  color: #33413a;
+  color: #333841;
   font-size: .94em;
   padding: 1px 4px;
 }
 
 .markdown a {
-  color: #356548;
+  color: #354365;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .markdown hr {
   border: 0;
-  border-top: 1px solid #e4e8e5;
+  border-top: 1px solid #e4e5e8;
   margin: 15px 0;
 }
 
@@ -107,14 +107,14 @@
 
 .tableWrap th,
 .tableWrap td {
-  border: 1px solid #e1e6e3;
+  border: 1px solid #e1e3e6;
   padding: 7px 9px;
   text-align: left;
   vertical-align: top;
 }
 
 .tableWrap th {
-  background: #f6f8f7;
-  color: #344039;
+  background: #f6f7f8;
+  color: #343840;
   font-weight: 700;
 }

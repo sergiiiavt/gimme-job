@@ -11,9 +11,9 @@ test("highlights Python comments, strings, decorators, numbers, keywords, builti
 
   assert.equal(colorOf(source, "python", "@trace"), "#dcdcaa");
   assert.equal(colorOf(source, "python", "def"), "#569cd6");
-  assert.equal(colorOf(source, "python", "42"), "#b5cea8");
-  assert.equal(colorOf(source, "python", "# note"), "#6a9955");
-  assert.equal(colorOf(source, "python", "print"), "#4ec9b0");
+  assert.equal(colorOf(source, "python", "42"), "#d4bbf6");
+  assert.equal(colorOf(source, "python", "# note"), "#8d9bb0");
+  assert.equal(colorOf(source, "python", "print"), "#85bbfa");
   assert.equal(colorOf(source, "python", "\"ok\""), "#ce9178");
   assert.equal(colorOf(source, "python", "run"), "#d4d4d4");
 });
@@ -29,7 +29,7 @@ test("keeps SQL keyword, comment, string, and identifier coloring", () => {
   assert.equal(colorOf(source, "sql", "SELECT"), "#569cd6");
   assert.equal(colorOf(source, "sql", "name"), "#d4d4d4");
   assert.equal(colorOf(source, "sql", "'active'"), "#ce9178");
-  assert.equal(colorOf(source, "sql", "-- only active"), "#6a9955");
+  assert.equal(colorOf(source, "sql", "-- only active"), "#8d9bb0");
 });
 
 test("returns untouched text for unsupported languages", () => {

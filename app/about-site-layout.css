@@ -36,7 +36,7 @@
 
 .about-tech-overview-heading h1,
 .about-tech-stack-title {
-  color: #397657;
+  color: #394b76;
   font-size: 14px;
   font-weight: 750;
   letter-spacing: .09em;
@@ -59,7 +59,7 @@
 
 .about-tech-overview-links a {
   align-items: center;
-  color: var(--green);
+  color: var(--accent);
   display: inline-flex;
   font-size: 12px;
   font-weight: 650;
@@ -73,6 +73,12 @@
   justify-self: end;
 }
 
+@media (min-width: 1181px) {
+  .about-tech-actions {
+    margin-inline-end: 36px;
+  }
+}
+
 .about-tech-stack-title {
   margin: 14px 0 8px;
   padding: 0 var(--about-section-pad-x);
@@ -80,7 +86,7 @@
 
 .about-tech-purpose-grid {
   background: #fff;
-  border: 1px solid #dfe4df;
+  border: 1px solid #dfe1e4;
   border-radius: 14px;
   gap: 10px;
   margin-top: 0;
@@ -112,8 +118,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .about-tech-section:not(.about-tech-overview):hover {
-    background: #f6faf7;
-    border-color: #d4dfd7;
+    background: #f6f7fa;
+    border-color: #d4d8df;
   }
 }
 

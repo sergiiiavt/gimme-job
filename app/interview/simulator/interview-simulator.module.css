@@ -13,7 +13,7 @@
 }
 
 .hero h1 {
-  color: #17221b;
+  color: #171b22;
   font-size: clamp(32px, 5vw, 52px);
   letter-spacing: -0.04em;
   line-height: 1;
@@ -21,7 +21,7 @@
 }
 
 .lead {
-  color: #59645e;
+  color: #555b68;
   font-size: 16px;
   line-height: 1.6;
   margin: 0;
@@ -30,7 +30,7 @@
 
 .eyebrow,
 .kicker {
-  color: #6f9248;
+  color: #594892;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -42,9 +42,9 @@
 .secondaryButton {
   align-items: center;
   background: #fff;
-  border: 1px solid #d9ded9;
+  border: 1px solid #d8dadf;
   border-radius: 10px;
-  color: #344139;
+  color: #343841;
   display: inline-flex;
   font-size: 13px;
   font-weight: 700;
@@ -57,7 +57,7 @@
 
 .questionBankLink:hover,
 .secondaryButton:hover {
-  background: #f6f8f5;
+  background: #f5f6f8;
 }
 
 .authBanner,
@@ -72,9 +72,9 @@
 }
 
 .authBanner {
-  background: #eff5e9;
-  border: 1px solid #d5e3c8;
-  color: #32452a;
+  background: #ebeef3;
+  border: 1px solid #cec8e3;
+  color: #2a3345;
 }
 
 .authBanner div {
@@ -83,12 +83,12 @@
 }
 
 .authBanner span {
-  color: #607057;
+  color: #575f70;
   font-size: 12px;
 }
 
 .authBanner a {
-  background: #527731;
+  background: #413177;
   border-radius: 8px;
   color: #fff;
   font-size: 12px;
@@ -114,9 +114,9 @@
 .questionCard,
 .completeCard {
   background: #fff;
-  border: 1px solid #e1e5e1;
+  border: 1px solid #e0e2e6;
   border-radius: 16px;
-  box-shadow: 0 14px 34px rgba(27, 43, 34, 0.05);
+  box-shadow: 0 14px 34px rgba(27, 32, 43, 0.05);
 }
 
 .panel {
@@ -134,7 +134,7 @@
 .panelHeader h2,
 .completeCard h2,
 .questionCard h2 {
-  color: #202d25;
+  color: #20242d;
   letter-spacing: -0.025em;
 }
 
@@ -144,9 +144,9 @@
 }
 
 .savedBadge {
-  background: #edf4e7;
+  background: #e9ecf2;
   border-radius: 999px;
-  color: #527731;
+  color: #413177;
   font-size: 10px;
   font-weight: 800;
   padding: 5px 9px;
@@ -173,7 +173,7 @@
 .field > span,
 .fieldset legend,
 .answerField > span {
-  color: #69736d;
+  color: #636a79;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -182,17 +182,17 @@
 
 .field select {
   appearance: none;
-  background: #f8faf7;
-  border: 1px solid #dce2db;
+  background: #f7f8fa;
+  border: 1px solid #dbdde2;
   border-radius: 9px;
-  color: #2b392f;
+  color: #2b3039;
   font: inherit;
   min-height: 42px;
   padding: 0 12px;
 }
 
 .segmented {
-  background: #f3f5f2;
+  background: #f2f3f5;
   border-radius: 9px;
   display: flex;
   gap: 3px;
@@ -203,7 +203,7 @@
   background: transparent;
   border: 0;
   border-radius: 7px;
-  color: #68726c;
+  color: #626978;
   cursor: pointer;
   flex: 1;
   font-size: 12px;
@@ -214,12 +214,12 @@
 
 .segmented button.selected {
   background: #fff;
-  box-shadow: 0 1px 5px rgba(21, 36, 27, 0.09);
-  color: #355523;
+  box-shadow: 0 1px 5px rgba(21, 26, 36, 0.09);
+  color: #2f2355;
 }
 
 .primaryButton {
-  background: #527731;
+  background: #413177;
   border: 0;
   border-radius: 9px;
   color: #fff;
@@ -231,7 +231,7 @@
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: #466629;
+  background: #372966;
 }
 
 .primaryButton:disabled {
@@ -241,7 +241,7 @@
 
 .helper,
 .muted {
-  color: #818a85;
+  color: #798192;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -251,9 +251,9 @@
 }
 
 .emptyState {
-  background: #f8f9f7;
+  background: #f7f8f9;
   border-radius: 10px;
-  color: #7b8580;
+  color: #737c8d;
   font-size: 12px;
   line-height: 1.5;
   padding: 18px;
@@ -266,7 +266,7 @@
 
 .areaRow {
   align-items: center;
-  border-bottom: 1px solid #eef0ed;
+  border-bottom: 1px solid #edeef0;
   display: flex;
   gap: 12px;
   justify-content: space-between;
@@ -283,12 +283,12 @@
 }
 
 .areaRow strong {
-  color: #344038;
+  color: #343840;
   font-size: 13px;
 }
 
 .areaRow div span {
-  color: #8a928e;
+  color: #838a99;
   font-size: 10px;
 }
 
@@ -302,13 +302,13 @@
 }
 
 .scoreStrong {
-  background: #e3f3e6 !important;
-  color: #246336 !important;
+  background: #e6e9f0 !important;
+  color: #243763 !important;
 }
 
 .scoreGood {
-  background: #edf4e3 !important;
-  color: #55722f !important;
+  background: #e7eaf0 !important;
+  color: #3f2f72 !important;
 }
 
 .scorePartial {
@@ -322,13 +322,13 @@
 }
 
 .recentBlock {
-  border-top: 1px solid #e9ece8;
+  border-top: 1px solid #e8e9ec;
   margin-top: 16px;
   padding-top: 15px;
 }
 
 .recentBlock h3 {
-  color: #6c756f;
+  color: #656d7c;
   font-size: 10px;
   letter-spacing: 0.08em;
   margin: 0 0 9px;
@@ -336,7 +336,7 @@
 }
 
 .recentRow {
-  color: #5c6761;
+  color: #585e6b;
   display: flex;
   font-size: 11px;
   gap: 12px;
@@ -345,7 +345,7 @@
 }
 
 .recentRow span:last-child {
-  color: #929995;
+  color: #8b92a0;
 }
 
 .interviewLayout {
@@ -355,7 +355,7 @@
 
 .sessionTopline {
   align-items: center;
-  color: #68736d;
+  color: #636a78;
   display: flex;
   font-size: 11px;
   gap: 14px;
@@ -370,18 +370,18 @@
 }
 
 .sessionTopline div span {
-  background: #f0f3ee;
+  background: #eef0f3;
   border-radius: 999px;
   padding: 5px 9px;
 }
 
 .sessionTopline strong {
-  color: #445249;
+  color: #444852;
   font-size: 12px;
 }
 
 .progressBar {
-  background: #e9ede8;
+  background: #e8eaed;
   border-radius: 999px;
   height: 5px;
   margin-bottom: 18px;
@@ -389,7 +389,7 @@
 }
 
 .progressBar span {
-  background: #6f9248;
+  background: #594892;
   display: block;
   height: 100%;
   transition: width 180ms ease;
@@ -406,10 +406,10 @@
 }
 
 .questionMeta span {
-  background: #f4f6f3;
-  border: 1px solid #e5e9e4;
+  background: #f3f4f6;
+  border: 1px solid #e4e6e9;
   border-radius: 999px;
-  color: #7a847e;
+  color: #727b8c;
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 0.04em;
@@ -429,10 +429,10 @@
 }
 
 .answerField textarea {
-  background: #fbfcfa;
-  border: 1px solid #dce1dc;
+  background: #fafbfc;
+  border: 1px solid #dbdde2;
   border-radius: 11px;
-  color: #25312a;
+  color: #252931;
   font: inherit;
   font-size: 14px;
   line-height: 1.6;
@@ -442,8 +442,8 @@
 }
 
 .answerField textarea:focus {
-  border-color: #89a96a;
-  box-shadow: 0 0 0 3px rgba(111, 146, 72, 0.12);
+  border-color: #6c80a7;
+  box-shadow: 0 0 0 3px rgba(89, 72, 146, 0.12);
   outline: none;
 }
 
@@ -459,7 +459,7 @@
 
 .answerActions > span,
 .nextRow > span {
-  color: #8b938f;
+  color: #848b9a;
   font-size: 10px;
 }
 
@@ -470,7 +470,7 @@
 
 .scoreHeader {
   align-items: center;
-  background: #f7f9f6;
+  background: #f6f7f9;
   border-radius: 12px;
   display: grid;
   gap: 18px;
@@ -499,14 +499,14 @@
 }
 
 .scoreHeader p {
-  color: #526058;
+  color: #505662;
   font-size: 13px;
   line-height: 1.5;
   margin: 4px 0 0;
 }
 
 .rating {
-  color: #37483d !important;
+  color: #373d48 !important;
   font-size: 11px !important;
   font-weight: 850;
   letter-spacing: 0.08em;
@@ -521,14 +521,14 @@
 }
 
 .feedbackCard {
-  border: 1px solid #e5e8e4;
+  border: 1px solid #e4e5e8;
   border-radius: 11px;
   padding: 16px;
 }
 
 .feedbackCard h3,
 .summaryGrid h3 {
-  color: #4b5950;
+  color: #4a4f5a;
   font-size: 11px;
   letter-spacing: 0.04em;
   margin: 0 0 10px;
@@ -536,7 +536,7 @@
 }
 
 .feedbackCard ul {
-  color: #58655d;
+  color: #555b68;
   display: grid;
   font-size: 12px;
   gap: 6px;
@@ -546,27 +546,27 @@
 }
 
 .feedbackCard p {
-  color: #77807b;
+  color: #6f7788;
   font-size: 12px;
   margin: 0;
 }
 
 .referenceAnswer {
-  background: #f8faf7;
-  border: 1px solid #e4e8e3;
+  background: #f7f8fa;
+  border: 1px solid #e3e5e8;
   border-radius: 11px;
   padding: 13px 15px;
 }
 
 .referenceAnswer summary {
-  color: #4c5951;
+  color: #4a505b;
   cursor: pointer;
   font-size: 12px;
   font-weight: 800;
 }
 
 .referenceAnswer p {
-  color: #5c6861;
+  color: #585f6c;
   font-size: 13px;
   line-height: 1.6;
   margin: 13px 0 0;
@@ -581,9 +581,9 @@
 
 .signalList span,
 .topicList div span {
-  background: #eaf1e4;
+  background: #e5e9f0;
   border-radius: 999px;
-  color: #547238;
+  color: #463872;
   font-size: 10px;
   font-weight: 700;
   padding: 5px 8px;
@@ -600,7 +600,7 @@
 
 .followUp span,
 .topicList > span {
-  color: #77847b;
+  color: #71798a;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -665,14 +665,14 @@
 }
 
 .completeHeadline p {
-  color: #68736d;
+  color: #636a78;
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
 }
 
 .summaryGrid {
-  border-top: 1px solid #e5e8e5;
+  border-top: 1px solid #e4e6e9;
   padding-top: 22px;
 }
 
@@ -684,8 +684,8 @@
 
 .summaryRow {
   align-items: center;
-  border-bottom: 1px solid #ecefeb;
-  color: #5d6862;
+  border-bottom: 1px solid #ebecef;
+  color: #595f6c;
   display: flex;
   font-size: 12px;
   justify-content: space-between;
@@ -697,7 +697,7 @@
 }
 
 .summaryRow strong {
-  color: #425148;
+  color: #424751;
 }
 
 @media (max-width: 900px) {

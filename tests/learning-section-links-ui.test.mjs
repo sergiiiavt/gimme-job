@@ -58,7 +58,7 @@ test("focused learning section mirrors interview back and copy-link actions", as
   assert.match(learningUi, /article\.insertBefore\(topNav, article\.firstChild\)/);
   assert.match(styles, /\.focusedTopNav[\s\S]*justify-content: space-between/);
   assert.match(styles, /\.focusedBackButton[\s\S]*background: transparent/);
-  assert.match(styles, /\.focusedCopyButton[\s\S]*border: 1px solid #cad5cd/);
+  assert.match(styles, /\.focusedCopyButton[\s\S]*border: 1px solid #caced5/);
 });
 
 test("focused learning section keeps the EN/UA switch available", async () => {

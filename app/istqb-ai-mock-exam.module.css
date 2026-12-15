@@ -1,5 +1,5 @@
 .exam {
-  color: #25362d;
+  color: #252b36;
 }
 
 .introduction > :first-child {
@@ -8,8 +8,8 @@
 
 .progress {
   align-items: center;
-  background: #f7f9f7;
-  border: 1px solid #dfe5df;
+  background: #f7f8f9;
+  border: 1px solid #dfe1e5;
   border-radius: 10px;
   display: grid;
   gap: 10px;
@@ -18,18 +18,18 @@
 }
 
 .progress strong {
-  color: #1f3428;
+  color: #1f2634;
 }
 
 .progressTrack {
-  background: #e7ece8;
+  background: #e7e9ec;
   border-radius: 999px;
   height: 7px;
   overflow: hidden;
 }
 
 .progressTrack span {
-  background: #397657;
+  background: #394b76;
   border-radius: inherit;
   display: block;
   height: 100%;
@@ -45,8 +45,8 @@
 }
 
 .group > h2 {
-  border-top: 1px solid #e3e8e3;
-  color: #213129;
+  border-top: 1px solid #e3e5e8;
+  color: #212631;
   font-size: clamp(21px, 2.3vw, 28px);
   letter-spacing: -.025em;
   line-height: 1.2;
@@ -66,7 +66,7 @@
 
 .question {
   background: #fbfcfb;
-  border: 1px solid #dfe5df;
+  border: 1px solid #dfe1e5;
   border-radius: 12px;
   margin: 0;
   min-width: 0;
@@ -75,7 +75,7 @@
 }
 
 .question legend {
-  color: #26382f;
+  color: #262c38;
   float: left;
   font-size: 15px;
   font-weight: 700;
@@ -89,7 +89,7 @@
 }
 
 .question legend span {
-  color: #397657;
+  color: #394b76;
   margin-right: 3px;
 }
 
@@ -102,7 +102,7 @@
 .option {
   align-items: flex-start;
   background: #fff;
-  border: 1px solid #dfe5df;
+  border: 1px solid #dfe1e5;
   border-radius: 9px;
   cursor: pointer;
   display: grid;
@@ -116,26 +116,26 @@
 }
 
 .option:hover {
-  border-color: #b9c9bf;
+  border-color: #b9bec9;
 }
 
 .option input {
-  accent-color: #397657;
+  accent-color: #394b76;
   margin: 3px 0 0;
 }
 
 .optionKey {
-  color: #68756e;
+  color: #636b7a;
   font-weight: 800;
 }
 
 .selectedOption {
-  background: #f0f6f2;
-  border-color: #7fa58d;
+  background: #f0f2f6;
+  border-color: #7f8ca5;
 }
 
 .correctQuestion {
-  border-color: #b9d7c3;
+  border-color: #b9c2d7;
 }
 
 .incorrectQuestion {
@@ -143,8 +143,8 @@
 }
 
 .correctOption {
-  background: #edf7f0;
-  border-color: #7dab8b;
+  background: #eff1f5;
+  border-color: #7d8cab;
 }
 
 .incorrectOption {
@@ -153,7 +153,7 @@
 }
 
 .feedback {
-  border-top: 1px solid #e4e9e5;
+  border-top: 1px solid #e4e6e9;
   display: grid;
   gap: 5px;
   margin-top: 14px;
@@ -161,7 +161,7 @@
 }
 
 .feedback strong {
-  color: #2c513d;
+  color: #2c3751;
   font-size: 13px;
 }
 
@@ -170,15 +170,15 @@
 }
 
 .feedback span {
-  color: #5b6861;
+  color: #585e6b;
   font-size: 13px;
   line-height: 1.55;
 }
 
 .submitPanel {
   align-items: center;
-  background: #f4f8f5;
-  border: 1px solid #d7e3da;
+  background: #f4f5f8;
+  border: 1px solid #d7dbe3;
   border-radius: 12px;
   display: flex;
   gap: 18px;
@@ -194,19 +194,19 @@
 }
 
 .submitPanel strong {
-  color: #213129;
+  color: #212631;
   font-size: 14px;
 }
 
 .submitPanel span {
-  color: #68756e;
+  color: #636b7a;
   font-size: 12px;
   line-height: 1.45;
 }
 
 .submitPanel button,
 .evaluation button {
-  background: #2f6f4d;
+  background: #2f426f;
   border: 0;
   border-radius: 8px;
   color: #fff;
@@ -221,13 +221,13 @@
 
 .submitPanel button:hover,
 .evaluation button:hover {
-  background: #255d40;
+  background: #25365d;
 }
 
 .submitPanel button:focus-visible,
 .evaluation button:focus-visible,
 .option:has(input:focus-visible) {
-  outline: 3px solid rgba(57, 118, 87, .2);
+  outline: 3px solid rgba(57, 75, 118, .2);
   outline-offset: 2px;
 }
 
@@ -240,8 +240,8 @@
 }
 
 .results {
-  background: #f8faf8;
-  border: 1px solid #d9e3db;
+  background: #f8f9fa;
+  border: 1px solid #d9dce3;
   border-radius: 14px;
   display: grid;
   gap: 22px;
@@ -253,7 +253,7 @@
 
 .scoreBlock {
   align-content: start;
-  border-right: 1px solid #dfe5df;
+  border-right: 1px solid #dfe1e5;
   display: grid;
   gap: 6px;
   padding-right: 22px;
@@ -261,7 +261,7 @@
 
 .scoreBlock > span:first-child,
 .evaluation > span {
-  color: #748078;
+  color: #6e7686;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .1em;
@@ -269,39 +269,39 @@
 }
 
 .scoreBlock strong {
-  color: #1f3428;
+  color: #1f2634;
   font-size: clamp(36px, 6vw, 56px);
   letter-spacing: -.055em;
   line-height: 1;
 }
 
 .scoreBlock small {
-  color: #748078;
+  color: #6e7686;
   font-size: 18px;
   font-weight: 650;
 }
 
 .scoreBlock > span:last-child {
-  color: #397657;
+  color: #394b76;
   font-size: 16px;
   font-weight: 800;
 }
 
 .evaluation h2 {
-  color: #213129;
+  color: #212631;
   font-size: 24px;
   margin: 5px 0 8px;
 }
 
 .evaluation p {
-  color: #536159;
+  color: #515763;
   font-size: 14px;
   line-height: 1.6;
   margin: 0 0 12px;
 }
 
 .evaluation .scoreNote {
-  color: #748078;
+  color: #6e7686;
   font-size: 12px;
 }
 
@@ -329,7 +329,7 @@
   }
 
   .scoreBlock {
-    border-bottom: 1px solid #dfe5df;
+    border-bottom: 1px solid #dfe1e5;
     border-right: 0;
     padding: 0 0 18px;
   }
@@ -343,27 +343,27 @@
 
 /* New design: exam answers are real interaction targets, so they remain
    comfortably clickable; only decorative card chrome is reduced. */
-:global(html[data-design="new"]) .progress,
-:global(html[data-design="new"]) .question,
-:global(html[data-design="new"]) .submitPanel,
-:global(html[data-design="new"]) .results {
+:global(html:is([data-design="new"], [data-design="technical"])) .progress,
+:global(html:is([data-design="new"], [data-design="technical"])) .question,
+:global(html:is([data-design="new"], [data-design="technical"])) .submitPanel,
+:global(html:is([data-design="new"], [data-design="technical"])) .results {
   border-radius: 7px;
   box-shadow: none;
 }
 
-:global(html[data-design="new"]) .question legend {
+:global(html:is([data-design="new"], [data-design="technical"])) .question legend {
   font-size: 14px;
 }
 
-:global(html[data-design="new"]) .option {
+:global(html:is([data-design="new"], [data-design="technical"])) .option {
   border-radius: 6px;
   font-size: 13.5px;
   min-height: 42px;
   padding: 9px 10px;
 }
 
-:global(html[data-design="new"]) .submitPanel button,
-:global(html[data-design="new"]) .evaluation button {
+:global(html:is([data-design="new"], [data-design="technical"])) .submitPanel button,
+:global(html:is([data-design="new"], [data-design="technical"])) .evaluation button {
   border-radius: 5px;
   font-size: 11.5px;
   min-height: 36px;

@@ -492,15 +492,15 @@ function loginPage(options: { error?: boolean; configured?: boolean; nextPath?: 
   <style>
     :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
-    body { align-items: center; background: #f5f6f3; color: #1e2925; display: flex; justify-content: center; margin: 0; min-height: 100vh; padding: 24px; }
-    main { background: #fff; border: 1px solid #dfe4df; border-radius: 12px; box-shadow: 0 18px 45px rgba(28,39,35,.08); max-width: 420px; padding: 30px; width: 100%; }
-    a { color: #43554b; font-size: 13px; text-decoration: none; }
+    body { align-items: center; background: #f4f5f7; color: #17253d; display: flex; justify-content: center; margin: 0; min-height: 100vh; padding: 24px; }
+    main { background: #fff; border: 1px solid #dfe1e4; border-radius: 12px; box-shadow: 0 18px 45px rgba(28,32,39,.08); max-width: 420px; padding: 30px; width: 100%; }
+    a { color: #284ba4; font-size: 13px; text-decoration: none; }
     h1 { font-size: 28px; letter-spacing: -.04em; margin: 26px 0 8px; }
-    p { color: #6d7771; font-size: 14px; line-height: 1.55; margin: 0 0 22px; }
+    p { color: #5d6471; font-size: 14px; line-height: 1.55; margin: 0 0 22px; }
     label { display: block; font-size: 12px; font-weight: 750; margin-bottom: 7px; }
-    input { border: 1px solid #cfd6d0; border-radius: 7px; font: inherit; height: 44px; outline: none; padding: 0 12px; width: 100%; }
-    input:focus { border-color: #557a39; box-shadow: 0 0 0 3px rgba(85,122,57,.12); }
-    button { background: #1e2925; border: 0; border-radius: 7px; color: #fff; cursor: pointer; font: inherit; font-weight: 750; height: 44px; margin-top: 12px; width: 100%; }
+    input { border: 1px solid #ccd6e6; border-radius: 7px; font: inherit; height: 44px; outline: none; padding: 0 12px; width: 100%; }
+    input:focus { border-color: #284ba4; box-shadow: 0 0 0 3px rgba(40,75,164,.16); }
+    button { background: #17253d; border: 0; border-radius: 7px; color: #fff; cursor: pointer; font: inherit; font-weight: 750; height: 44px; margin-top: 12px; width: 100%; }
     button:disabled { cursor: not-allowed; opacity: .45; }
     .error { background: #fff1ef; border: 1px solid #f1cfca; border-radius: 7px; color: #9a3f35; margin: 0 0 16px; padding: 10px 12px; }
   </style>

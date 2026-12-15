@@ -5,8 +5,8 @@
 
 .topbar {
   align-items: start;
-  background: rgba(251, 252, 250, .96);
-  border-bottom: 1px solid #e7ebe7;
+  background: rgba(250, 251, 252, .96);
+  border-bottom: 1px solid #e7e8eb;
   display: grid;
   gap: 8px;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) 72px;
@@ -34,10 +34,10 @@
 }
 
 .scopes button {
-  background: #f5f6f4;
-  border: 1px solid #e1e5e0;
+  background: #f4f5f6;
+  border: 1px solid #e0e2e5;
   border-radius: 999px;
-  color: #5d6761;
+  color: #585f6c;
   cursor: pointer;
   font-size: 10.5px;
   font-weight: 680;
@@ -48,19 +48,19 @@
 }
 
 .scopes button:hover {
-  background: #eef1ed;
+  background: #edeef1;
 }
 
 .scopes button.active {
-  background: #e8f0df;
-  border-color: #cadbb8;
-  color: #3e5d27;
+  background: #e2e6ed;
+  border-color: #c0b8db;
+  color: #34275d;
 }
 
 .search {
   align-items: center;
   background: #fff;
-  border: 1px solid #dce2dc;
+  border: 1px solid #dcdee2;
   border-radius: 6px;
   display: grid;
   gap: 5px;
@@ -72,7 +72,7 @@
 }
 
 .search span {
-  color: #7d8781;
+  color: #767e8e;
   font-size: 14px;
   line-height: 1;
 }
@@ -80,7 +80,7 @@
 .search input {
   background: transparent;
   border: 0;
-  color: #27322c;
+  color: #272b32;
   font-size: 11px;
   min-width: 0;
   outline: 0;
@@ -94,7 +94,7 @@
 
 .card {
   background: #fff;
-  border: 1px solid #e3e7e3;
+  border: 1px solid #e2e4e8;
   border-radius: 7px;
   break-inside: avoid;
   display: inline-block;
@@ -107,23 +107,23 @@
 }
 
 .card:hover {
-  border-color: #d5ddd5;
+  border-color: #d5d8dd;
 }
 
 .expandedCard {
-  border-color: #cbd9c2;
-  box-shadow: 0 2px 10px rgba(53, 77, 55, .07);
+  border-color: #c2cad9;
+  box-shadow: 0 2px 10px rgba(53, 61, 77, .07);
 }
 
 /* The card a `?topic=` link opened. An outline survives the design-specific shadow overrides. */
 .targetCard {
-  border-color: #9fbf86;
-  outline: 2px solid #cadbb8;
+  border-color: #9386bf;
+  outline: 2px solid #c0b8db;
 }
 
 .cardHeader {
   align-items: center;
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid #edeef0;
   display: flex;
   gap: 6px;
   justify-content: space-between;
@@ -140,10 +140,10 @@
 
 .cardIndex {
   align-items: center;
-  background: #edf4e7;
-  border: 1px solid #d6e3ca;
+  background: #e9ecf2;
+  border: 1px solid #d0cae3;
   border-radius: 4px;
-  color: #52713d;
+  color: #493d71;
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 8.75px;
@@ -156,7 +156,7 @@
 }
 
 .cardHeader h2 {
-  color: #27312b;
+  color: #272a31;
   font-size: 12.25px;
   letter-spacing: -.01em;
   line-height: 1.12;
@@ -164,7 +164,7 @@
 }
 
 .cardHeader small {
-  color: #929a95;
+  color: #8b92a0;
   font-size: 8.5px;
   font-weight: 760;
   letter-spacing: .055em;
@@ -174,8 +174,8 @@
 
 .cardSummary {
   background: #fbfcfb;
-  border-bottom: 1px solid #edf0ed;
-  color: #65706a;
+  border-bottom: 1px solid #edeef0;
+  color: #606775;
   font-size: 10.25px;
   line-height: 1.35;
   margin: 0;
@@ -189,7 +189,7 @@
 
 .row {
   align-items: start;
-  border-bottom: 1px solid #f0f2f0;
+  border-bottom: 1px solid #f0f1f2;
   display: grid;
   gap: 7px;
   grid-template-columns: minmax(82px, .7fr) minmax(0, 1.55fr);
@@ -202,7 +202,7 @@
 }
 
 .row > code {
-  color: #4e5a53;
+  color: #4c515c;
   font-family: inherit;
   font-size: 10.25px;
   font-weight: 700;
@@ -216,7 +216,7 @@
 }
 
 .rowMeaning {
-  color: #5e6862;
+  color: #59606d;
   font-family: inherit;
   font-size: 10.2px;
   line-height: 1.3;
@@ -225,7 +225,7 @@
 
 .rowExample,
 .codeList code {
-  color: #29442f;
+  color: #293244;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 10.15px;
   line-height: 1.28;
@@ -250,7 +250,7 @@
 }
 
 .explainedRow > code {
-  color: #34443a;
+  color: #343944;
 }
 
 .stackedRows .row {
@@ -261,7 +261,7 @@
 }
 
 .stackedRows .row > code {
-  color: #34433a;
+  color: #343943;
   font-family: inherit;
   font-size: 10.75px;
   font-weight: 760;
@@ -269,24 +269,24 @@
 }
 
 .moreRows {
-  background: #fafcf8;
-  border-top: 1px solid #e8eee4;
+  background: #f9fafb;
+  border-top: 1px solid #e4e7ee;
 }
 
 .moreRows .row > code {
-  color: #607058;
+  color: #586070;
 }
 
 .moreRows .rowExample {
-  color: #48604b;
+  color: #485060;
 }
 
 .moreButton {
   align-items: center;
-  background: #f5f8f2;
+  background: #f2f4f7;
   border: 0;
-  border-top: 1px solid #e7ece4;
-  color: #587143;
+  border-top: 1px solid #e4e7ec;
+  color: #435270;
   cursor: pointer;
   display: flex;
   font-size: 9.75px;
@@ -298,28 +298,28 @@
 }
 
 .moreButton:hover {
-  background: #edf4e7;
-  color: #3f6128;
+  background: #e9ecf2;
+  color: #352861;
 }
 
 .codeItem {
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid #edeef0;
   display: grid;
   gap: 3px;
   padding: 5px 7px 6px;
 }
 
 .codeItem span {
-  color: #7b847e;
+  color: #737b8c;
   font-size: 9.5px;
   line-height: 1.15;
 }
 
 .codeItem pre {
-  background: #f7f8f6;
-  border: 1px solid #ecefeb;
+  background: #f6f7f8;
+  border: 1px solid #ebecef;
   border-radius: 4px;
-  color: #26352b;
+  color: #262b35;
   font-size: 9.9px;
   line-height: 1.32;
   margin: 0;
@@ -337,7 +337,7 @@
 }
 
 .notes li {
-  color: #59635d;
+  color: #555b67;
   font-size: 10.5px;
   line-height: 1.28;
   padding-left: 10px;
@@ -345,7 +345,7 @@
 }
 
 .notes li::before {
-  color: #78975d;
+  color: #5d7097;
   content: "•";
   left: 0;
   position: absolute;
@@ -356,7 +356,7 @@
 }
 
 .placeholderBody {
-  color: #939a96;
+  color: #8c93a1;
   font-size: 10.25px;
   line-height: 1.25;
   padding: 6px 7px 7px;
@@ -364,10 +364,10 @@
 
 .empty {
   background: #fafbfa;
-  border: 1px dashed #dce2dc;
+  border: 1px dashed #dcdee2;
   border-radius: 6px;
   break-inside: avoid;
-  color: #7d8781;
+  color: #767e8e;
   display: block;
   font-size: 11px;
   padding: 16px;
@@ -426,7 +426,7 @@
 }
 
 .filterLabel {
-  color: #8a938e;
+  color: #838b9a;
   flex: 0 0 auto;
   font-size: 8px;
   font-weight: 780;
@@ -457,7 +457,7 @@
   }
 
   :global(body):has(.page) :global(.kb-account-corner) > :global(.kb-auth-control) > summary {
-    box-shadow: 0 5px 14px rgba(28,39,35,.09) !important;
+    box-shadow: 0 5px 14px rgba(28,32,39,.09) !important;
     height: 34px !important;
     padding: 2px !important;
     width: 34px !important;
@@ -471,36 +471,36 @@
 }
 
 /* New design: Quick Reference intentionally remains the densest reading surface. */
-:global(html[data-design="new"]) .topbar {
-  background: rgba(250, 251, 249, .97);
-  border-color: #e3e6e3;
+:global(html:is([data-design="new"], [data-design="technical"])) .topbar {
+  background: rgba(249, 250, 251, .97);
+  border-color: #e2e4e7;
 }
 
-:global(html[data-design="new"]) .scopes button,
-:global(html[data-design="new"]) .search,
-:global(html[data-design="new"]) .card,
-:global(html[data-design="new"]) .empty {
+:global(html:is([data-design="new"], [data-design="technical"])) .scopes button,
+:global(html:is([data-design="new"], [data-design="technical"])) .search,
+:global(html:is([data-design="new"], [data-design="technical"])) .card,
+:global(html:is([data-design="new"], [data-design="technical"])) .empty {
   border-radius: 5px;
 }
 
-:global(html[data-design="new"]) .expandedCard {
+:global(html:is([data-design="new"], [data-design="technical"])) .expandedCard {
   box-shadow: none;
 }
 
-:global(html[data-design="new"]) .cardHeader h2 {
+:global(html:is([data-design="new"], [data-design="technical"])) .cardHeader h2 {
   font-size: 12px;
 }
 
-:global(html[data-design="new"]) .cardSummary,
-:global(html[data-design="new"]) .row > code,
-:global(html[data-design="new"]) .rowMeaning,
-:global(html[data-design="new"]) .rowExample,
-:global(html[data-design="new"]) .codeList code {
+:global(html:is([data-design="new"], [data-design="technical"])) .cardSummary,
+:global(html:is([data-design="new"], [data-design="technical"])) .row > code,
+:global(html:is([data-design="new"], [data-design="technical"])) .rowMeaning,
+:global(html:is([data-design="new"], [data-design="technical"])) .rowExample,
+:global(html:is([data-design="new"], [data-design="technical"])) .codeList code {
   font-size: 10px;
 }
 
-:global(html[data-design="new"]) .filterLabel,
-:global(html[data-design="new"]) .cardHeader small {
+:global(html:is([data-design="new"], [data-design="technical"])) .filterLabel,
+:global(html:is([data-design="new"], [data-design="technical"])) .cardHeader small {
   letter-spacing: .025em;
   text-transform: none;
 }

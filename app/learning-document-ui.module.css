@@ -1,8 +1,8 @@
 .activeTocLink {
-  background: #f1f4f0 !important;
+  background: #f0f1f4 !important;
   border-left-color: transparent !important;
   box-shadow: none !important;
-  color: #5c6962 !important;
+  color: #595f6c !important;
   font-weight: 400 !important;
 }
 
@@ -27,10 +27,10 @@
 .pagerDirectLink {
   align-items: center;
   background: #fff !important;
-  border: 1px solid #dfe4df !important;
+  border: 1px solid #dfe1e4 !important;
   border-radius: 999px !important;
   box-sizing: border-box;
-  color: #69766f !important;
+  color: #646c7b !important;
   display: inline-flex;
   height: 28px;
   justify-content: center;
@@ -47,8 +47,8 @@
 
 .headingDirectLink:hover,
 .pagerDirectLink:hover {
-  background: #f5f8f6 !important;
-  border-color: #cbd5cf !important;
+  background: #f5f6f8 !important;
+  border-color: #cbced5 !important;
   color: #315e9c !important;
 }
 
@@ -123,8 +123,8 @@
 
 .focusedLanguage {
   align-items: center;
-  background: #f2f5f2;
-  border: 1px solid #e1e6e2;
+  background: #f2f3f5;
+  border: 1px solid #e1e3e6;
   border-radius: 8px;
   display: inline-flex;
   gap: 3px;
@@ -135,7 +135,7 @@
   background: transparent;
   border: 0;
   border-radius: 6px;
-  color: #67736d;
+  color: #626978;
   cursor: pointer;
   font: inherit;
   font-size: 10px;
@@ -145,14 +145,14 @@
 }
 
 .focusedLanguageButton:hover {
-  background: #e7ece8;
-  color: #26362e;
+  background: #e7e9ec;
+  color: #262b36;
 }
 
 .focusedLanguageActive {
   background: #fff;
-  box-shadow: 0 1px 3px rgba(28, 41, 34, .1);
-  color: #2f714e;
+  box-shadow: 0 1px 3px rgba(28, 32, 41, .1);
+  color: #2f4371;
 }
 
 .focusedBackButton,
@@ -164,7 +164,7 @@
 .focusedBackButton {
   background: transparent;
   border: 0;
-  color: #315744;
+  color: #313c57;
   padding: 0;
 }
 
@@ -174,16 +174,16 @@
 
 .focusedCopyButton {
   background: #fff;
-  border: 1px solid #cad5cd;
+  border: 1px solid #caced5;
   border-radius: 8px;
-  color: #2d4036;
+  color: #2d3340;
   font-size: 13px;
   font-weight: 650;
   padding: 8px 12px;
 }
 
 .focusedCopyButton:hover {
-  border-color: #aebfb4;
+  border-color: #aeb4bf;
 }
 
 @media (max-width: 610px) {
@@ -219,24 +219,24 @@
 
 /* New design: deep links, language and copy are document utilities, not
    primary calls to action. */
-:global(html[data-design="new"]) .headingDirectLink,
-:global(html[data-design="new"]) .pagerDirectLink {
+:global(html:is([data-design="new"], [data-design="technical"])) .headingDirectLink,
+:global(html:is([data-design="new"], [data-design="technical"])) .pagerDirectLink {
   border-radius: 5px !important;
   height: 25px;
   width: 25px;
 }
 
-:global(html[data-design="new"]) .headingDirectLink {
+:global(html:is([data-design="new"], [data-design="technical"])) .headingDirectLink {
   flex-basis: 25px;
 }
 
-:global(html[data-design="new"]) .focusedLanguage {
+:global(html:is([data-design="new"], [data-design="technical"])) .focusedLanguage {
   border-radius: 5px;
   gap: 2px;
   padding: 2px;
 }
 
-:global(html[data-design="new"]) .focusedLanguageButton {
+:global(html:is([data-design="new"], [data-design="technical"])) .focusedLanguageButton {
   border-radius: 3px;
   font-size: 8.5px;
   min-height: 23px;
@@ -244,7 +244,7 @@
   padding: 3px 6px;
 }
 
-:global(html[data-design="new"]) .focusedCopyButton {
+:global(html:is([data-design="new"], [data-design="technical"])) .focusedCopyButton {
   border-radius: 5px;
   font-size: 10.5px;
   padding: 6px 9px;
@@ -272,13 +272,13 @@
 
   .pagerItem:first-child > button:not(:disabled) {
     background: #fff;
-    border-color: #dce2dd;
-    color: #33443b;
+    border-color: #dcdee2;
+    color: #333944;
   }
 
   .pagerItem:last-child > button:not(:disabled) {
-    background: #1d2923;
-    border-color: #1d2923;
+    background: #1d2129;
+    border-color: #1d2129;
     color: #fff;
   }
 
@@ -304,10 +304,10 @@
 
   .tocToggle {
     align-items: center;
-    background: #f2f5f2;
-    border: 1px solid #e1e6e2;
+    background: #f2f3f5;
+    border: 1px solid #e1e3e6;
     border-radius: 7px;
-    color: #3c5947;
+    color: #3c4659;
     cursor: pointer;
     display: inline-flex;
     font: inherit;

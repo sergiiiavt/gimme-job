@@ -126,8 +126,8 @@ const responsiveAccountStyle = `
 .kb-mobile-brand { display: none; }
 
 .kb-navigation .kb-sidebar {
-  background: #fbfcfa;
-  border-right: 1px solid #e7ebe7;
+  background: #fafbfc;
+  border-right: 1px solid #e7e8eb;
 }
 
 .kb-navigation .kb-nav-list {
@@ -148,7 +148,7 @@ const responsiveAccountStyle = `
 }
 
 .kb-navigation .kb-area-group > h2 {
-  color: #89928d;
+  color: #828a99;
   font-size: 9.5px;
   font-weight: 750;
   letter-spacing: .08em;
@@ -162,7 +162,7 @@ const responsiveAccountStyle = `
   border: 0;
   border-left: 3px solid transparent;
   border-radius: 5px;
-  color: #435049;
+  color: #424751;
   display: grid;
   font-size: 11.3px;
   font-weight: 500 !important;
@@ -176,20 +176,20 @@ const responsiveAccountStyle = `
 }
 
 .kb-navigation .kb-nav-link:hover {
-  background: #f3f5f2;
-  color: #26322c;
+  background: #f2f3f5;
+  color: #262a32;
 }
 
 .kb-navigation .kb-nav-link.active {
-  background: #edf4e8;
-  border-left-color: #6f9248;
+  background: #eaedf2;
+  border-left-color: #594892;
   box-shadow: none;
-  color: #253126;
+  color: #252931;
   font-weight: 500 !important;
 }
 
 .kb-navigation .kb-nav-icon {
-  color: #69736e;
+  color: #636a79;
   display: grid;
   height: 16px;
   place-items: center;
@@ -203,7 +203,7 @@ const responsiveAccountStyle = `
 }
 
 .kb-navigation .kb-nav-link.active .kb-nav-icon {
-  color: #527731;
+  color: #413177;
 }
 
 .kb-navigation .kb-nav-label {
@@ -224,28 +224,28 @@ const responsiveAccountStyle = `
   padding: 2px 3px;
 }
 
-.kb-learning-cluster-foundation { background: rgba(219, 232, 205, .42); }
+.kb-learning-cluster-foundation { background: rgba(211, 205, 232, .42); }
 .kb-learning-cluster-ai { background: rgba(217, 232, 247, .48); }
 .kb-learning-cluster-build { background: rgba(248, 236, 204, .50); }
 .kb-learning-cluster-systems { background: rgba(238, 228, 247, .46); }
-.kb-learning-cluster-infra { background: rgba(221, 239, 230, .46); }
-.kb-learning-cluster-governance { background: rgba(236, 237, 233, .72); }
+.kb-learning-cluster-infra { background: rgba(221, 226, 239, .46); }
+.kb-learning-cluster-governance { background: rgba(233, 234, 237, .72); }
 
 .kb-area-group-learning .kb-learning-cluster .kb-nav-link:hover {
   background: rgba(255, 255, 255, .48);
 }
 
 .kb-area-group-learning .kb-learning-cluster .kb-nav-link.active {
-  background: rgba(213, 229, 196, .82);
-  border-left-color: #6f9248;
+  background: rgba(204, 196, 229, .82);
+  border-left-color: #594892;
 }
 
 .kb-quick-reference-link {
   align-items: center;
-  background: #f7f8f6;
-  border: 1px solid #e2e6e1;
+  background: #f6f7f8;
+  border: 1px solid #e1e3e6;
   border-radius: 7px;
-  color: #4f5c54;
+  color: #4d535e;
   display: flex;
   font-size: 10.5px;
   font-weight: 700;
@@ -258,18 +258,18 @@ const responsiveAccountStyle = `
 }
 
 .kb-quick-reference-link:hover {
-  background: #f0f3ee;
-  color: #334238;
+  background: #eef0f3;
+  color: #333842;
 }
 
 .kb-quick-reference-link.active {
-  background: #e8f0df;
-  border-color: #cadbb8;
-  color: #3e5d27;
+  background: #e2e6ed;
+  border-color: #c0b8db;
+  color: #34275d;
 }
 
 .kb-quick-reference-link small {
-  color: #929a95;
+  color: #8b92a0;
   font-size: 8.5px;
   font-weight: 750;
   letter-spacing: .05em;
@@ -326,8 +326,8 @@ function GimmeJobMark() {
     <svg aria-hidden="true" style={brandMarkStyle} viewBox="0 0 64 64">
       <circle cx="27.5" cy="29" fill="none" r="20.5" stroke="#1769ff" strokeLinecap="round" strokeWidth="6"/>
       <path d="M42.5 43.5 54 55" fill="none" stroke="#1769ff" strokeLinecap="round" strokeWidth="6"/>
-      <path d="m18.5 30.5 7.7 7.8L42.5 21" fill="none" stroke="#12c7a5" strokeLinecap="round" strokeLinejoin="round" strokeWidth="6"/>
-      <path d="M44.5 7.5v5M53.7 11.8l-3.5 3.5M57 21h-5" fill="none" stroke="#12c7a5" strokeLinecap="round" strokeWidth="4.5"/>
+      <path d="m18.5 30.5 7.7 7.8L42.5 21" fill="none" stroke="#588df6" strokeLinecap="round" strokeLinejoin="round" strokeWidth="6"/>
+      <path d="M44.5 7.5v5M53.7 11.8l-3.5 3.5M57 21h-5" fill="none" stroke="#588df6" strokeLinecap="round" strokeWidth="4.5"/>
     </svg>
   );
 }

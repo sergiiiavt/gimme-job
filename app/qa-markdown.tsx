@@ -217,17 +217,17 @@ export default function MarkdownDocument({ headingIdOverrides = {}, markdown, us
         <details
           className={presentation.className}
           key={`details-${nodeKey++}`}
-          style={{ background: "#f8faf7", border: "1px solid #dfe5dc", borderRadius: 10, margin: "20px 0", overflow: "hidden" }}
+          style={{ background: "#f7f8fa", border: "1px solid #dcdfe5", borderRadius: 10, margin: "20px 0", overflow: "hidden" }}
         >
           <summary
             className="qa-md-details-summary"
-            style={{ color: "#2d4036", cursor: "pointer", fontSize: 13, fontWeight: 700, lineHeight: 1.45, padding: "14px 16px" }}
+            style={{ color: "#2d3340", cursor: "pointer", fontSize: 13, fontWeight: 700, lineHeight: 1.45, padding: "14px 16px" }}
           >
             {parseInline(details[1])}
           </summary>
           <div
             className="qa-md-details-body"
-            style={{ borderTop: "1px solid #e3e8e3", color: "#4e5d55", fontSize: 14, lineHeight: 1.7, padding: presentation.padding }}
+            style={{ borderTop: "1px solid #e3e5e8", color: "#4d535e", fontSize: 14, lineHeight: 1.7, padding: presentation.padding }}
           >
             <MarkdownDocument markdown={presentation.markdown} />
           </div>
@@ -256,7 +256,7 @@ export default function MarkdownDocument({ headingIdOverrides = {}, markdown, us
       nodes.push(
         <figure key={`image-${nodeKey++}`} style={{ margin: "24px 0" }}>
           <img alt={alt} loading="lazy" referrerPolicy="no-referrer" src={src} style={{ borderRadius: 10, display: "block", height: "auto", maxWidth: "100%" }}/>
-          {caption && <figcaption style={{ color: "#728078", fontSize: 11, lineHeight: 1.5, marginTop: 8 }}>{caption}</figcaption>}
+          {caption && <figcaption style={{ color: "#6d7585", fontSize: 11, lineHeight: 1.5, marginTop: 8 }}>{caption}</figcaption>}
         </figure>,
       );
       index += 1;

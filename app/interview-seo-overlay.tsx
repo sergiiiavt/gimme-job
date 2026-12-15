@@ -84,23 +84,23 @@ export default function InterviewSeoOverlay({ domainSlug, python = false }: { do
           gap: 6px;
         }
         .iq-seo-related > span {
-          color: #6a756f;
+          color: #646c7b;
           font-size: 10px;
           font-weight: 600;
           margin-right: 2px;
           text-transform: uppercase;
         }
         .iq-seo-related a {
-          border: 1px solid #d8ddd7;
+          border: 1px solid #d6d9de;
           border-radius: 999px;
-          color: #435049;
+          color: #424751;
           font-size: 10px;
           padding: 4px 8px;
           text-decoration: none;
         }
         .iq-seo-related a:hover {
-          background: #f3f5f2;
-          color: #26322c;
+          background: #f2f3f5;
+          color: #262a32;
         }
       `}</style>
     </>,

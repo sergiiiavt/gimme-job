@@ -73,10 +73,10 @@ test("publishes practical Python tasks with structured dark code examples", asyn
   assert.match(highlighter, /const pythonKeywords = new Set/);
   assert.match(highlighter, /const pythonBuiltins = new Set/);
   assert.match(highlighter, /normalizedLanguage === "python"/);
-  assert.match(highlighter, /"#6a9955"/);
+  assert.match(highlighter, /"#8d9bb0"/);
   assert.match(highlighter, /"#ce9178"/);
-  assert.match(highlighter, /"#b5cea8"/);
-  assert.match(highlighter, /"#4ec9b0"/);
+  assert.match(highlighter, /"#d4bbf6"/);
+  assert.match(highlighter, /"#85bbfa"/);
 
   assert.match(deepLink, /ExecutablePythonBlock/);
   assert.match(deepLink, /isRunnablePythonInterviewExample/);

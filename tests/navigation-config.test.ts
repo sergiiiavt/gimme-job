@@ -96,7 +96,8 @@ test("Quick reference matches the secondary navigation buttons in width", () => 
   assert.ok(subnavCss.includes("flex-direction: column;"));
   assert.ok(switcherCss.includes("display: grid;"));
 
-  const newDesignLinkCss = newDesign.split('html[data-design="new"] .kb-quick-reference-link {')[1]?.split("}")[0] ?? "";
+  const newDesignLinkCss = newDesign.split('html:is([data-design="new"], [data-design="technical"]) .kb-quick-reference-link {')[1]?.split("}")[0];
+  assert.ok(newDesignLinkCss);
   assert.ok(!newDesignLinkCss.includes("margin:") && !newDesignLinkCss.includes("width:"));
 });
 

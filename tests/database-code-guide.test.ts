@@ -361,8 +361,8 @@ test("Database Playground uses Learning Path colors, vacancy-style tabs, close-a
   assert.match(page, /DatabaseCodeEnhancer/);
   assert.match(styles, /\.db-query-highlight/);
   assert.match(styles, /textarea\.db-query-editor-overlay/);
-  assert.match(styles, /background:\s*#e6eddf\s*!important/);
-  assert.match(styles, /background:\s*#f3f5f2\s*!important/);
+  assert.match(styles, /background:\s*#e0e4ec\s*!important/);
+  assert.match(styles, /background:\s*#f2f3f5\s*!important/);
   assert.match(styles, /overflow-wrap:\s*anywhere\s*!important/);
   assert.match(styles, /word-break:\s*break-word\s*!important/);
 });

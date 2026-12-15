@@ -50,7 +50,7 @@ test("Python runner keeps controls and scrollbars on the left and sizes to its c
   assert.match(runnerShell, /event\.key === "Escape"/);
   assert.match(runnerStyles, /\.tokenKeyword[\s\S]*#c586c0/);
   assert.match(runnerStyles, /\.tokenString[\s\S]*#ce9178/);
-  assert.match(runnerStyles, /\.tokenComment[\s\S]*#6a9955/);
+  assert.match(runnerStyles, /\.tokenComment[\s\S]*#8d9bb0/);
 });
 
 test("browser runner is isolated, bounded, and robust during runtime startup", () => {

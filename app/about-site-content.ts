@@ -28,7 +28,7 @@ export type AboutIcon =
   | "docker"
   | "sonarqube";
 
-export type AboutAccent = "green" | "blue" | "purple" | "orange" | "neutral";
+export type AboutAccent = "indigo" | "blue" | "purple" | "orange" | "neutral";
 
 export interface AboutLink {
   label: string;
@@ -41,7 +41,7 @@ export interface PurposeCard {
   title: string;
   description: string;
   icon: AboutIcon;
-  accent: "green" | "blue" | "purple" | "orange";
+  accent: Exclude<AboutAccent, "neutral">;
   link?: AboutLink;
   linkKey?: "interview";
 }
@@ -98,7 +98,7 @@ export const PURPOSE_CARDS: PurposeCard[] = [
     title: "Find a job",
     description: "Supports vacancy collection from five job boards in one review and analysis workflow.",
     icon: "search",
-    accent: "green",
+    accent: "indigo",
     link: { label: "Production site", href: PROJECT_URL, external: true },
   },
   {
@@ -175,7 +175,7 @@ export const DATABASE = {
     title: "Worker app",
     description: "Application reads and writes",
     icon: "worker" as const,
-    accent: "green" as const,
+    accent: "indigo" as const,
   },
   d1: {
     title: "D1 Database",
@@ -270,7 +270,7 @@ export const INFRASTRUCTURE = {
     title: "IaC provisioner",
     description: "Creates or reuses the server and firewall, applies cloud-init, and configures Cloudflare DNS",
     icon: "code" as const,
-    accent: "green" as const,
+    accent: "indigo" as const,
     links: [
       { label: "Infrastructure code", href: HETZNER_INFRA_URL, external: true },
       { label: "Provisioner", href: HETZNER_PROVISION_URL, external: true },
@@ -322,7 +322,7 @@ export const OPENAI = {
   api: {
     title: "OpenAI API",
     icon: "openai" as const,
-    accent: "green" as const,
+    accent: "indigo" as const,
     links: [
       { label: "OpenAI call", href: OPENAI_CALL_URL, external: true },
       { label: "Analysis prompt", href: ANALYSIS_PROMPT_URL, external: true },
@@ -356,7 +356,7 @@ export const GRAFANA = {
     title: "App events",
     description: "Selected operational events",
     icon: "observability" as const,
-    accent: "green" as const,
+    accent: "indigo" as const,
   },
   sourceSummary: {
     title: "D1 summary API",

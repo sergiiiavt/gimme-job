@@ -159,9 +159,9 @@ test("vacancy workspace uses reduced outer page margins", () => {
   assert.match(detailStyles, /@media \(max-width: 700px\)[\s\S]*padding:\s*16px 12px 28px/);
 });
 
-test("vacancy tabs use the soft-green secondary-navigation selection style", () => {
+test("vacancy tabs use the secondary-navigation selection style", () => {
   assert.match(styles, /\.vacancy-tab-item\s*\{[\s\S]*border:\s*0/);
-  assert.match(styles, /\.vacancy-tab-item\.active\s*\{[\s\S]*background:\s*#e6eddf/);
+  assert.match(styles, /\.vacancy-tab-item\.active\s*\{[\s\S]*background:\s*#e0e4ec/);
   assert.match(styles, /\.vacancy-tab-item\.active\s*\{[\s\S]*box-shadow:\s*none/);
   assert.match(styles, /\.vacancy-tab-item\.active \.vacancy-tab\s*\{[\s\S]*font-weight:\s*400/);
 });
