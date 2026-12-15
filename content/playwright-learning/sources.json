@@ -171,7 +171,7 @@
     "checkedAt": "2026-12-14"
   },
   {
-    "id": "pytest-fixtures",
+    "id": "pw-pytest-fixtures",
     "title": "How to use fixtures",
     "publisher": "pytest",
     "kind": "official-documentation",
@@ -288,7 +288,7 @@
     "checkedAt": "2026-12-14"
   },
   {
-    "id": "pytest-xdist",
+    "id": "pw-pytest-xdist",
     "title": "pytest-xdist",
     "publisher": "pytest-dev",
     "kind": "official-documentation",

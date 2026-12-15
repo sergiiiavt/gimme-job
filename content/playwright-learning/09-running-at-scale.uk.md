@@ -4,7 +4,7 @@
 
 Розділ пояснює вибір браузерів, емуляцію пристроїв і локалей, параметри контексту для окремого тесту, параметризовані тести, паралельний запуск з pytest-xdist, повтори і нестабільні тести.
 
-**Передумови:** [Фікстури, ізоляція та page objects](/learn/playwright?topic=fixtures-page-objects) і [Налагодження](/learn/playwright?topic=debugging).
+**Передумови:** [Фікстури, ізоляція та page objects](/learn/automation?topic=playwright-fixtures-page-objects&track=playwright) і [Налагодження](/learn/automation?topic=playwright-debugging&track=playwright).
 
 ## Вибір браузерів
 

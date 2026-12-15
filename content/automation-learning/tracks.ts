@@ -1,3 +1,4 @@
+import { PLAYWRIGHT_TRACK_ID, playwrightChapterIds } from "../playwright-learning/catalog";
 import { robotFrameworkChapterIds } from "./robot-framework-path";
 
 export type AutomationTrackOption = {
@@ -44,6 +45,7 @@ export const automationTrackOptions: AutomationTrackOption[] = [
   },
   { id: "reference-framework", label: "Framework Reference", labelUk: "Framework Reference", available: true, moduleIds: ["reference-framework"] },
   { id: "robot-framework", label: "Robot Framework", labelUk: "Robot Framework", available: true, moduleIds: robotFrameworkChapterIds },
+  { id: PLAYWRIGHT_TRACK_ID, label: "Playwright (Python)", labelUk: "Playwright (Python)", available: true, moduleIds: playwrightChapterIds },
 ];
 
 // Old deep links continue opening the same chapter after the broader tracks are combined.

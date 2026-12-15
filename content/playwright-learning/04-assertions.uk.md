@@ -4,7 +4,7 @@ UI-тест падає з двох причин: або помиляється �
 
 Розділ пояснює, чому звичайний `assert` змагається зі сторінкою, які твердження ви використовуватимете найчастіше, заперечення і таймаути, точне порівняння тексту, м'які твердження і те, що варто перевіряти взагалі.
 
-**Передумови:** [Локатори](/learn/playwright?topic=locators) і [Готовність до дії та автоочікування](/learn/playwright?topic=actionability).
+**Передумови:** [Локатори](/learn/automation?topic=playwright-locators&track=playwright) і [Готовність до дії та автоочікування](/learn/automation?topic=playwright-actionability&track=playwright).
 
 ## Звичайний assert змагається зі сторінкою
 

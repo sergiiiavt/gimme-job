@@ -114,14 +114,9 @@ export const LEARNING_SEO: Readonly<Record<string, SeoPage>> = {
     path: "/learn/strategy",
     maturity: "under-construction",
   },
-  playwright: {
-    title: "Playwright for Python Tutorial",
-    description: "A ten-chapter Playwright and pytest course: locators, auto-waiting, assertions, fixtures, authentication, network mocking, API tests, traces, parallel runs and CI, with a lab checked in CI.",
-    path: "/learn/playwright",
-  },
   automation: {
     title: "Test Automation Learning",
-    description: "Practical test automation learning materials covering frameworks, maintainability, UI and API automation, and CI workflows.",
+    description: "Practical test automation learning materials covering frameworks, maintainability, UI and API automation, CI workflows, Robot Framework and a Playwright for Python course.",
     path: "/learn/automation",
   },
   api: {

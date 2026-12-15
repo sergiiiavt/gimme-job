@@ -4,7 +4,7 @@ Most screens worth testing sit behind a sign-in. Typing an email and password at
 
 This chapter covers what storage state contains, saving it once per session, reusing it, roles, what breaks shared state, signing in through the API, and keeping state files safe.
 
-**Prerequisites:** [Fixtures, isolation and page objects](/learn/playwright?topic=fixtures-page-objects).
+**Prerequisites:** [Fixtures, isolation and page objects](/learn/automation?topic=playwright-fixtures-page-objects&track=playwright).
 
 ## What storage state is
 
@@ -99,7 +99,7 @@ def test_member_does_not_see_admin_controls(page: Page):
     expect(page.get_by_role("button", name="Clear completed")).to_be_hidden()
 ```
 
-The admin test uses `browser.new_context()` rather than the `new_context` fixture because this module's `browser_context_args` already sets `storage_state`; the fixture would receive the key twice. A hidden button is only half of a permission check. The API must refuse the action too, which is a one-line API test (see [Network mocking and API testing](/learn/playwright?topic=network-and-api)).
+The admin test uses `browser.new_context()` rather than the `new_context` fixture because this module's `browser_context_args` already sets `storage_state`; the fixture would receive the key twice. A hidden button is only half of a permission check. The API must refuse the action too, which is a one-line API test (see [Network mocking and API testing](/learn/automation?topic=playwright-network-and-api&track=playwright)).
 
 ## What breaks shared state
 

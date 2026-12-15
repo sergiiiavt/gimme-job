@@ -4,7 +4,7 @@
 
 Розділ пояснює, що містить storage state, як зберегти його раз на сесію, як використовувати його повторно, ролі, що ламає спільний стан, вхід через API і безпечне зберігання файлів стану.
 
-**Передумови:** [Фікстури, ізоляція та page objects](/learn/playwright?topic=fixtures-page-objects).
+**Передумови:** [Фікстури, ізоляція та page objects](/learn/automation?topic=playwright-fixtures-page-objects&track=playwright).
 
 ## Що таке storage state
 
@@ -99,7 +99,7 @@ def test_member_does_not_see_admin_controls(page: Page):
     expect(page.get_by_role("button", name="Clear completed")).to_be_hidden()
 ```
 
-Тест адміністратора використовує `browser.new_context()`, а не фікстуру `new_context`, бо `browser_context_args` цього модуля вже задає `storage_state`; фікстура отримала б цей ключ двічі. Прихована кнопка — лише половина перевірки дозволів. API теж має відмовити в дії, і це тест на один рядок (див. [Мокування мережі та тестування API](/learn/playwright?topic=network-and-api)).
+Тест адміністратора використовує `browser.new_context()`, а не фікстуру `new_context`, бо `browser_context_args` цього модуля вже задає `storage_state`; фікстура отримала б цей ключ двічі. Прихована кнопка — лише половина перевірки дозволів. API теж має відмовити в дії, і це тест на один рядок (див. [Мокування мережі та тестування API](/learn/automation?topic=playwright-network-and-api&track=playwright)).
 
 ## Що ламає спільний стан
 

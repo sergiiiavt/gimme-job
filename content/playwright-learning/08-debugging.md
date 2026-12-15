@@ -4,7 +4,7 @@ A failing UI test is a question: what did the page look like, and what did Playw
 
 This chapter covers a debugging order that works, traces from pytest, recording traces yourself, the inspector, codegen, screenshots and video, and capturing what the page reports about itself.
 
-**Prerequisites:** [Network mocking and API testing](/learn/playwright?topic=network-and-api) and [Actionability and auto-waiting](/learn/playwright?topic=actionability).
+**Prerequisites:** [Network mocking and API testing](/learn/automation?topic=playwright-network-and-api&track=playwright) and [Actionability and auto-waiting](/learn/automation?topic=playwright-actionability&track=playwright).
 
 ## A debugging order
 

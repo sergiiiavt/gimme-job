@@ -4,7 +4,7 @@
 
 Розділ пояснює, що потрібно завданню CI, workflow GitHub Actions, альтернативу з Docker, розбір падінь, фінальні тести і вправу.
 
-**Передумови:** усі попередні розділи, особливо [Автентифікація](/learn/playwright?topic=authentication), [Мокування мережі та тестування API](/learn/playwright?topic=network-and-api) і [Браузери, пристрої, паралельний запуск і повтори](/learn/playwright?topic=running-at-scale).
+**Передумови:** усі попередні розділи, особливо [Автентифікація](/learn/automation?topic=playwright-authentication&track=playwright), [Мокування мережі та тестування API](/learn/automation?topic=playwright-network-and-api&track=playwright) і [Браузери, пристрої, паралельний запуск і повтори](/learn/automation?topic=playwright-running-at-scale&track=playwright).
 
 ## Що потрібно завданню CI
 

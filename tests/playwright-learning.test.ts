@@ -14,28 +14,31 @@ const [
   { staticRagDocuments },
   { learningTopicMetadata, learningTopicPages },
   { isIndexableSeoPage, LEARNING_SEO },
+  { automationTrackForModule, automationTrackOptions },
 ] = await Promise.all([
   import("../content/playwright-learning/catalog.ts"),
   import("../worker/rag.ts"),
   import("../app/learning-topic-seo.ts"),
   import("../app/seo.ts"),
+  import("../content/automation-learning/tracks.ts"),
 ]);
 
 type Topic = (typeof playwrightCatalog.topics)[number];
 
 const chapterIds = [
-  "getting-started",
-  "locators",
-  "actionability",
-  "assertions",
-  "fixtures-page-objects",
-  "authentication",
-  "network-and-api",
-  "debugging",
-  "running-at-scale",
-  "ci-capstone",
+  "playwright-getting-started",
+  "playwright-locators",
+  "playwright-actionability",
+  "playwright-assertions",
+  "playwright-fixtures-page-objects",
+  "playwright-authentication",
+  "playwright-network-and-api",
+  "playwright-debugging",
+  "playwright-running-at-scale",
+  "playwright-ci-capstone",
 ];
-const route = "/learn/playwright";
+const route = "/learn/automation";
+const track = "playwright";
 const labFolder = fileURLToPath(new URL("../examples/playwright-python-lab/", import.meta.url));
 
 function fencedBlocks(markdown: string, languages: readonly string[]) {
@@ -180,13 +183,25 @@ test("chapter links open published learning pages, topics and sections", () => {
   assert.ok(checked > 0);
 });
 
+test("the tutorial is one track of Test automation, holding every chapter in order", () => {
+  const option = automationTrackOptions.find((candidate: { id: string }) => candidate.id === track);
+  assert.ok(option?.available, "Test automation offers the Playwright track");
+  assert.equal(option.label, "Playwright (Python)");
+  assert.deepEqual(option.moduleIds, chapterIds);
+  for (const id of chapterIds) assert.equal(automationTrackForModule(id), track);
+  for (const other of automationTrackOptions.filter((candidate: { id: string }) => candidate.id !== track)) {
+    assert.ok(!other.moduleIds.some((id: string) => chapterIds.includes(id)), `${other.id} does not repeat tutorial chapters`);
+  }
+});
+
 test("chapters are retrievable section by section and each is a topic page", () => {
-  const documents = staticRagDocuments().filter((document) => document.kind === "learning" && document.metadata.route === route);
+  const documents = staticRagDocuments().filter((document) => document.kind === "learning" && document.metadata.route === route && document.metadata.track === track);
   assert.deepEqual([...new Set(documents.map((document) => document.metadata.topic))].sort(), [...chapterIds].sort());
   for (const id of chapterIds) {
     assert.ok(documents.some((document) => document.metadata.topic === id && typeof document.metadata.section === "string"), `${id} sections are retrievable`);
   }
-  const pages = learningTopicPages().filter((page) => page.route === route);
-  assert.deepEqual(pages.map((page) => page.path), chapterIds.map((id) => `${route}?topic=${id}`));
-  assert.equal(learningTopicMetadata(route, { topic: "locators" }).alternates?.canonical, `${route}?topic=locators`);
+  const pages = learningTopicPages().filter((page) => page.route === route && page.track === track);
+  assert.deepEqual(pages.map((page) => page.path), chapterIds.map((id) => `${route}?topic=${id}&track=${track}`));
+  assert.equal(learningTopicMetadata(route, { topic: "playwright-locators", track }).alternates?.canonical, `${route}?topic=playwright-locators&track=${track}`);
+  assert.deepEqual(learningTopicMetadata(route, { topic: "playwright-locators", track: "foundations" }), {}, "a chapter opens only in its own track");
 });

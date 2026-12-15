@@ -2,7 +2,7 @@
 
 Playwright drives real Chromium, Firefox and WebKit browsers from a test. This path teaches it the way most Python teams use it: through pytest and the `pytest-playwright` plugin, with the synchronous API. Every Python example in the ten chapters is copied from a lab that runs in this site's CI, so the code you read is code that passed.
 
-This chapter covers the pieces involved, installation, the first test, the base URL, how to run tests, and how the lab is laid out. The next chapter, [Locators](/learn/playwright?topic=locators), is where real test writing starts.
+This chapter covers the pieces involved, installation, the first test, the base URL, how to run tests, and how the lab is laid out. The next chapter, [Locators](/learn/automation?topic=playwright-locators&track=playwright), is where real test writing starts.
 
 **Prerequisites:** basic Python (functions, imports, a virtual environment) and a first look at pytest. The [Test automation](/learn/automation) path covers why UI tests are worth the cost and when they are not.
 
@@ -67,7 +67,7 @@ def test_home_page_has_title_and_heading(page: Page):
 
 Three things happen without any setup code. The plugin launches a browser once per session, creates a fresh browser context for this test, and opens a page in it. When the test ends, the context is closed, so cookies and storage never leak into the next test.
 
-`page.goto("/")` works because of a base URL. `expect(...)` is Playwright's assertion. Unlike a plain `assert`, it retries until the condition holds or the timeout (5 seconds by default) runs out. [Web-first assertions](/learn/playwright?topic=assertions) explains why that matters more than anything else in UI testing.
+`page.goto("/")` works because of a base URL. `expect(...)` is Playwright's assertion. Unlike a plain `assert`, it retries until the condition holds or the timeout (5 seconds by default) runs out. [Web-first assertions](/learn/automation?topic=playwright-assertions&track=playwright) explains why that matters more than anything else in UI testing.
 
 A slightly longer test shows the usual rhythm, locate, act, assert:
 
@@ -112,7 +112,7 @@ With a fixture, the same suite can point at a local server, a container or a sta
 | `python -m pytest --tracing retain-on-failure` | Keep a trace for each failed test |
 | `python -m pytest -x` | Stop at the first failure |
 
-These options apply to the plugin's default `browser`, `context` and `page` fixtures. A context you create yourself with `browser.new_context()` does not get them, a detail that matters again in [Debugging](/learn/playwright?topic=debugging).
+These options apply to the plugin's default `browser`, `context` and `page` fixtures. A context you create yourself with `browser.new_context()` does not get them, a detail that matters again in [Debugging](/learn/automation?topic=playwright-debugging&track=playwright).
 
 The lab's `pytest.ini` sets defaults so a bare `pytest` behaves the same on every machine:
 

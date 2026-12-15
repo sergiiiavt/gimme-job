@@ -4,7 +4,7 @@
 
 Розділ пояснює робочий порядок налагодження, трейси з pytest, власний запис трейсів, інспектор, codegen, скриншоти й відео, а також збирання того, що сторінка повідомляє про себе.
 
-**Передумови:** [Мокування мережі та тестування API](/learn/playwright?topic=network-and-api) і [Готовність до дії та автоочікування](/learn/playwright?topic=actionability).
+**Передумови:** [Мокування мережі та тестування API](/learn/automation?topic=playwright-network-and-api&track=playwright) і [Готовність до дії та автоочікування](/learn/automation?topic=playwright-actionability&track=playwright).
 
 ## Порядок налагодження
 

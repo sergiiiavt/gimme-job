@@ -2,9 +2,9 @@
 
 A locator is a description of how to find an element, not the element itself. Playwright resolves it again every time you act on it or assert on it. That one design decision removes the stale-element errors older tools are known for, and it is why the way you write locators decides how stable a suite is.
 
-This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/playwright?topic=getting-started).
+This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright).
 
-**Prerequisites:** [Getting started with Playwright for Python](/learn/playwright?topic=getting-started).
+**Prerequisites:** [Getting started with Playwright for Python](/learn/automation?topic=playwright-getting-started&track=playwright).
 
 ## A locator is a query, re-run on demand
 

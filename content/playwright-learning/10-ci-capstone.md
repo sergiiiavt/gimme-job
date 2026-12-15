@@ -4,7 +4,7 @@ Tests that only run on someone's laptop protect nobody. This last chapter puts t
 
 It covers what a CI job needs, a GitHub Actions workflow, the Docker alternative, triaging failures, the capstone tests, and the exercise.
 
-**Prerequisites:** all earlier chapters, in particular [Authentication](/learn/playwright?topic=authentication), [Network mocking and API testing](/learn/playwright?topic=network-and-api) and [Browsers, devices, parallel runs and retries](/learn/playwright?topic=running-at-scale).
+**Prerequisites:** all earlier chapters, in particular [Authentication](/learn/automation?topic=playwright-authentication&track=playwright), [Network mocking and API testing](/learn/automation?topic=playwright-network-and-api&track=playwright) and [Browsers, devices, parallel runs and retries](/learn/automation?topic=playwright-running-at-scale&track=playwright).
 
 ## What a CI job needs
 

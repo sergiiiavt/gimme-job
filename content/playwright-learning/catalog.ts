@@ -54,70 +54,70 @@ const chapter = (fields: TopicFields, markdown: string, markdownUk: string, sour
 
 const topics: PlaywrightTopic[] = [
   chapter({
-    id: "getting-started",
+    id: "playwright-getting-started",
     label: "Getting started",
     labelUk: "Початок роботи",
     description: "How Playwright, pytest-playwright and the browser builds fit together, pinned installation, the first test, the base URL, running tests, and the TaskBoard lab used in every chapter.",
     descriptionUk: "Як поєднуються Playwright, pytest-playwright і збірки браузерів, встановлення із зафіксованими версіями, перший тест, базовий URL, запуск тестів і лабораторія TaskBoard, яка використовується в кожному розділі.",
   }, gettingStarted, gettingStartedUk, ["pw-intro", "pw-test-runners", "pytest-playwright-repo", "pw-running-tests", "pw-library", "pytest-playwright-asyncio", "pw-browsers"]),
   chapter({
-    id: "locators",
+    id: "playwright-locators",
     label: "Locators",
     labelUk: "Локатори",
     description: "Locators as lazy queries, choosing between role, label, text and test id, accessible names, filtering and chaining, strict mode, lists and frames.",
     descriptionUk: "Локатори як ліниві запити, вибір між роллю, міткою, текстом і test id, доступні імена, фільтрація й ланцюжки, strict mode, списки й фрейми.",
   }, locators, locatorsUk, ["pw-locators", "pw-other-locators", "locator", "pw-frames", "pw-writing-tests"]),
   chapter({
-    id: "actionability",
+    id: "playwright-actionability",
     label: "Actionability and auto-waiting",
     labelUk: "Готовність до дії та автоочікування",
     description: "What Playwright checks before click, hover and fill, reading the call log of a TimeoutError, force and trial, keyboard input, and recorded Chromium runs of an overlay, a disabled and a hidden button.",
     descriptionUk: "Що Playwright перевіряє перед click, hover і fill, як читати журнал виклику TimeoutError, force і trial, клавіатурне введення та записані прогони Chromium для оверлею, вимкненої та прихованої кнопки.",
   }, actionability, actionabilityUk, ["actionability", "locator", "pointer-action", "injected-code", "trace-viewer"]),
   chapter({
-    id: "assertions",
+    id: "playwright-assertions",
     label: "Web-first assertions",
     labelUk: "Web-first твердження",
     description: "Why a plain assert races the page, the assertions you will use most, negation, regex and timeouts, what to_have_text compares, soft assertions and what to assert.",
     descriptionUk: "Чому звичайний assert змагається зі сторінкою, найуживаніші твердження, заперечення, regex і таймаути, що порівнює to_have_text, м'які твердження і що варто перевіряти.",
   }, assertions, assertionsUk, ["pw-assertions", "pw-locator-assertions", "pw-page-assertions", "actionability", "pw-writing-tests"]),
   chapter({
-    id: "fixtures-page-objects",
+    id: "playwright-fixtures-page-objects",
     label: "Fixtures, isolation and page objects",
     labelUk: "Фікстури, ізоляція та page objects",
     description: "The fixtures pytest-playwright provides, browser contexts and server-side isolation, your own fixtures, overriding context options, page objects and several users in one test.",
     descriptionUk: "Фікстури pytest-playwright, контексти браузера й ізоляція на сервері, власні фікстури, перевизначення параметрів контексту, page objects і кілька користувачів в одному тесті.",
-  }, fixturesPageObjects, fixturesPageObjectsUk, ["pytest-fixtures", "pw-test-runners", "pytest-playwright-repo", "pw-pom", "pw-writing-tests"]),
+  }, fixturesPageObjects, fixturesPageObjectsUk, ["pw-pytest-fixtures", "pw-test-runners", "pytest-playwright-repo", "pw-pom", "pw-writing-tests"]),
   chapter({
-    id: "authentication",
+    id: "playwright-authentication",
     label: "Authentication and saved state",
     labelUk: "Автентифікація та збережений стан",
     description: "What storage state contains, signing in once per session, roles, what breaks shared state, signing in through the API and keeping state files out of Git.",
     descriptionUk: "Що містить storage state, вхід раз на сесію, ролі, що ламає спільний стан, вхід через API і як тримати файли стану поза Git.",
-  }, authentication, authenticationUk, ["pw-auth", "pw-api-testing", "pw-api-request-context", "pw-test-runners", "pytest-fixtures"]),
+  }, authentication, authenticationUk, ["pw-auth", "pw-api-testing", "pw-api-request-context", "pw-test-runners", "pw-pytest-fixtures"]),
   chapter({
-    id: "network-and-api",
+    id: "playwright-network-and-api",
     label: "Network mocking and API testing",
     labelUk: "Мокування мережі та тестування API",
     description: "Routing requests, mocking responses, simulating server errors and dropped connections, patching real responses, waiting for a request, API tests with APIRequestContext and API setup for UI tests.",
     descriptionUk: "Маршрутизація запитів, мокування відповідей, імітація помилок сервера й розірваних з'єднань, зміна справжніх відповідей, очікування запиту, тести API з APIRequestContext і підготовка даних через API для UI-тестів.",
   }, networkAndApi, networkAndApiUk, ["pw-network", "pw-mock", "pw-route", "pw-api-testing", "pw-api-request-context", "pw-events"]),
   chapter({
-    id: "debugging",
+    id: "playwright-debugging",
     label: "Debugging: traces, inspector and codegen",
     labelUk: "Налагодження: трейси, інспектор і codegen",
     description: "A debugging order, traces from pytest, recording and grouping traces yourself, PWDEBUG and the inspector, codegen as a locator finder, screenshots, readable locator names and page errors.",
     descriptionUk: "Порядок налагодження, трейси з pytest, власний запис і групування трейсів, PWDEBUG та інспектор, codegen для пошуку локаторів, скриншоти, зрозумілі імена локаторів і помилки сторінки.",
   }, debugging, debuggingUk, ["trace-viewer", "pw-tracing", "pw-debug", "pw-codegen", "pw-events", "pw-test-runners"]),
   chapter({
-    id: "running-at-scale",
+    id: "playwright-running-at-scale",
     label: "Browsers, devices, parallel runs and retries",
     labelUk: "Браузери, пристрої, паралельний запуск і повтори",
     description: "Choosing browsers, device emulation, locale and time zone per test, parametrized data, parallel runs with pytest-xdist, and a retry policy that does not hide flaky tests.",
     descriptionUk: "Вибір браузерів, емуляція пристроїв, локаль і часовий пояс для окремого тесту, параметризовані дані, паралельний запуск з pytest-xdist і політика повторів, яка не ховає нестабільні тести.",
-  }, runningAtScale, runningAtScaleUk, ["pw-browsers", "pw-emulation", "pw-test-runners", "pytest-xdist", "pytest-rerunfailures"]),
+  }, runningAtScale, runningAtScaleUk, ["pw-browsers", "pw-emulation", "pw-test-runners", "pw-pytest-xdist", "pytest-rerunfailures"]),
   chapter({
-    id: "ci-capstone",
+    id: "playwright-ci-capstone",
     label: "CI and the capstone project",
     labelUk: "CI та фінальний проєкт",
     description: "What a CI job needs, a GitHub Actions workflow with trace artifacts, triaging a red job, an end-to-end release checklist test, dialogs, and an exercise that extends the lab.",
@@ -135,3 +135,7 @@ export const playwrightCatalog = {
 };
 
 export default playwrightCatalog;
+
+/** The tutorial is the "playwright" track of the Test automation page; these are its chapters in reading order. */
+export const PLAYWRIGHT_TRACK_ID = "playwright";
+export const playwrightChapterIds = topics.map((topic) => topic.id);
