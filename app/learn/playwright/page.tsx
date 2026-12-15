@@ -11,12 +11,12 @@ export async function generateMetadata(props: LearningPageProps) {
 export default function Page() {
   return (
     <TopicLearningPage
+      activeExternalId="playwright"
       activeSection="automation"
       catalog={playwrightCatalog}
-      defaultTopicId="actionability"
+      defaultTopicId="getting-started"
       mode="public"
-      secondaryTitle="Playwright"
-      showChapterNumber={false}
+      secondaryTitle="Playwright for Python"
     />
   );
 }

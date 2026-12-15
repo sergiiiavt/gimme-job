@@ -115,8 +115,8 @@ export const LEARNING_SEO: Readonly<Record<string, SeoPage>> = {
     maturity: "under-construction",
   },
   playwright: {
-    title: "Playwright Reference",
-    description: "Source-backed Playwright reference with actionability checks, runnable examples, debugging notes and recorded Chromium traces.",
+    title: "Playwright for Python Tutorial",
+    description: "A ten-chapter Playwright and pytest course: locators, auto-waiting, assertions, fixtures, authentication, network mocking, API tests, traces, parallel runs and CI, with a lab checked in CI.",
     path: "/learn/playwright",
   },
   automation: {

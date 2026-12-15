@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
+import { publishedQuickReferenceIds } from "../../quick-reference-ids";
 import QuickReferencePage from "../../quick-reference-page";
-
-const publishedQuickReferenceIds = new Set(["qa-fundamentals", "programming", "data"]);
 
 type ReferencePageProps = Readonly<{
   params: Promise<{ section: string }>;
