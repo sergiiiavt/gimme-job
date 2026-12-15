@@ -1,7 +1,7 @@
 export const DESIGN_OPTIONS = [
   { value: "old", label: "Old" },
   { value: "new", label: "New" },
-  { value: "technical", label: "Technical" },
+  { value: "technical", label: "Neo" },
 ] as const;
 
 export type DesignMode = (typeof DESIGN_OPTIONS)[number]["value"];

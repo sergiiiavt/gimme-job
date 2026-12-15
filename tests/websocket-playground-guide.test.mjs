@@ -6,7 +6,7 @@ const source = readFileSync(new URL("../app/playgrounds/websocket/websocket-play
 const styles = readFileSync(new URL("../app/playgrounds/websocket/websocket-playground.module.css", import.meta.url), "utf8");
 
 test("WebSocket playground uses the same outer geometry as the Games playfield", () => {
-  assert.match(styles, /max-width: 1580px;/);
+  assert.match(styles, /--kb-content-max: 1580px;/);
   assert.match(styles, /padding: 36px 34px 22px;/);
   assert.match(styles, /:global\(\.kb-main\):has\(> \.page\)[\s\S]*margin-left: 220px;/);
   assert.match(styles, /\.workspace[\s\S]*grid-template-columns:/);

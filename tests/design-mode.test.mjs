@@ -12,6 +12,7 @@ async function read(path) {
 
 test("bootstraps all saved designs and falls back when storage is unavailable or invalid", () => {
   assert.deepEqual(DESIGN_OPTIONS.map(({ value }) => value), ["old", "new", "technical"]);
+  assert.equal(DESIGN_OPTIONS.find(({ value }) => value === "technical").label, "Neo");
 
   const boot = (getItem) => {
     const dataset = {};

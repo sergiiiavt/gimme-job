@@ -73,7 +73,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .analyze-log div { color: var(--faint); white-space: pre-wrap; }
 .resume-progress-bar { margin: 10px 0 0; }
 
-.jobs-page { margin: 0 auto; max-width: 1580px; padding: 36px 34px 54px; }
+.jobs-page { --kb-content-max: 1580px; margin: 0 auto; max-width: var(--kb-content-max); padding: 36px 34px 54px; }
 .page-intro { align-items: flex-end; display: flex; gap: 40px; justify-content: space-between; margin-bottom: 25px; }
 .eyebrow, .coming-soon > span { color: var(--accent); display: block; font-size: 9px; font-weight: 750; letter-spacing: .15em; margin-bottom: 8px; }
 .page-intro h1, .coming-soon h1 { font-size: clamp(28px, 3.2vw, 43px); letter-spacing: -.05em; line-height: 1.02; margin: 0; }
@@ -706,7 +706,7 @@ button.iq-star-icon:disabled { cursor: wait; opacity: .6; }
 .kb-main { margin-left: 456px; }
 .kb-main-compact-nav { margin-left: 220px; }
 
-.iq-page { max-width: 1380px; }
+.iq-page { --kb-content-max: 1380px; max-width: var(--kb-content-max); }
 .iq-search, .iq-filter-control { min-width: 0; }
 .iq-filter-control { position: relative; }
 .iq-filter-control details { position: relative; }
@@ -869,7 +869,7 @@ button.iq-star-icon:disabled { cursor: wait; opacity: .6; }
 
 /* About / technology overview */
 .about-page { max-width: 1320px; }
-.about-tech-page { max-width: 1480px; width: 100%; }
+.about-tech-page { --kb-content-max: 1480px; max-width: var(--kb-content-max); width: 100%; }
 .about-tech-eyebrow { color: #394b76; display: block; font-size: 9px; font-weight: 750; letter-spacing: .12em; margin-bottom: 7px; text-transform: uppercase; }
 
 .about-tech-actions { display: flex; gap: 8px; }
@@ -996,7 +996,7 @@ button.iq-star-icon:disabled { cursor: wait; opacity: .6; }
 /* End About / technology overview */
 
 /* One-page resume */
-.resume-page { max-width: 1180px; }
+.resume-page { --kb-content-max: 1180px; max-width: var(--kb-content-max); }
 .resume-sheet { background: #fff; border: 1px solid #dcdee2; border-radius: 14px; box-shadow: 0 18px 50px rgba(30,34,42,.07); overflow: hidden; padding: clamp(26px,5vw,60px); }
 .resume-header { border-bottom: 1px solid #dbdde1; padding-bottom: 27px; text-align: center; }
 .resume-header > span { color: #367294; display: block; font-size: 8px; font-weight: 900; letter-spacing: .14em; margin-bottom: 11px; }

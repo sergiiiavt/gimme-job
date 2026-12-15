@@ -100,6 +100,18 @@
   max-width: 900px;
 }
 
+@supports (width: round(down, 100%, 24px)) {
+  :global(html[data-design="technical"]) .focusedContent {
+    --kb-content-max: 980px;
+    margin-inline: var(--neo-content-offset, auto) auto !important;
+    max-width: var(--neo-content-cap, 980px) !important;
+  }
+
+  :global(html[data-design="technical"]) .focusedLayout {
+    max-width: none;
+  }
+}
+
 .focusedHeading {
   border-top: 0 !important;
   margin-top: 0 !important;

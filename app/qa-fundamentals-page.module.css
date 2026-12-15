@@ -1,5 +1,6 @@
 .page {
-  max-width: 1180px;
+  --kb-content-max: 1180px;
+  max-width: var(--kb-content-max);
   padding-bottom: 90px;
   padding-top: 38px;
 }
@@ -522,9 +523,8 @@
     border-left: 0;
     border-radius: 0;
     border-right: 0;
-    margin-left: -20px;
-    margin-right: -20px;
-    padding: 25px 20px 35px;
+    margin-inline: calc(-1 * var(--neo-content-inset, 20px));
+    padding: 25px var(--neo-content-inset, 20px) 35px;
   }
 
   .article > p,

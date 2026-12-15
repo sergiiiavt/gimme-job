@@ -511,7 +511,8 @@
   display: flex;
   flex-direction: column;
   margin: 0 auto;
-  max-width: 1580px;
+  --kb-content-max: 1580px;
+  max-width: var(--kb-content-max);
   min-height: 100vh;
   padding: 36px 34px 22px;
   width: 100%;

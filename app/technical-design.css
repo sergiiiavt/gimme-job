@@ -9,6 +9,10 @@ html[data-design="technical"] {
   --accent-soft: #e4ecff;
   --navigation-current-accent: var(--accent);
   --navigation-current-outline: #9db2e4;
+  --neo-cell: 24px;
+  --neo-primary-width: calc(9 * var(--neo-cell));
+  --neo-secondary-width: calc(10 * var(--neo-cell));
+  --neo-about-context-width: calc(8 * var(--neo-cell));
   --technical-grid: #dce4f2;
   --technical-panel: #f6f8fc;
   --technical-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
@@ -19,11 +23,105 @@ html[data-design="technical"] .kb-shell {
   background-color: var(--bg);
   background-image: linear-gradient(var(--technical-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--technical-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size: var(--neo-cell) var(--neo-cell);
 }
 
 html[data-design="technical"] .kb-shell {
   color: var(--ink);
+}
+
+@media (min-width: 901px) {
+  html[data-design="technical"] .kb-shell {
+    --neo-navigation-width: calc(var(--neo-primary-width) + var(--neo-secondary-width));
+  }
+
+  html[data-design="technical"] .kb-shell:has(> .kb-navigation.compact) {
+    --neo-navigation-width: var(--neo-primary-width);
+  }
+
+  html[data-design="technical"] .kb-shell > .kb-navigation {
+    width: var(--neo-navigation-width);
+  }
+
+  html[data-design="technical"] .kb-navigation > .kb-sidebar {
+    flex: none;
+    width: var(--neo-primary-width);
+  }
+
+  html[data-design="technical"] .kb-navigation > .kb-subnav {
+    flex: none;
+    width: var(--neo-secondary-width);
+  }
+
+  html[data-design="technical"] .kb-shell > .kb-main {
+    margin-left: var(--neo-navigation-width);
+  }
+}
+
+@media (max-width: 1100px) {
+  html[data-design="technical"] {
+    --neo-primary-width: calc(7 * var(--neo-cell));
+    --neo-secondary-width: calc(9 * var(--neo-cell));
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-design="technical"] .kb-shell > .kb-main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 610px) {
+  html[data-design="technical"] {
+    --neo-primary-width: calc(6 * var(--neo-cell));
+  }
+}
+
+@media (min-width: 961px) {
+  html[data-design="technical"] {
+    --learning-rail-width: calc(8 * var(--neo-cell));
+  }
+
+  html[data-design="technical"] .kb-content div:has(> aside:is([aria-label="Learning material navigation"], [aria-label="Навігація навчального матеріалу"])) {
+    column-gap: var(--neo-cell);
+  }
+}
+
+@media (min-width: 1181px) {
+  html[data-design="technical"] {
+    --learning-rail-width: calc(10 * var(--neo-cell));
+  }
+}
+
+@supports (width: round(down, 100%, 24px)) {
+  @media (max-width: 900px) {
+    html[data-design="technical"] .kb-navigation {
+      width: round(down, min(100%, calc(17 * var(--neo-cell))), var(--neo-cell));
+    }
+
+    html[data-design="technical"] .kb-navigation.compact,
+    html[data-design="technical"] .kb-navigation > .kb-sidebar {
+      width: var(--neo-primary-width);
+    }
+  }
+
+  @media (min-width: 1761px) {
+    html[data-design="technical"] .about-tech-page {
+      --neo-content-reserve: calc(var(--neo-about-context-width) + var(--neo-cell));
+    }
+  }
+
+  html[data-design="technical"] .kb-main > :is(.kb-content, .jobs-page) {
+    --neo-available: calc(100% - var(--neo-content-reserve, 0px));
+    --neo-content-inset: var(--neo-cell);
+    --neo-content-cap: round(var(--neo-cap-rounding, up), calc(var(--kb-content-max, 1420px) + var(--neo-content-growth, var(--neo-cell))), var(--neo-cell));
+    /* Snap both the leading gutter and the width so centered content stays on the viewport grid. */
+    --neo-content-offset: round(down, max(0px, calc((var(--neo-available) - var(--neo-content-cap)) / 2)), var(--neo-cell));
+    margin-inline: var(--neo-content-offset) auto;
+    max-width: var(--neo-content-cap);
+    padding-inline: var(--neo-content-inset);
+    width: round(down, var(--neo-available), var(--neo-cell));
+  }
 }
 
 html[data-design="technical"] .kb-navigation .kb-sidebar,

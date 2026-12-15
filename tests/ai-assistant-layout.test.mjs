@@ -8,7 +8,7 @@ const [advisorStyles, traceStyles] = await Promise.all([
 ]);
 
 test("AI Assistant uses WebSocket playground outer geometry after the secondary sidebar", () => {
-  assert.match(advisorStyles, /max-width:\s*1580px;/);
+  assert.match(advisorStyles, /--kb-content-max:\s*1580px;/);
   assert.match(advisorStyles, /padding:\s*36px 34px 22px;/);
   assert.match(advisorStyles, /width:\s*100%;/);
   assert.doesNotMatch(advisorStyles, /kb-main[\s\S]{0,120}margin-left:\s*220px/);
