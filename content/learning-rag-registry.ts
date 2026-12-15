@@ -63,7 +63,7 @@ export const learningRagSources: readonly LearningRagSource[] = [
     trackAliases: automationTrackAliases,
     value: automationCurriculum,
   },
-  { key: "playwright", route: "/learn/playwright", value: playwrightCatalog },
+  { key: "playwright", route: "/learn/automation", track: "playwright", value: playwrightCatalog },
   { key: "testing-tools", route: "/learn/testing-tools", value: testingToolsCatalog },
   { key: "cloud-devops", route: "/learn/cloud-devops", value: cloudDevopsCatalog },
   { key: "docker", route: "/learn/docker", value: dockerCatalog },

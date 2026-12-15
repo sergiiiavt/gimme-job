@@ -4,7 +4,7 @@ A browser test usually depends on a backend you do not fully control. Playwright
 
 This chapter covers routing, mocking responses, simulating failures, patching real responses, waiting for network calls, API tests with `APIRequestContext`, and combining API setup with UI checks.
 
-**Prerequisites:** [Authentication and saved state](/learn/playwright?topic=authentication). Basic HTTP (methods, status codes, JSON).
+**Prerequisites:** [Authentication and saved state](/learn/automation?topic=playwright-authentication&track=playwright). Basic HTTP (methods, status codes, JSON).
 
 ## How routing works
 

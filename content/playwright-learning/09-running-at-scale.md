@@ -4,7 +4,7 @@ A suite that runs in one browser on one laptop is a start. A suite a team depend
 
 It covers choosing browsers, emulating devices and locales, per-test context options, parametrized tests, parallel runs with pytest-xdist, and retries and flaky tests.
 
-**Prerequisites:** [Fixtures, isolation and page objects](/learn/playwright?topic=fixtures-page-objects) and [Debugging](/learn/playwright?topic=debugging).
+**Prerequisites:** [Fixtures, isolation and page objects](/learn/automation?topic=playwright-fixtures-page-objects&track=playwright) and [Debugging](/learn/automation?topic=playwright-debugging&track=playwright).
 
 ## Choosing browsers
 

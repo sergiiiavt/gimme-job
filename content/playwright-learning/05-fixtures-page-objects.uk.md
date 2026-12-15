@@ -4,7 +4,7 @@
 
 Розділ пояснює фікстури, які дає pytest-playwright, як працює ізоляція, як писати власні фікстури, як перевизначати параметри контексту, page objects і кількох користувачів в одному тесті.
 
-**Передумови:** [Web-first твердження](/learn/playwright?topic=assertions) і фікстури pytest на рівні `yield` і `scope`.
+**Передумови:** [Web-first твердження](/learn/automation?topic=playwright-assertions&track=playwright) і фікстури pytest на рівні `yield` і `scope`.
 
 ## Фікстури, які ви отримуєте
 
@@ -83,7 +83,7 @@ def test_add_and_complete_a_task(tasks_page: TasksPage):
     expect(tasks_page.tasks_left).to_have_text("2 tasks left")
 ```
 
-Фікстури, якими користуються багато файлів, кладіть у `conftest.py`, а ті, що потрібні одному файлу, — у цей файл. Вхід через форму в кожному тесті працює, але повільно; розділ [Автентифікація](/learn/playwright?topic=authentication) замінює його збереженим станом.
+Фікстури, якими користуються багато файлів, кладіть у `conftest.py`, а ті, що потрібні одному файлу, — у цей файл. Вхід через форму в кожному тесті працює, але повільно; розділ [Автентифікація](/learn/automation?topic=playwright-authentication&track=playwright) замінює його збереженим станом.
 
 ## Перевизначення параметрів контексту
 
@@ -95,7 +95,7 @@ def browser_context_args(browser_context_args: dict, alice_state: Path) -> dict:
     return {**browser_context_args, "storage_state": alice_state}
 ```
 
-Завжди починайте з отриманого словника. Якщо повернути новий, зникнуть `base_url` і всі параметри, задані в командному рядку. Плагін оголошує цю фікстуру з областю session; перевизначення в лабораторії мають область function, і це працює, бо її читають лише фікстури окремого тесту. Для одного тесту ту саму роботу виконує маркер `browser_context_args`, показаний у розділі [Браузери, пристрої та паралельний запуск](/learn/playwright?topic=running-at-scale).
+Завжди починайте з отриманого словника. Якщо повернути новий, зникнуть `base_url` і всі параметри, задані в командному рядку. Плагін оголошує цю фікстуру з областю session; перевизначення в лабораторії мають область function, і це працює, бо її читають лише фікстури окремого тесту. Для одного тесту ту саму роботу виконує маркер `browser_context_args`, показаний у розділі [Браузери, пристрої та паралельний запуск](/learn/automation?topic=playwright-running-at-scale&track=playwright).
 
 ## Page objects
 

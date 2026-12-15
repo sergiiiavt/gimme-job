@@ -4,7 +4,7 @@ Before `click()`, `fill()` or `hover()` touches an element, Playwright waits unt
 
 This chapter covers the action matrix, hit targets, forcing an action, the enabled, visible and stable checks, how the retry loop works, and how to reproduce a failure.
 
-**Prerequisites:** [Locators](/learn/playwright?topic=locators).
+**Prerequisites:** [Locators](/learn/automation?topic=playwright-locators&track=playwright).
 
 ## Action matrix
 

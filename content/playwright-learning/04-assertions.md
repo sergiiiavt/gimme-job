@@ -4,7 +4,7 @@ A UI test fails for two kinds of reasons: the application is wrong, or the test 
 
 This chapter covers why plain asserts race the page, the assertions you will use most, negation and timeouts, matching text exactly, soft assertions, and what to assert in the first place.
 
-**Prerequisites:** [Locators](/learn/playwright?topic=locators) and [Actionability and auto-waiting](/learn/playwright?topic=actionability).
+**Prerequisites:** [Locators](/learn/automation?topic=playwright-locators&track=playwright) and [Actionability and auto-waiting](/learn/automation?topic=playwright-actionability&track=playwright).
 
 ## A plain assert races the page
 

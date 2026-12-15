@@ -47,7 +47,7 @@ export default function PlaywrightPlayground({ scene, action, language }: Readon
   const operation = action === "hover" ? "hover" : "click";
   const run = captures.runs.find((candidate) => candidate.scene === selected.id && candidate.action === operation);
   const copy = labels[language];
-  const reference = `/learn/playwright?topic=actionability&section=${selected.section}&lang=${language}`;
+  const reference = `/learn/automation?topic=playwright-actionability&track=playwright&section=${selected.section}&lang=${language}`;
 
   return (
     <main className="kb-shell">

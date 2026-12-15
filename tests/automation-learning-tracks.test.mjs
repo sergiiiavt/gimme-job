@@ -16,7 +16,7 @@ const [
   import("../content/automation-learning/robot-framework-path.ts"),
 ]);
 
-test("Test Automation uses six broad tracks without losing learning modules", async () => {
+test("Test Automation uses seven broad tracks without losing learning modules", async () => {
   assert.deepEqual(automationTrackOptions.map(({ id, label }) => [id, label]), [
     ["foundations", "Fundamentals & Architecture"],
     ["python-setup", "Python & pytest"],
@@ -24,7 +24,8 @@ test("Test Automation uses six broad tracks without losing learning modules", as
     ["real-projects", "Desktop Automation Example"],
     ["reference-framework", "Framework Reference"],
     ["robot-framework", "Robot Framework"],
-  ], "Robot Framework remains a dedicated last track, after Framework Reference");
+    ["playwright", "Playwright (Python)"],
+  ], "the two tool courses, Robot Framework and Playwright, follow Framework Reference");
   assert.equal(AUTOMATION_DEFAULT_TRACK_ID, "foundations");
 
   const modules = Object.fromEntries(automationTrackOptions.map((option) => [option.id, option.moduleIds]));

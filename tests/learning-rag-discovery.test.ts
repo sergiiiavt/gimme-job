@@ -200,11 +200,11 @@ test("new certification practice and worked sections are derived with canonical 
 
 test("Playwright hit-target failures resolve to the actionability section", async () => {
   const docs = staticRagDocuments().filter((doc) =>
-    doc.metadata.route === "/learn/playwright" && doc.metadata.section === "pointer-events");
+    doc.metadata.route === "/learn/automation" && doc.metadata.track === "playwright" && doc.metadata.section === "pointer-events");
   assert.equal(docs.length, 2, "English and Ukrainian share the canonical section ID");
-  assert.ok(docs.every((doc) => doc.metadata.topic === "actionability"));
+  assert.ok(docs.every((doc) => doc.metadata.topic === "playwright-actionability"));
   const result = await searchRagDocuments(env as never, "Playwright intercepts pointer events overlay", ["learning"], 8);
   assert.ok(result.results.some((item) =>
-    item.sourcePath === "/learn/playwright?topic=actionability&section=pointer-events"),
+    item.sourcePath === "/learn/automation?topic=playwright-actionability&section=pointer-events&track=playwright"),
   "the error text is searchable by its precise section link");
 });

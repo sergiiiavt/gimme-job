@@ -4,7 +4,7 @@ A suite of five tests can live in one file with copy-pasted setup. A suite of fi
 
 This chapter covers the fixtures pytest-playwright provides, how isolation works, writing your own fixtures, overriding context options, page objects, and several users in one test.
 
-**Prerequisites:** [Web-first assertions](/learn/playwright?topic=assertions) and pytest fixtures at the level of `yield` and `scope`.
+**Prerequisites:** [Web-first assertions](/learn/automation?topic=playwright-assertions&track=playwright) and pytest fixtures at the level of `yield` and `scope`.
 
 ## The fixtures you get
 
@@ -83,7 +83,7 @@ def test_add_and_complete_a_task(tasks_page: TasksPage):
     expect(tasks_page.tasks_left).to_have_text("2 tasks left")
 ```
 
-Put fixtures used by many files in `conftest.py`, and fixtures used by one file in that file. Signing in through the form in every test works but is slow; [Authentication](/learn/playwright?topic=authentication) replaces it with saved state.
+Put fixtures used by many files in `conftest.py`, and fixtures used by one file in that file. Signing in through the form in every test works but is slow; [Authentication](/learn/automation?topic=playwright-authentication&track=playwright) replaces it with saved state.
 
 ## Overriding context options
 
@@ -95,7 +95,7 @@ def browser_context_args(browser_context_args: dict, alice_state: Path) -> dict:
     return {**browser_context_args, "storage_state": alice_state}
 ```
 
-Always start from the incoming dictionary. Returning a new one drops `base_url` and any options set on the command line. The plugin declares this fixture with session scope; the lab's overrides are function-scoped, which works because only per-test fixtures read it. For one test, the `browser_context_args` marker does the same job, shown in [Browsers, devices and parallel runs](/learn/playwright?topic=running-at-scale).
+Always start from the incoming dictionary. Returning a new one drops `base_url` and any options set on the command line. The plugin declares this fixture with session scope; the lab's overrides are function-scoped, which works because only per-test fixtures read it. For one test, the `browser_context_args` marker does the same job, shown in [Browsers, devices and parallel runs](/learn/automation?topic=playwright-running-at-scale&track=playwright).
 
 ## Page objects
 

@@ -1,22 +1,9 @@
-import playwrightCatalog from "../../../content/playwright-learning/catalog";
-import { learningTopicPageMetadata, type LearningPageProps } from "../../learning-topic-seo";
-import { createPageMetadata, LEARNING_SEO } from "../../seo";
-import TopicLearningPage from "../../topic-learning-page";
+import { permanentRedirect } from "next/navigation";
+import { playwrightTutorialPath } from "../../playwright-tutorial-path";
 
-export async function generateMetadata(props: LearningPageProps) {
-  const metadata = await learningTopicPageMetadata("/learn/playwright", props);
-  return { ...createPageMetadata(LEARNING_SEO.playwright), ...metadata };
-}
+type PageProps = Readonly<{ searchParams: Promise<Readonly<Record<string, string | string[] | undefined>>> }>;
 
-export default function Page() {
-  return (
-    <TopicLearningPage
-      activeExternalId="playwright"
-      activeSection="automation"
-      catalog={playwrightCatalog}
-      defaultTopicId="getting-started"
-      mode="public"
-      secondaryTitle="Playwright for Python"
-    />
-  );
+// The tutorial moved into Test automation as its own track; old links keep their chapter and section.
+export default async function Page({ searchParams }: PageProps) {
+  permanentRedirect(playwrightTutorialPath(await searchParams));
 }
