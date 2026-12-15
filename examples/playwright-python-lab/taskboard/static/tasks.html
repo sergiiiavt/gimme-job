@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks · TaskBoard</title>
+<link rel="stylesheet" href="/app.css">
+<header>
+  <strong>TaskBoard</strong>
+  <span><span class="user-name" id="user-name"></span> <button type="button" id="sign-out">Sign out</button></span>
+</header>
+<main>
+  <h1>Tasks</h1>
+  <form id="add">
+    <label>New task <input type="text" name="title"></label>
+    <button type="submit">Add task</button>
+  </form>
+  <p id="form-error" role="alert" hidden></p>
+  <nav aria-label="Filter">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="active" aria-pressed="false">Active</button>
+    <button type="button" data-filter="done" aria-pressed="false">Done</button>
+  </nav>
+  <p data-testid="loading">Loading tasks…</p>
+  <div id="load-error" hidden>
+    <p role="alert">Could not load tasks. Try again.</p>
+    <button type="button" id="retry">Retry</button>
+  </div>
+  <p id="empty" hidden>No tasks yet</p>
+  <ul aria-label="Tasks" id="list"></ul>
+  <p role="status" data-testid="tasks-left"></p>
+  <button type="button" id="clear-completed" hidden>Clear completed</button>
+</main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const delay = params.get("delay") ?? "";
+  let filter = "all";
+  const list = document.querySelector("#list");
+  const loading = document.querySelector("[data-testid=loading]");
+  const loadError = document.querySelector("#load-error");
+  const empty = document.querySelector("#empty");
+  const left = document.querySelector("[data-testid=tasks-left]");
+  const formError = document.querySelector("#form-error");
+
+  async function api(path, options = {}) {
+    return fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  }
+
+  async function load() {
+    loading.hidden = false;
+    loadError.hidden = true;
+    let response;
+    try {
+      response = await api(`/api/tasks?filter=${filter}${delay ? `&delay=${delay}` : ""}`);
+    } catch (error) {
+      console.error(`Task list request failed: ${error.message}`);
+      loading.hidden = true;
+      loadError.hidden = false;
+      return;
+    }
+    if (response.status === 401) {
+      location.replace("/login?next=/tasks");
+      return;
+    }
+    if (!response.ok) {
+      console.error(`Task list request failed with HTTP ${response.status}`);
+      loading.hidden = true;
+      loadError.hidden = false;
+      return;
+    }
+    render(await response.json());
+  }
+
+  function render(tasks) {
+    loading.hidden = true;
+    list.replaceChildren(...tasks.map((task) => {
+      const item = document.createElement("li");
+      item.dataset.testid = "task-item";
+      item.className = task.done ? "done" : "";
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = task.done;
+      box.addEventListener("change", async () => {
+        await api(`/api/tasks/${task.id}`, { method: "PATCH", body: JSON.stringify({ done: box.checked }) });
+        await load();
+      });
+      label.append(box, task.title);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.setAttribute("aria-label", `Delete ${task.title}`);
+      remove.addEventListener("click", async () => {
+        if (!confirm(`Delete "${task.title}"?`)) return;
+        await api(`/api/tasks/${task.id}`, { method: "DELETE" });
+        await load();
+      });
+      item.append(label, remove);
+      return item;
+    }));
+    empty.hidden = tasks.length > 0;
+    const remaining = tasks.filter((task) => !task.done).length;
+    left.textContent = `${remaining} ${remaining === 1 ? "task" : "tasks"} left`;
+  }
+
+  document.querySelector("#add").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const field = event.target.title;
+    formError.hidden = true;
+    const response = await api("/api/tasks", { method: "POST", body: JSON.stringify({ title: field.value }) });
+    if (response.status === 422) {
+      formError.textContent = "Enter a task title";
+      formError.hidden = false;
+      return;
+    }
+    field.value = "";
+    await load();
+  });
+
+  for (const button of document.querySelectorAll("[data-filter]")) {
+    button.addEventListener("click", async () => {
+      filter = button.dataset.filter;
+      for (const other of document.querySelectorAll("[data-filter]")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      await load();
+    });
+  }
+
+  document.querySelector("#retry").addEventListener("click", load);
+  document.querySelector("#clear-completed").addEventListener("click", async () => {
+    await api("/api/tasks/clear-completed", { method: "POST" });
+    await load();
+  });
+  document.querySelector("#sign-out").addEventListener("click", async () => {
+    await api("/api/logout", { method: "POST" });
+    location.assign("/login");
+  });
+
+  (async () => {
+    const me = await api("/api/me");
+    if (me.status === 401) {
+      location.replace("/login?next=/tasks");
+      return;
+    }
+    const user = await me.json();
+    document.querySelector("#user-name").textContent = `Signed in as ${user.name}`;
+    document.querySelector("#clear-completed").hidden = user.role !== "admin";
+    await load();
+  })();
+</script>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · TaskBoard</title>
+<link rel="stylesheet" href="/app.css">
+<header><strong>TaskBoard</strong></header>
+<main>
+  <h1>Sign in</h1>
+  <form id="login" novalidate>
+    <label>Email <input type="email" name="email" autocomplete="username"></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+</main>
+<script>
+  const form = document.querySelector("#login");
+  const error = document.querySelector("#error");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.hidden = true;
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: form.email.value, password: form.password.value }),
+    });
+    if (!response.ok) {
+      error.textContent = "Invalid email or password";
+      error.hidden = false;
+      return;
+    }
+    // Only the app's own pages: "//other.host" also starts with "/".
+    const next = new URLSearchParams(location.search).get("next");
+    location.assign(["/", "/tasks"].includes(next) ? next : "/tasks");
+  });
+</script>
+</html>

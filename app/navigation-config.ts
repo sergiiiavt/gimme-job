@@ -1,5 +1,5 @@
 export type SiteSection = "about" | "jobs" | "resume" | "interview" | "python-interview" | "certifications" | "strategy" | "programming" | "automation" | "api" | "data" | "mobile" | "embedded" | "performance" | "security" | "devops" | "observability" | "networking" | "linux" | "llm" | "agentic" | "standards" | "trends" | "news";
-export type ExternalNavigationId = "ai-assistant" | "qa-fundamentals" | "git" | "testing-tools" | "docker" | "metrics-estimation" | "websocket-playground" | "database-playground" | "playwright-playground" | "games";
+export type ExternalNavigationId = "ai-assistant" | "qa-fundamentals" | "git" | "testing-tools" | "docker" | "metrics-estimation" | "websocket-playground" | "database-playground" | "playwright-playground" | "playwright" | "games";
 export type NavigationGroupId = "career" | "learning" | "playgrounds" | "misc";
 
 export interface SectionNavigationItem {
@@ -36,7 +36,7 @@ export interface LearningCluster {
 export const learningClusters: LearningCluster[] = [
   { tone: "foundation", itemIds: ["qa-fundamentals", "certifications"] },
   { tone: "ai", itemIds: ["llm", "agentic"] },
-  { tone: "build", itemIds: ["git", "programming", "automation", "testing-tools"] },
+  { tone: "build", itemIds: ["git", "programming", "automation", "playwright", "testing-tools"] },
   { tone: "systems", itemIds: ["api", "data", "mobile", "embedded"] },
   { tone: "infra", itemIds: ["performance", "security", "devops", "docker", "observability", "networking", "linux"] },
   { tone: "governance", itemIds: ["standards", "metrics-estimation", "strategy"] },
@@ -107,6 +107,7 @@ export const navigationGroups: NavigationGroup[] = [
       { id: "git", label: "Git & collaboration", external: true, publicHref: "/learn/git" },
       sectionItem("programming", "Programming"),
       sectionItem("automation", "Test automation"),
+      { id: "playwright", label: "Playwright for Python", external: true, publicHref: "/learn/playwright" },
       {
         id: "testing-tools",
         label: "Testing tools",

@@ -26,6 +26,8 @@ test("navigation keeps the intended group and item structure", () => {
   assert.equal(group("playgrounds").label, "Playground");
   assert.deepEqual(group("playgrounds").items.map((entry) => entry.id), ["ai-assistant", "websocket-playground", "database-playground", "playwright-playground"]);
   assert.deepEqual(group("misc").items.map((entry) => entry.id), ["news", "games"]);
+  assert.deepEqual(item("learning", "playwright"), { id: "playwright", label: "Playwright for Python", external: true, publicHref: "/learn/playwright" });
+  assert.deepEqual(learningClusters.find((cluster) => cluster.tone === "build")?.itemIds, ["git", "programming", "automation", "playwright", "testing-tools"]);
   assert.deepEqual(
     learningClusters.flatMap((cluster) => cluster.itemIds),
     group("learning").items.map((entry) => entry.id),

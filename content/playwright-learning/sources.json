@@ -1,19 +1,120 @@
 [
   {
+    "id": "pw-intro",
+    "title": "Installation",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/intro",
+    "role": "Installing pytest-playwright, browsers and running the first test.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-writing-tests",
+    "title": "Writing tests",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/writing-tests",
+    "role": "Actions, assertions and test isolation with the pytest plugin.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-running-tests",
+    "title": "Running and debugging tests",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/running-tests",
+    "role": "Running tests headed, in several browsers and with debugging enabled.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-test-runners",
+    "title": "Pytest plugin reference",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/test-runners",
+    "role": "CLI options, fixtures, context arguments, markers and async fixtures of pytest-playwright.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pytest-playwright-repo",
+    "title": "pytest-playwright",
+    "publisher": "Microsoft",
+    "kind": "source-code",
+    "url": "https://github.com/microsoft/playwright-pytest",
+    "role": "Plugin source: fixture scopes, artifact handling and the new_context fixture.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-library",
+    "title": "Library: sync and async APIs",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/library",
+    "role": "The synchronous and asynchronous Python APIs and when to use each.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pytest-playwright-asyncio",
+    "title": "pytest-playwright-asyncio",
+    "publisher": "PyPI",
+    "kind": "package",
+    "url": "https://pypi.org/project/pytest-playwright-asyncio/",
+    "role": "The separate plugin that provides async fixtures.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-browsers",
+    "title": "Browsers",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/browsers",
+    "role": "Installing engines, system dependencies and branded browser channels.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-locators",
+    "title": "Locators",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/locators",
+    "role": "Recommended locators, filtering, chaining, strictness and lists.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-other-locators",
+    "title": "Other locators",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/other-locators",
+    "role": "CSS, XPath and layout locators and why they come last.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-frames",
+    "title": "Frames",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/frames",
+    "role": "Locating content inside iframes.",
+    "checkedAt": "2026-12-14"
+  },
+  {
     "id": "actionability",
     "title": "Auto-waiting",
     "publisher": "Playwright",
     "kind": "official-documentation",
-    "url": "https://playwright.dev/docs/actionability",
-    "role": "Action matrix, visibility, stability, hit targets, enabled state and force."
+    "url": "https://playwright.dev/python/docs/actionability",
+    "role": "Action matrix, visibility, stability, hit targets, enabled state and force.",
+    "checkedAt": "2026-12-14"
   },
   {
     "id": "locator",
     "title": "Locator API",
     "publisher": "Playwright",
     "kind": "api-reference",
-    "url": "https://playwright.dev/docs/api/class-locator#locator-click",
-    "role": "Locator click, trial actions and the optional per-action timeout."
+    "url": "https://playwright.dev/python/docs/api/class-locator#locator-click",
+    "role": "Locator click, trial actions and the optional per-action timeout.",
+    "checkedAt": "2026-12-14"
   },
   {
     "id": "pointer-action",
@@ -21,7 +122,8 @@
     "publisher": "Playwright",
     "kind": "source-code",
     "url": "https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright-core/src/server/dom.ts",
-    "role": "State checks, scrolling, click point, hit targets and retry loop."
+    "role": "State checks, scrolling, click point, hit targets and retry loop.",
+    "checkedAt": "2026-12-14"
   },
   {
     "id": "injected-code",
@@ -29,14 +131,214 @@
     "publisher": "Playwright",
     "kind": "source-code",
     "url": "https://github.com/microsoft/playwright/blob/v1.66.0/packages/injected/src/injectedScript.ts",
-    "role": "Browser-side element and hit-target checks."
+    "role": "Browser-side element and hit-target checks.",
+    "checkedAt": "2026-12-14"
   },
   {
     "id": "trace-viewer",
     "title": "Trace Viewer",
     "publisher": "Playwright",
     "kind": "official-documentation",
-    "url": "https://playwright.dev/docs/trace-viewer",
-    "role": "Inspecting saved runs, action logs and DOM snapshots."
+    "url": "https://playwright.dev/python/docs/trace-viewer",
+    "role": "Recording, opening and reading traces, action logs and DOM snapshots.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-assertions",
+    "title": "Assertions",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/test-assertions",
+    "role": "Auto-retrying assertions, negation, timeouts and soft assertions.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-locator-assertions",
+    "title": "LocatorAssertions",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/python/docs/api/class-locatorassertions",
+    "role": "Every locator assertion and its options.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-page-assertions",
+    "title": "PageAssertions",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/python/docs/api/class-pageassertions",
+    "role": "URL and title assertions.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pytest-fixtures",
+    "title": "How to use fixtures",
+    "publisher": "pytest",
+    "kind": "official-documentation",
+    "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+    "role": "Fixture scopes, yield teardown, autouse and conftest.py.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-pom",
+    "title": "Page object models",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/pom",
+    "role": "Structuring page objects around locators and operations.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-auth",
+    "title": "Authentication",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/auth",
+    "role": "Saving and reusing storage state, roles and keeping state files out of Git.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-network",
+    "title": "Network",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/network",
+    "role": "Routing, aborting, modifying requests and waiting for responses.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-mock",
+    "title": "Mock APIs",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/mock",
+    "role": "Fulfilling and patching API responses and HAR replay.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-api-testing",
+    "title": "API testing",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api-testing",
+    "role": "Testing HTTP APIs and preparing server state with APIRequestContext.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-route",
+    "title": "Route",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/python/docs/api/class-route",
+    "role": "fulfill, abort, fetch, continue_ and fallback.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-api-request-context",
+    "title": "APIRequestContext",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/python/docs/api/class-apirequestcontext",
+    "role": "Request methods, data encodings, storage state and dispose.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-events",
+    "title": "Events",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/events",
+    "role": "Waiting for events with expect_* context managers and adding listeners.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-tracing",
+    "title": "Tracing",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/python/docs/api/class-tracing",
+    "role": "tracing.start, stop, group and group_end.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-debug",
+    "title": "Debugging tests",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/debug",
+    "role": "PWDEBUG, the Inspector and page.pause.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-codegen",
+    "title": "Test generator",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/codegen",
+    "role": "Recording actions and picking locators with codegen.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-emulation",
+    "title": "Emulation",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/emulation",
+    "role": "Devices, viewport, locale, time zone, permissions and color scheme.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pytest-xdist",
+    "title": "pytest-xdist",
+    "publisher": "pytest-dev",
+    "kind": "official-documentation",
+    "url": "https://pytest-xdist.readthedocs.io/en/stable/",
+    "role": "Distributing tests across worker processes with -n.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pytest-rerunfailures",
+    "title": "pytest-rerunfailures",
+    "publisher": "pytest-dev",
+    "kind": "source-code",
+    "url": "https://github.com/pytest-dev/pytest-rerunfailures",
+    "role": "Rerunning failed tests, delays, filters and the flaky marker.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-ci",
+    "title": "Continuous integration",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/ci",
+    "role": "CI setup, workers, Docker images and caching browsers.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-ci-intro",
+    "title": "Setting up CI",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/ci-intro",
+    "role": "A GitHub Actions workflow for pytest-playwright and viewing traces.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "gh-artifacts",
+    "title": "Store and share data with workflow artifacts",
+    "publisher": "GitHub",
+    "kind": "official-documentation",
+    "url": "https://docs.github.com/en/actions/tutorials/store-and-share-data",
+    "role": "Uploading artifacts and setting their retention.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pw-dialogs",
+    "title": "Dialogs",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/dialogs",
+    "role": "Handling alert, confirm and prompt dialogs.",
+    "checkedAt": "2026-12-14"
   }
 ]

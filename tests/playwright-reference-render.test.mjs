@@ -55,10 +55,10 @@ test("the reference uses its canonical topic and renders stable bilingual scenar
       createElement(PathnameContext.Provider, { value: path },
         createElement(SearchParamsContext.Provider, { value: new URLSearchParams({ topic, lang }) },
           createElement(ReferencePage)))));
-    for (const section of ["pointer-events", "forcing-an-action", "enabled", "visibility", "stability", "implementation"]) {
+    for (const section of ["action-matrix", "pointer-events", "forcing-an-action", "enabled", "visibility", "stability", "implementation", "trace-and-reproduction"]) {
       assert.match(html, new RegExp(`id="${section}"`), `${lang} renders section ${section}`);
     }
     assert.ok(html.includes(`/playgrounds/playwright?scene=overlay&amp;action=click&amp;lang=${lang}`));
-    assert.doesNotMatch(html, /Chapter 01|Розділ 01/);
+    assert.match(html, lang === "uk" ? /Розділ 03 \/ 10/ : /Chapter 03 \/ 10/, `${lang} numbers actionability as chapter 3 of 10`);
   }
 });

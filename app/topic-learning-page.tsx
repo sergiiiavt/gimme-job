@@ -7,7 +7,7 @@ import { LearningHero, LearningRail, LearningSourceRegistry, type LearningLangua
 import { sectionNavigationHref } from "./navigation-paths";
 import { chapterSourcesLabel } from "./source-count-label";
 import MarkdownDocument, { extractMarkdownHeadings, markdownSlug } from "./qa-markdown";
-import { SiteSidebar, type SiteSection } from "./site-navigation";
+import { SiteSidebar, type ExternalNavigationId, type SiteSection } from "./site-navigation";
 import { localizedLabel, topicNavigationItems, topicSectionNavigation } from "./topic-learning-navigation";
 import { filterModelReferenceMarkdown, formatModelReferenceColumns, modelReferenceModels } from "./model-reference-filter";
 import ModelReferencePicker, { useModelReferenceSelection } from "./model-reference-picker";
@@ -57,6 +57,7 @@ export type TopicLearningSupplement = Readonly<{
 }>;
 
 type TopicLearningPageProps = Readonly<{
+  activeExternalId?: ExternalNavigationId;
   activeSection: SiteSection;
   catalog: TopicLearningCatalog;
   defaultTopicId: string;
@@ -95,6 +96,7 @@ function stripSourceSections(markdown: string) {
 }
 
 export default function TopicLearningPage({
+  activeExternalId,
   activeSection,
   catalog,
   defaultTopicId,
@@ -144,7 +146,8 @@ export default function TopicLearningPage({
   return (
     <main className="kb-shell">
       <SiteSidebar
-        activeSection={activeSection}
+        activeExternalId={activeExternalId}
+        activeSection={activeExternalId ? null : activeSection}
         activeSubsection={(activeSupplement ?? activeTopic).id}
         mobileOpen={mobileNav}
         mode={mode}

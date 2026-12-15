@@ -14,6 +14,7 @@ import {
   type SiteSection,
 } from "./navigation-config";
 import { sectionNavigationHref } from "./navigation-paths";
+import { publishedQuickReferenceIds } from "./quick-reference-ids";
 
 export { hiddenDeepLinkSections, navigationGroups, navigationIntroItem, navigationItems } from "./navigation-config";
 export type { ExternalNavigationId, SiteSection } from "./navigation-config";
@@ -342,6 +343,8 @@ function SidebarItemIcon({ id }: { id: NavigationItem["id"] }) {
     viewBox: "0 0 24 24",
   };
 
+  if (id === "playwright") return <svg {...props}><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>;
+
   switch (id) {
     case "about":
       return <svg {...props}><circle cx="12" cy="12" r="8"/><path d="M12 10v6M12 7.2h.01"/></svg>;
@@ -454,7 +457,7 @@ export function SiteSidebar({ activeExternalId, activeSection, activeSubsection,
   const brandHref = sectionNavigationHref("about", mode);
   const activeNavigationId = activeExternalId ?? activeSection;
   const learningItems = navigationGroups.find((group) => group.id === "learning")?.items ?? [];
-  const quickReferenceHref = activeNavigationId && learningItems.some((item) => item.id === activeNavigationId)
+  const quickReferenceHref = activeNavigationId && publishedQuickReferenceIds.has(activeNavigationId) && learningItems.some((item) => item.id === activeNavigationId)
     ? `/reference/${activeNavigationId}`
     : null;
 
