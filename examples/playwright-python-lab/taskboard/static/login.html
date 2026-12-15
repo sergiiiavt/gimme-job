@@ -30,8 +30,9 @@
       error.hidden = false;
       return;
     }
+    // Only the app's own pages: "//other.host" also starts with "/".
     const next = new URLSearchParams(location.search).get("next");
-    location.assign(next && next.startsWith("/") ? next : "/tasks");
+    location.assign(["/", "/tasks"].includes(next) ? next : "/tasks");
   });
 </script>
 </html>
