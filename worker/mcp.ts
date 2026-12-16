@@ -3,6 +3,7 @@ import interviewCatalog from "../content/interview/catalog";
 import pythonInterviewCatalog from "../content/python-interview/catalog";
 import { analyzeJobsForUser } from "../app/api/_job-actions";
 import { type RagEnv, type RagSearchResult, searchRagDocuments } from "./rag";
+import { callPlannerTool, isPlannerTool, PLANNER_TOOL_NAMES, PLANNER_TOOLS } from "./mcp-planner";
 
 type Json = Record<string, unknown>;
 type Row = Record<string, unknown>;
@@ -33,7 +34,7 @@ const AnalyzeVacancyInput = z.object({
   preparation_limit: z.number().int().min(1).max(10).default(5),
 }).strict();
 
-export const MCP_TOOL_NAMES = ["search_jobs", "get_interview_questions", "get_learning_progress", "analyze_vacancy"] as const;
+export const MCP_TOOL_NAMES = ["search_jobs", "get_interview_questions", "get_learning_progress", "analyze_vacancy", ...PLANNER_TOOL_NAMES] as const;
 export const MCP_TOOLS = [
   {
     name: "search_jobs",
@@ -68,6 +69,7 @@ export const MCP_TOOLS = [
       job_id: { type: "string", minLength: 1, maxLength: 300 }, preparation_limit: { type: "integer", minimum: 1, maximum: 10, default: 5 },
     } },
   },
+  ...PLANNER_TOOLS,
 ] as const;
 
 function clean(value: unknown, max = 60_000): string {
@@ -257,6 +259,7 @@ async function callTool(env: McpEnv, request: Request, name: string, args: unkno
   if (name === "search_jobs") return searchJobs(env, request, args);
   if (name === "get_interview_questions") return getInterviewQuestions(env, args);
   if (name === "get_learning_progress") return getLearningProgress(env, request, args);
+  if (isPlannerTool(name)) return callPlannerTool(env.DB, requestContext(request), name, args);
   return analyzeVacancy(env, request, args);
 }
 
@@ -275,7 +278,7 @@ const META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion";
 const META_CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities";
 const META_SERVER_INFO = "io.modelcontextprotocol/serverInfo";
 const SERVER_INFO = { name: "gimmejob", version: "0.2.0" };
-const SERVER_INSTRUCTIONS = "Use GimmeJob tools for vacancy search/analysis and private interview-learning progress. All semantic and lexical retrieval runs through one canonical RAG pipeline; Git/D1 remain authoritative sources.";
+const SERVER_INSTRUCTIONS = "Use GimmeJob tools for vacancy search/analysis and private interview-learning progress. All semantic and lexical retrieval runs through one canonical RAG pipeline; Git/D1 remain authoritative sources. Planner tools belong to the site owner: read the queue at the start of a session, work only on approved tasks (planned) or tasks with requested changes, report with evidence and set the task to review. Approval, change requests and done are set only by the owner.";
 const DISCOVER_TTL_MS = 3_600_000;
 const TOOLS_TTL_MS = 300_000;
 const ALLOWED_METHODS = "POST, OPTIONS";
