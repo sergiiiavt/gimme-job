@@ -81,9 +81,17 @@
 .panel iframe {
   display: block;
   width: 100%;
-  height: 316px;
+  height: 395px;
   border: 0;
   background: #f4f5f7;
+}
+.panel .experimentFrame {
+  height: 470px;
+}
+.toolbar > a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .recording {
   padding: 14px 16px;

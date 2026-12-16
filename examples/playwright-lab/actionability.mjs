@@ -36,7 +36,8 @@ try {
         const blocker = blockers[action];
         let error = null;
         try {
-          await target[action]({ timeout: 1200 });
+          // Keep the published capture short. Allow more browser startup jitter in CI.
+          await target[action]({ timeout: record ? 1200 : 3500 });
         } catch (caught) {
           error = caught;
         }

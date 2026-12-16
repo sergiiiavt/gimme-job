@@ -110,6 +110,8 @@ jobs:
           npm ci --ignore-scripts
           node node_modules/playwright-core/cli.js install --with-deps chromium --only-shell
           npm test
+          uv sync --frozen --no-build
+          .venv/bin/python -m pytest -q
 
       # Dependabot runs receive no repository secrets; main is re-analyzed after merge.
       - name: SonarQube Cloud quality gate

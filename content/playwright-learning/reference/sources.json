@@ -1,0 +1,425 @@
+[
+  {
+    "id": "locator",
+    "title": "Locator API",
+    "publisher": "Playwright",
+    "kind": "api-reference",
+    "url": "https://playwright.dev/docs/api/class-locator#locator-click",
+    "role": "Click options, trial actions and action timeout.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "trace-viewer",
+    "title": "Trace Viewer",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/trace-viewer",
+    "role": "Inspecting saved action logs and DOM snapshots.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "library",
+    "title": "Playwright Python library",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/library",
+    "role": "Python sync/async APIs and browser lifecycle.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "drivers",
+    "title": "Python driver transport · v1.66.0",
+    "publisher": "Playwright",
+    "kind": "source-code",
+    "url": "https://github.com/microsoft/playwright-python/blob/v1.66.0/playwright/_impl/transport.py",
+    "role": "Versioned Python process and transport implementation.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "browser-type",
+    "title": "BrowserType API",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api/class-browsertype",
+    "role": "Launch and remote connection contracts.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "locators",
+    "title": "Locators",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/locators",
+    "role": "Accessible selectors, scoped filters and strictness.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "frames",
+    "title": "Frames",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/frames",
+    "role": "FrameLocator and separate frame documents.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "assertions",
+    "title": "Python assertions",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/test-assertions",
+    "role": "Auto-retrying expectations and matcher contracts.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "timeouts",
+    "title": "Test timeouts",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-timeouts",
+    "role": "Runner, action, navigation and assertion deadlines.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "clock",
+    "title": "Clock",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/clock",
+    "role": "Controlling time in the browser.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pages",
+    "title": "Pages",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/pages",
+    "role": "Opening tabs and handling popups.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "events",
+    "title": "Events",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/events",
+    "role": "Waiting for and listening to browser events.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "downloads",
+    "title": "Downloads",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/downloads",
+    "role": "Saving files before context close.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "dialogs",
+    "title": "Dialogs",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/dialogs",
+    "role": "Dialog behavior with and without a listener.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "contexts",
+    "title": "Browser context isolation",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/browser-contexts",
+    "role": "Context ownership and independent state.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "auth",
+    "title": "Authentication",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/auth",
+    "role": "Saved browser state and login reuse.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "context-api",
+    "title": "BrowserContext API",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api/class-browsercontext",
+    "role": "Cookies, storage, routes and artifact lifecycle.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "network",
+    "title": "Network",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/network",
+    "role": "Observing and intercepting requests.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "mock",
+    "title": "Mock APIs",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/mock",
+    "role": "Route fulfillment and HAR replay.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "websocket",
+    "title": "WebSocketRoute",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api/class-websocketroute",
+    "role": "Socket interception and frame forwarding.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "api-testing",
+    "title": "API testing",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api-testing",
+    "role": "API setup, requests and verification.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "request-context",
+    "title": "APIRequestContext",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api/class-apirequestcontext",
+    "role": "Request contexts, shared cookies and disposal.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pytest",
+    "title": "Pytest plugin reference",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/test-runners",
+    "role": "Python fixtures and CLI options.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "trace",
+    "title": "Python Trace Viewer",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/trace-viewer",
+    "role": "Capturing pytest traces and opening them.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "browsers",
+    "title": "Browsers",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/browsers",
+    "role": "Supported engines, browsers and installation.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "config",
+    "title": "Playwright Test configuration",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-configuration",
+    "role": "Node runner settings and projects.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "fixtures",
+    "title": "Test fixtures",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-fixtures",
+    "role": "Fixture scope and setup/teardown.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "projects",
+    "title": "Projects",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-projects",
+    "role": "Configuration variants and setup dependencies.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "reports",
+    "title": "Reporters",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-reporters",
+    "role": "Report output, formats and merged shard reports.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "debug",
+    "title": "Debugging tests",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/debug",
+    "role": "Inspector and live test debugging.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "codegen",
+    "title": "Test generator",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/codegen",
+    "role": "Recorder and generated selectors.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "emulation",
+    "title": "Emulation",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/emulation",
+    "role": "Device and browser context options.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "visual",
+    "title": "Visual comparisons",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-snapshots",
+    "role": "Image baseline comparison in Node Playwright Test.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "accessibility",
+    "title": "Accessibility testing",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/accessibility-testing",
+    "role": "Automated accessibility checks and limitations.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "aria",
+    "title": "ARIA snapshots",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/aria-snapshots",
+    "role": "Accessibility tree snapshots.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "ci",
+    "title": "Continuous integration",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/ci",
+    "role": "Installation, workers and artifacts on CI.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "parallel",
+    "title": "Parallelism",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-parallel",
+    "role": "Process boundaries, worker lifetime and parallel modes.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "retries",
+    "title": "Retries",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-retries",
+    "role": "Retries, flaky status and new workers after a failure.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "sharding",
+    "title": "Sharding",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/test-sharding",
+    "role": "Suite splitting and merging reports.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "pom",
+    "title": "Page object models",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/pom",
+    "role": "Composing locators around pages or components.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "best-practices",
+    "title": "Best practices",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/best-practices",
+    "role": "Isolation, locators and observable behavior.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "evaluation",
+    "title": "Evaluating JavaScript",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/evaluating",
+    "role": "Separating page and test execution environments.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "cdp",
+    "title": "CDPSession",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/python/docs/api/class-cdpsession",
+    "role": "Chromium DevTools Protocol access.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "electron",
+    "title": "Electron",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/api/class-electron",
+    "role": "Electron-specific automation support.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "android",
+    "title": "Android",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/api/class-android",
+    "role": "Android-specific automation support.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "extensions",
+    "title": "Chrome extensions",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/chrome-extensions",
+    "role": "Persistent Chromium context for extensions.",
+    "checkedAt": "2026-12-14"
+  },
+  {
+    "id": "webview2",
+    "title": "WebView2",
+    "publisher": "Playwright",
+    "kind": "official-documentation",
+    "url": "https://playwright.dev/docs/webview2",
+    "role": "Connecting to WebView2 on Windows.",
+    "checkedAt": "2026-12-14"
+  }
+]
