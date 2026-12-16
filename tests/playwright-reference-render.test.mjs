@@ -83,3 +83,47 @@ test("old /learn/playwright links redirect permanently to the same chapter, sect
   assert.equal(await redirectTarget({ topic: "locators", lang: "en" }), "/learn/automation?topic=playwright-locators&track=playwright&lang=en");
   assert.equal(await redirectTarget({ topic: "javascript:alert(1)", section: "<x>", lang: "fr" }), "/learn/automation?track=playwright");
 });
+
+test("experiment links open the matching live fixture and reference topic", async () => {
+  const guides = {
+    locators: "/learn/automation?topic=playwright-ref-locators&amp;track=playwright-reference&amp;lang=uk",
+    assertions: "/learn/automation?topic=playwright-ref-assertions-clock&amp;track=playwright-reference&amp;lang=uk",
+  };
+  for (const [demo, guide] of Object.entries(guides)) {
+    const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ demo, lang: "uk" })));
+    assert.ok(html.includes(`/playwright-lab/mechanisms.html?demo=${demo}&amp;lang=uk`));
+    assert.ok(html.includes(guide), demo);
+    assert.doesNotMatch(html, /TimeoutError/);
+  }
+});
+
+test("the Playwright reference is a Test automation track whose index lists every topic", async () => {
+  const { default: catalog, PLAYWRIGHT_REFERENCE_TRACK_ID } = await import("../content/playwright-learning/reference/catalog.ts");
+  const { automationTrackOptions } = await import("../content/automation-learning/tracks.ts");
+  const track = automationTrackOptions.find((option) => option.id === PLAYWRIGHT_REFERENCE_TRACK_ID);
+  assert.deepEqual(track?.moduleIds, catalog.topics.map((topic) => topic.id));
+  const index = catalog.topics.find((topic) => topic.id === "playwright-ref-index");
+  const availableSources = new Set(catalog.sources.map((source) => source.id));
+  assert.ok(index);
+  assert.equal(catalog.topics.length, 15);
+  for (const topic of catalog.topics) {
+    const h2s = (markdown) => [...markdown.matchAll(/^## .+$/gm)];
+    assert.equal(h2s(topic.markdown).length, h2s(topic.markdownUk).length, topic.id);
+    assert.ok(h2s(topic.markdown).length >= 3, topic.id);
+    assert.ok(topic.sourceIds.length > 0 && topic.sourceIds.every((id) => availableSources.has(id)), topic.id);
+    assert.doesNotMatch(topic.markdown + topic.markdownUk, /\/learn\/playwright\?/, topic.id);
+    if (topic !== index) {
+      assert.ok(index.markdown.includes(`topic=${topic.id}&track=playwright-reference)`), topic.id);
+      assert.ok(index.markdownUk.includes(`topic=${topic.id}&track=playwright-reference&lang=uk)`), topic.id);
+    }
+  }
+
+  const query = { topic: "playwright-ref-index", track: PLAYWRIGHT_REFERENCE_TRACK_ID, lang: "uk" };
+  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: { replace() {}, push() {} } },
+    createElement(PathnameContext.Provider, { value: "/learn/automation" },
+      createElement(SearchParamsContext.Provider, { value: new URLSearchParams(query) },
+        createElement(AutomationLearningPage, { mode: "public" })))));
+  assert.match(html, /Покажчик за API та симптомами/);
+  assert.match(html, /Довідник Playwright/);
+  assert.match(html, /Playwright \(Python\)/);
+});

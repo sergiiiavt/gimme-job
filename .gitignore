@@ -3,6 +3,8 @@
 # dependencies
 /node_modules
 /examples/playwright-lab/node_modules/
+/examples/playwright-lab/.venv/
+/examples/playwright-lab/.results/
 /.venv/
 __pycache__/
 *.py[cod]

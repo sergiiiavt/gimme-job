@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node actionability.mjs",
+    "test": "node actionability.mjs && playwright test",
     "record": "node actionability.mjs --record"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "playwright-core": "1.66.0"
   }
 }

@@ -25,6 +25,10 @@
     <div class="overlay" hidden><span>Overlay</span></div>
   </div>
   <p id="result" role="status" data-event="none">No events on the button yet</p>
+  <div id="inspector" hidden>
+    <p id="hit" role="status"></p>
+    <label id="pointer-option" hidden><input id="pass-through" type="checkbox"> <span>Let pointer events through the overlay</span></label>
+  </div>
 </main>
 <script>
   const query = new URLSearchParams(location.search);
@@ -43,6 +47,36 @@
     target.textContent = "Зберегти";
     overlay.firstElementChild.textContent = "Оверлей";
     result.textContent = "Кнопка ще не отримала подій";
+  }
+  if (query.get("inspect") === "1") {
+    const inspector = document.querySelector("#inspector");
+    const hit = document.querySelector("#hit");
+    const passThrough = document.querySelector("#pass-through");
+    const option = document.querySelector("#pointer-option");
+    const slot = document.querySelector(".slot");
+    inspector.hidden = false;
+    option.hidden = overlay.hidden;
+    if (uk) option.querySelector("span").textContent = "Пропускати події крізь оверлей";
+    function updateHit() {
+      const point = target.getBoundingClientRect();
+      const hitTarget = document.elementFromPoint(point.x + point.width / 2, point.y + point.height / 2);
+      let label = uk ? "ціль приховано" : "target is hidden";
+      if (!target.hidden) {
+        label = uk ? "кнопка" : "button";
+        if (overlay.contains(hitTarget)) label = uk ? "оверлей" : "overlay";
+      }
+      hit.textContent = (uk ? "У центрі кнопки браузер бачить: " : "At the center of the button, the browser hits: ") + label;
+    }
+    passThrough.addEventListener("change", () => {
+      overlay.style.pointerEvents = passThrough.checked ? "none" : "";
+      updateHit();
+    });
+    slot.addEventListener("click", (event) => {
+      if (!overlay.contains(event.target)) return;
+      result.textContent = uk ? "Оверлей отримав click" : "Overlay received click";
+    });
+    window.addEventListener("resize", updateHit);
+    updateHit();
   }
   target.addEventListener("pointerenter", () => {
     if (result.dataset.event === "click") return;

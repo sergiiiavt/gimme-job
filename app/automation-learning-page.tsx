@@ -3,15 +3,16 @@
 import automationCurriculum from "@/content/automation-learning/catalog";
 import referenceFrameworkModule from "@/content/automation-learning/reference-framework";
 import playwrightCatalog from "@/content/playwright-learning/catalog";
+import playwrightReferenceCatalog from "@/content/playwright-learning/reference/catalog";
 import { AUTOMATION_DEFAULT_TRACK_ID, automationTrackAliases, automationTrackOptions } from "@/content/automation-learning/tracks";
 import LearningDocumentPage from "./learning-document-page";
 
-// The Playwright for Python tutorial is a track of this page. Its chapters are long-form
+// The Playwright for Python tutorial and the Playwright reference are tracks of this page. Its chapters are long-form
 // markdown modules, so retrieval indexes them from their own catalog, not from these lessons.
 const curriculum = {
   ...automationCurriculum,
-  taxonomy: [...automationCurriculum.taxonomy, referenceFrameworkModule, ...playwrightCatalog.topics],
-  sources: [...automationCurriculum.sources, ...playwrightCatalog.sources],
+  taxonomy: [...automationCurriculum.taxonomy, referenceFrameworkModule, ...playwrightCatalog.topics, ...playwrightReferenceCatalog.topics],
+  sources: [...automationCurriculum.sources, ...playwrightCatalog.sources, ...playwrightReferenceCatalog.sources],
 };
 
 const automationTrackLayout = `
