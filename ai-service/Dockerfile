@@ -1,4 +1,4 @@
-FROM node:26.14.0-slim AS search-corpus
+FROM node:26.15.0-slim AS search-corpus
 WORKDIR /source
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
