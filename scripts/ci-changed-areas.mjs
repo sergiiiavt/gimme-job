@@ -2,8 +2,10 @@
 // The canonical `npm run verify` always runs; these suites only exercise
 // self-contained example labs and the Python AI service, so they are skipped
 // when nothing they read has changed. Any workflow or detector change runs all.
-import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
+//
+// Usage: node scripts/ci-changed-areas.mjs [changed-files.txt]
+// Without a readable file (for example on pushes to main) every suite runs.
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const ciAreas = {
@@ -17,30 +19,31 @@ export const ciAreas = {
   playwright_python_lab: ["examples/playwright-python-lab/", "public/playwright-lab/"],
 };
 
-const runEverything = [".github/workflows/ci.yml", "scripts/ci-changed-areas.mjs"];
+const runEverything = new Set([".github/workflows/ci.yml", "scripts/ci-changed-areas.mjs"]);
 
 /** @param {string[] | null} changedFiles null means the change set is unknown. */
 export function changedAreas(changedFiles) {
-  const all = changedFiles === null || changedFiles.some((file) => runEverything.includes(file));
+  const all = changedFiles === null || changedFiles.some((file) => runEverything.has(file));
   return Object.fromEntries(Object.entries(ciAreas).map(([area, prefixes]) => [
     area,
     all || changedFiles.some((file) => prefixes.some((prefix) => file.startsWith(prefix))),
   ]));
 }
 
-function listChangedFiles(base) {
-  if (!base) return null;
-  try {
-    const output = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" });
-    return output.split(/\r?\n/).filter(Boolean);
-  } catch {
-    return null;
-  }
+/** Reads a newline-separated changed-file list; a missing file means "unknown". */
+export function readChangedFiles(listPath) {
+  if (!listPath || !existsSync(listPath)) return null;
+  return readFileSync(listPath, "utf8").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+/** Prints `area=true|false` lines and appends them to the GitHub step output when set. */
+export function writeAreaOutputs(listPath, githubOutput, log = console.log) {
+  const lines = Object.entries(changedAreas(readChangedFiles(listPath))).map(([area, run]) => `${area}=${run}`);
+  log(lines.join("\n"));
+  if (githubOutput) appendFileSync(githubOutput, `${lines.join("\n")}\n`);
+  return lines;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const areas = changedAreas(listChangedFiles(process.env.CI_BASE_SHA));
-  const lines = Object.entries(areas).map(([area, run]) => `${area}=${run}`);
-  console.log(lines.join("\n"));
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`);
+  writeAreaOutputs(process.argv[2], process.env.GITHUB_OUTPUT);
 }

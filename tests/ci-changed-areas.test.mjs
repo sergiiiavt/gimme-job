@@ -28,3 +28,29 @@ test("workflow changes and an unknown change set run every suite", () => {
   assert.deepEqual(changedAreas(["scripts/ci-changed-areas.mjs"]), all);
   assert.deepEqual(changedAreas(null), all);
 });
+
+test("the CLI reads the changed-file list and writes GitHub step outputs", async () => {
+  const { mkdtemp, readFile, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { readChangedFiles, writeAreaOutputs } = await import("../scripts/ci-changed-areas.mjs");
+  const directory = await mkdtemp(join(tmpdir(), "ci-areas-"));
+  try {
+    const list = join(directory, "changed-files.txt");
+    const output = join(directory, "github-output.txt");
+    await writeFile(list, "ai-service/src/app.py\r\n\napp/page.tsx\n");
+    assert.deepEqual(readChangedFiles(list), ["ai-service/src/app.py", "app/page.tsx"]);
+    assert.equal(readChangedFiles(join(directory, "missing.txt")), null);
+    assert.equal(readChangedFiles(undefined), null);
+
+    const logged = [];
+    const lines = writeAreaOutputs(list, output, (text) => logged.push(text));
+    assert.ok(lines.includes("ai_service=true"));
+    assert.ok(lines.includes("docker_learning=false"));
+    assert.equal(logged[0], lines.join("\n"));
+    assert.equal(await readFile(output, "utf8"), `${lines.join("\n")}\n`);
+    assert.ok(writeAreaOutputs(undefined, undefined, () => {}).every((line) => line.endsWith("=true")));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

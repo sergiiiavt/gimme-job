@@ -17,7 +17,7 @@ function globToRegExp(glob) {
     } else if (char === "*") {
       pattern += "[^/]*";
     } else {
-      pattern += char.replace(/[.+^${}()|[\]\\?]/g, "\\$&");
+      pattern += char.replace(/[.+^${}()|[\]\\?]/g, String.raw`\$&`);
     }
   }
   return new RegExp(`^${pattern}$`);
