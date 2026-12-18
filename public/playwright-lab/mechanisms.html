@@ -13,28 +13,9 @@
   label { display:grid; font-size:13px; gap:3px; }
   button, select { min-height:37px; border:1px solid #afc3a5; background:#e4efe2; border-radius:6px; color:#284d34; font:inherit; padding:4px 9px; }
   button { cursor:pointer; }
-  .rows { display:grid; gap:5px; padding:0; }
-  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 9px; border:1px solid #dce4dc; border-radius:6px; }
-  .row[data-match="true"] { border-color:#5b8661; background:#eff5ee; }
-  pre { padding:8px; font-size:12px; background:#f2f5f1; white-space:pre-wrap; overflow-wrap:anywhere; }
   output { display:block; margin:7px 0; font-weight:650; }
 </style>
 <main>
-  <section id="locators" hidden>
-    <h1 data-en="Which buttons match?" data-uk="Які кнопки збігаються?"></h1>
-    <div class="controls">
-      <label><span data-en="Locator scope" data-uk="Область пошуку"></span>
-        <select id="scope">
-          <option value="all" data-en="All orders" data-uk="Усі замовлення"></option>
-          <option value="42" data-en="Only order 42" data-uk="Лише замовлення 42"></option>
-        </select>
-      </label>
-      <button type="button" id="reorder" data-en="Reverse order and rerender" data-uk="Переставити й перемалювати рядки"></button>
-    </div>
-    <ul class="rows" id="orders"></ul>
-    <output id="matches" aria-live="polite"></output>
-    <pre id="locator-code"></pre>
-  </section>
   <section id="assertions" hidden>
     <h1 data-en="What does a single read miss?" data-uk="Що пропускає одноразове читання?"></h1>
     <div class="controls">
@@ -58,48 +39,6 @@
   const ukrainian = language === "uk";
   document.documentElement.lang = language;
   document.querySelectorAll("[data-en]").forEach(node => { node.textContent = node.dataset[language]; });
-
-  function showLocators() {
-    const scope = document.querySelector("#scope");
-    const orders = document.querySelector("#orders");
-    let ids = [42, 84];
-    const buttonName = ukrainian ? "Відкрити" : "Open";
-    const orderName = ukrainian ? "Замовлення" : "Order";
-    function showMatches() {
-      const rows = [...orders.querySelectorAll(".row")];
-      const matches = scope.value === "all" ? rows : rows.filter(row => row.dataset.order === scope.value);
-      rows.forEach(row => { row.dataset.match = String(matches.includes(row)); });
-      const noun = ukrainian ? "Збігів" : "Matches";
-      document.querySelector("#matches").textContent = noun + ": " + matches.length + " · " +
-        (matches.length > 1 ? "strict mode violation" : ukrainian ? "одна ціль для click()" : "one target for click()");
-      const byRole = 'get_by_role("button", name="' + buttonName + '")';
-      document.querySelector("#locator-code").textContent = scope.value === "all" ? "page." + byRole :
-        'page.get_by_role("listitem").filter(has_text="' + orderName + ' 42").' + byRole;
-    }
-    function renderRows() {
-      orders.replaceChildren(...ids.map(id => {
-        const row = document.createElement("li");
-        row.className = "row";
-        row.dataset.order = String(id);
-        row.append(orderName + " " + id);
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = buttonName;
-        button.addEventListener("click", () => {
-          document.querySelector("#matches").textContent = orderName + " " + id + " · click";
-        });
-        row.append(button);
-        return row;
-      }));
-      showMatches();
-    }
-    scope.addEventListener("change", showMatches);
-    document.querySelector("#reorder").addEventListener("click", () => {
-      ids = [...ids].reverse();
-      renderRows();
-    });
-    renderRows();
-  }
 
   function showAssertions() {
     const state = document.querySelector("#app-state");
@@ -132,9 +71,7 @@
     });
   }
 
-  const demo = params.get("demo") === "assertions" ? "assertions" : "locators";
-  document.querySelector("#" + demo).hidden = false;
-  if (demo === "locators") showLocators();
-  else showAssertions();
+  document.querySelector("#assertions").hidden = false;
+  showAssertions();
 </script>
 </html>

@@ -1,64 +1,69 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import captures from "../../../public/playwright-lab/captures/index.json";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { SiteSidebar } from "../../site-navigation";
+import type { LabLanguage } from "./lab/store-fixture";
+import type { Syntax } from "./lab/syntax";
+import { DEFAULT_TOPIC, findTopic, TOPIC_GROUPS, TOPICS, type Topic, type TopicGroup } from "./lab/topics";
+import {
+  ACTIONABILITY_ACTIONS, ACTIONABILITY_SCENES, ActionabilityWorkspace, WaitingWorkspace,
+  type ActionabilityAction, type ActionabilityScene,
+} from "./lab-ui/behaviour-workspaces";
+import { UI_COPY } from "./lab-ui/copy";
+import { InlineText } from "./lab-ui/inline-text";
+import { readSyntaxPreference, rememberSyntax, subscribeSyntax } from "./lab-ui/lab-storage";
+import { LocatorWorkspace } from "./lab-ui/locator-workspace";
 import styles from "./playwright-playground.module.css";
 
 const path = "/playgrounds/playwright";
-const scenes = [
-  { id: "ready", en: "Ready", uk: "Готова", section: "action-matrix" },
-  { id: "overlay", en: "Covered by an overlay", uk: "Перекрита оверлеєм", section: "pointer-events" },
-  { id: "disabled", en: "Disabled", uk: "Вимкнена", section: "enabled" },
-  { id: "hidden", en: "Hidden", uk: "Прихована", section: "visibility" },
-] as const;
-const actions = ["click", "hover"] as const;
-const experiments = [
-  { id: "actionability", en: "Click target", uk: "Ціль кліку", guide: "/learn/automation?topic=playwright-actionability&track=playwright" },
-  { id: "locators", en: "Locator matches", uk: "Збіги локатора", guide: "/learn/automation?topic=playwright-ref-locators&track=playwright-reference" },
-  { id: "assertions", en: "Reading and waiting", uk: "Читання й очікування", guide: "/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference" },
-] as const;
-type Experiment = typeof experiments[number];
-type Language = "en" | "uk";
-const labels = {
-  en: {
-    description: "Inspect the DOM and compare how a Playwright check behaves", language: "Language",
-    experiments: "Experiments", guide: "Playwright reference →",
-    state: "Button state", action: "Action in the recording", liveDom: "Try on the page", reset: "Reset",
-    fixture: "Button fixture page", recording: "Recorded run", completed: "Action completed",
-    noEvent: "The target received no event.", event: "Event on the target",
-    log: "Playwright call log", trace: "Download trace", reference: "Read about this button state →",
-  },
-  uk: {
-    description: "Досліджуйте DOM і порівнюйте, як працюють перевірки Playwright", language: "Мова",
-    experiments: "Експерименти", guide: "Довідник Playwright →",
-    state: "Стан кнопки", action: "Дія в записі", liveDom: "Спробуйте на сторінці", reset: "Скинути",
-    fixture: "Сторінка зі станом кнопки", recording: "Запис прогону", completed: "Дію виконано",
-    noEvent: "Кнопка не отримала події.", event: "Подія на кнопці",
-    log: "Журнал Playwright", trace: "Завантажити трейс", reference: "Довідка про цей стан кнопки →",
-  },
-} as const;
 
-function playgroundHref(scene: string, action: string, language: Language) {
-  return `${path}?scene=${scene}&action=${action}&lang=${language}`;
+export function topicHref(topicId: string, language: LabLanguage, syntax: Syntax, extra: Record<string, string> = {}) {
+  const params = new URLSearchParams({ topic: topicId, ...extra, lang: language });
+  if (syntax === "ts") params.set("syntax", "ts");
+  return `${path}?${params.toString()}`;
 }
 
-function experimentHref(experiment: Experiment, language: Language, scene?: string, action?: string) {
-  return experiment.id === "actionability"
-    ? playgroundHref(scene ?? "ready", action ?? "click", language)
-    : `${path}?demo=${experiment.id}&lang=${language}`;
-}
-
-export default function PlaywrightPlayground({ scene, action, demo, language }: Readonly<{
+export default function PlaywrightPlayground({ topicId, example, scene, action, language, syntax: initialSyntax }: Readonly<{
+  topicId: string;
+  example?: number;
   scene?: string;
   action?: string;
-  demo?: string;
-  language: Language;
+  language: LabLanguage;
+  syntax?: Syntax;
 }>) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const experiment = experiments.find((item) => item.id === demo) ?? experiments[0];
-  const copy = labels[language];
+  const [chosenSyntax, setChosenSyntax] = useState<Syntax | undefined>(initialSyntax);
+  const storedSyntax = useSyncExternalStore(subscribeSyntax, readSyntaxPreference, () => null);
+  const syntax = chosenSyntax ?? storedSyntax ?? "python";
+  const copy = UI_COPY[language];
+  const topic = findTopic(topicId) ?? DEFAULT_TOPIC;
+
+  const changeSyntax = useCallback((next: Syntax) => {
+    setChosenSyntax(next);
+    rememberSyntax(next);
+    const url = new URL(globalThis.location.href);
+    if (next === "ts") url.searchParams.set("syntax", "ts");
+    else url.searchParams.delete("syntax");
+    globalThis.history.replaceState(globalThis.history.state, "", url);
+  }, []);
+
+  const index = TOPICS.indexOf(topic);
+  const href = (target: Topic) => topicHref(target.id, language, syntax);
+  const currentScene = (ACTIONABILITY_SCENES.find((item) => item.id === scene)?.id ?? "ready") as ActionabilityScene;
+  const currentAction = (ACTIONABILITY_ACTIONS.find((item) => item === action) ?? "click") as ActionabilityAction;
+  const languageHref = (target: LabLanguage) => topic.kind === "actionability"
+    ? topicHref(topic.id, target, syntax, { scene: currentScene, action: currentAction })
+    : topicHref(topic.id, target, syntax);
+
+  const intro = (
+    <>
+      <TopicNav current={topic} language={language} href={href} previous={TOPICS[index - 1]} next={TOPICS[index + 1]}/>
+      <p className={styles.groupLabel}>{TOPIC_GROUPS[topic.group][language]}</p>
+      <h2 className={styles.topicTitle}>{topic.title[language]}</h2>
+      {topic.answer.map((paragraph) => <p key={paragraph.en} className={styles.topicText}><InlineText text={paragraph[language]}/></p>)}
+    </>
+  );
 
   return (
     <main className="kb-shell">
@@ -83,32 +88,34 @@ export default function PlaywrightPlayground({ scene, action, demo, language }: 
               <p>{copy.description}</p>
             </div>
             <nav aria-label={copy.language} className={styles.switcher}>
-              <Link aria-current={language === "en" ? "true" : undefined} href={experimentHref(experiment, "en", scene, action)} lang="en">EN</Link>
-              <Link aria-current={language === "uk" ? "true" : undefined} href={experimentHref(experiment, "uk", scene, action)} lang="uk">UA</Link>
+              <Link aria-current={language === "en" ? "true" : undefined} href={languageHref("en")} lang="en" scroll={false}>EN</Link>
+              <Link aria-current={language === "uk" ? "true" : undefined} href={languageHref("uk")} lang="uk" scroll={false}>UA</Link>
             </nav>
           </header>
 
-          <div className={styles.toolbar}>
-            <nav aria-label={copy.experiments} className={styles.switcher}>
-              {experiments.map((item) => (
-                <Link key={item.id} aria-current={item.id === experiment.id ? "true" : undefined} href={experimentHref(item, language)}>
-                  {item[language]}
-                </Link>
-              ))}
-            </nav>
-            <Link href={`${experiment.guide}&lang=${language}`}>{copy.guide}</Link>
-          </div>
-
-          {experiment.id === "actionability" ? <ActionabilityLab scene={scene} action={action} language={language}/> : (
-            <section className={styles.panel} aria-label={experiment[language]}>
-              <iframe
-                className={styles.experimentFrame}
-                key={`${experiment.id}:${language}`}
-                sandbox="allow-scripts"
-                src={`/playwright-lab/mechanisms.html?demo=${experiment.id}&lang=${language}`}
-                title={experiment[language]}
-              />
-            </section>
+          {topic.kind === "locator" && (
+            <LocatorWorkspace
+              topic={topic}
+              language={language}
+              syntax={syntax}
+              onSyntaxChange={changeSyntax}
+              intro={intro}
+              initialExample={(example ?? 1) - 1}
+            />
+          )}
+          {topic.kind === "actionability" && (
+            <ActionabilityWorkspace
+              scene={currentScene}
+              action={currentAction}
+              language={language}
+              syntax={syntax}
+              onSyntaxChange={changeSyntax}
+              intro={intro}
+              sceneHref={(targetScene, targetAction) => topicHref(topic.id, language, syntax, { scene: targetScene, action: targetAction })}
+            />
+          )}
+          {topic.kind === "waiting" && (
+            <WaitingWorkspace language={language} syntax={syntax} onSyntaxChange={changeSyntax} intro={intro} reference={topic.reference}/>
           )}
         </div>
       </section>
@@ -117,80 +124,61 @@ export default function PlaywrightPlayground({ scene, action, demo, language }: 
   );
 }
 
-function ActionabilityLab({ scene, action, language }: Readonly<{
-  scene?: string;
-  action?: string;
-  language: Language;
+function TopicNav({ current, language, href, previous, next }: Readonly<{
+  current: Topic;
+  language: LabLanguage;
+  href: (topic: Topic) => string;
+  previous?: Topic;
+  next?: Topic;
 }>) {
-  const [reset, setReset] = useState(0);
-  const selected = scenes.find((candidate) => candidate.id === scene) ?? scenes[0];
-  const operation = action === "hover" ? "hover" : "click";
-  const run = captures.runs.find((candidate) => candidate.scene === selected.id && candidate.action === operation);
-  const copy = labels[language];
-  const reference = `/learn/automation?topic=playwright-actionability&track=playwright&section=${selected.section}&lang=${language}`;
-
+  const copy = UI_COPY[language];
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [filter, setFilter] = useState("");
+  const query = filter.trim().toLowerCase();
+  const matches = (topic: Topic) => !query || `${topic.title.en} ${topic.title.uk} ${topic.id}`.toLowerCase().includes(query);
+  const groups = (Object.keys(TOPIC_GROUPS) as TopicGroup[])
+    .map((group) => ({ group, topics: TOPICS.filter((topic) => topic.group === group && matches(topic)) }))
+    .filter((entry) => entry.topics.length > 0);
+  const close = () => {
+    menu.current?.removeAttribute("open");
+    setFilter("");
+  };
   return (
-    <>
-      <div className={styles.toolbar}>
-        <nav aria-label={copy.state} className={styles.switcher}>
-          {scenes.map((item) => (
-            <Link key={item.id} aria-current={item.id === selected.id ? "true" : undefined} href={playgroundHref(item.id, operation, language)} scroll={false}>
-              {item[language]}
-            </Link>
-          ))}
-        </nav>
-        <nav aria-label={copy.action} className={styles.switcher}>
-          {actions.map((item) => (
-            <Link key={item} aria-current={item === operation ? "true" : undefined} href={playgroundHref(selected.id, item, language)} scroll={false}>
-              <code>{item}()</code>
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      <div className={styles.workspace}>
-        <section className={styles.panel} aria-labelledby="live-dom">
-          <header className={styles.panelHeading}>
-            <h2 id="live-dom">{copy.liveDom}</h2>
-            <button type="button" onClick={() => setReset((count) => count + 1)}>{copy.reset}</button>
-          </header>
-          <iframe
-            key={`${selected.id}:${language}:${reset}`}
-            sandbox="allow-scripts"
-            src={`/playwright-lab/actionability.html?scene=${selected.id}&lang=${language}&inspect=1`}
-            title={copy.fixture}
+    <div className={styles.topicNav}>
+      {previous
+        ? <Link className={styles.stepLink} href={href(previous)} aria-label={copy.previous} title={previous.title[language]} scroll={false}>←</Link>
+        : <span className={styles.stepLink} aria-hidden="true">←</span>}
+      <details className={styles.topicMenu} ref={menu}>
+        <summary>{copy.allTopics}</summary>
+        <div className={styles.topicMenuPanel}>
+          <input
+            className={styles.topicFilter}
+            type="search"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder={copy.filterTopics}
+            aria-label={copy.filterTopics}
           />
-        </section>
-
-        <section className={styles.panel} aria-labelledby="recorded-run">
-          <header className={styles.panelHeading}>
-            <h2 id="recorded-run">{copy.recording}</h2>
-          </header>
-          {run && <div className={styles.recording} aria-live="polite">
-            <p className={styles.version}>Playwright {captures.version} · Chromium {captures.chromium} · {captures.recordedAt}</p>
-            <pre className={styles.command}><code>await target.{operation}({"{"} timeout: 1200 {"}"});</code></pre>
-            <p className={styles.outcome} data-timeout={Boolean(run.log)}>
-              {run.log ? "TimeoutError" : copy.completed}
-            </p>
-            <p className={styles.event}>
-              {run.event === "none" ? copy.noEvent : (
-                <>{copy.event} <code>{run.event}</code></>
-              )}
-            </p>
-            {run.log && <details className={styles.log} open>
-              <summary>{copy.log}</summary>
-              <pre><code>{run.log}</code></pre>
-            </details>}
-            <div className={styles.resources}>
-              <a href={`/playwright-lab/captures/${selected.id}-${operation}.zip`} download>{copy.trace}</a>
-              <a href="https://trace.playwright.dev/" target="_blank" rel="noreferrer">Trace Viewer ↗</a>
-            </div>
-          </div>}
-        </section>
-      </div>
-      <p className={styles.reference}>
-        <Link href={reference}>{copy.reference}</Link>
-      </p>
-    </>
+          <nav aria-label={copy.topics}>
+            {groups.map(({ group, topics }) => (
+              <div key={group}>
+                <h3>{TOPIC_GROUPS[group][language]}</h3>
+                <ul>
+                  {topics.map((topic) => (
+                    <li key={topic.id}>
+                      <Link href={href(topic)} aria-current={topic === current ? "page" : undefined} onClick={close} scroll={false}>{topic.title[language]}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {!groups.length && <p className={styles.muted}>{copy.noTopics}</p>}
+          </nav>
+        </div>
+      </details>
+      {next
+        ? <Link className={styles.stepLink} href={href(next)} aria-label={copy.next} title={next.title[language]} scroll={false}>→</Link>
+        : <span className={styles.stepLink} aria-hidden="true">→</span>}
+    </div>
   );
 }
