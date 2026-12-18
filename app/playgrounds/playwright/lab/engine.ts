@@ -148,11 +148,10 @@ function bySelector(ctx: Context, scopes: Scope[], args: Value[], options: Optio
     const expression = trimmed.replace(/^xpath=/, "");
     elements = [];
     for (const scope of scopes) {
-      const contextNode = "documentElement" in scope ? scope : scope;
       let result: XPathResult;
       try {
         const relative = "documentElement" in scope || !expression.startsWith("//") ? expression : `.${expression}`;
-        result = ctx.doc.evaluate(relative, contextNode, null, 7, null);
+        result = ctx.doc.evaluate(relative, scope, null, 7, null);
       } catch {
         throw new LabRuntimeError("unsupported", `Invalid XPath: ${expression}`);
       }
