@@ -91,7 +91,7 @@ jobs:
           docker compose --profile checks run --rm --no-deps checks --require-existing
 
       - name: Use Python 3.13
-        if: ${{ needs.changes.outputs.ai_service == 'true' || needs.changes.outputs.llm_examples == 'true' || needs.changes.outputs.agentic_lab == 'true' || needs.changes.outputs.observability_lab == 'true' }}
+        if: ${{ needs.changes.outputs.ai_service == 'true' || needs.changes.outputs.llm_examples == 'true' || needs.changes.outputs.agentic_lab == 'true' || needs.changes.outputs.observability_lab == 'true' || needs.changes.outputs.playwright_recordings == 'true' }}
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -101,7 +101,7 @@ jobs:
             ai-service/uv.lock
 
       - name: Install uv
-        if: ${{ needs.changes.outputs.ai_service == 'true' || needs.changes.outputs.llm_examples == 'true' }}
+        if: ${{ needs.changes.outputs.ai_service == 'true' || needs.changes.outputs.llm_examples == 'true' || needs.changes.outputs.playwright_recordings == 'true' }}
         run: 'python -m pip install --only-binary :all: uv==0.12.1'
 
       - name: Verify committed AI service lock

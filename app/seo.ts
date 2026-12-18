@@ -82,7 +82,7 @@ export const SITE_PAGE_SEO = {
   },
   playwrightPlayground: {
     title: "Playwright Playground",
-    description: "Compare locator.click() and locator.hover() against a live DOM fixture and inspect recorded Chromium traces.",
+    description: "Answers on Playwright locators, strict mode, actions and expect(), each with a live example: write a locator in Python or TypeScript and see what it matches on a practice page.",
     path: "/playgrounds/playwright",
   },
   games: {

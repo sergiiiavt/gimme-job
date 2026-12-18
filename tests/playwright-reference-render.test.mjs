@@ -26,7 +26,7 @@ const { PathnameContext, SearchParamsContext } = await import("next/dist/shared/
 const searchParams = (params) => ({ searchParams: Promise.resolve(params) });
 
 test("the selected Ukrainian scene opens the matching failed run, trace, and reference", async () => {
-  const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ scene: "overlay", action: "click", lang: "uk" })));
+  const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ topic: "actionability", scene: "overlay", action: "click", lang: "uk" })));
   assert.match(html, /\/playwright-lab\/actionability\.html\?scene=overlay&amp;lang=uk/);
   assert.match(html, /intercepts pointer events/);
   assert.match(html, /\/playwright-lab\/captures\/overlay-click\.zip/);
@@ -40,6 +40,12 @@ test("the disabled hover run shows a real event and no failure log", async () =>
   assert.doesNotMatch(html, /Playwright call log/);
   assert.match(html, /\/playwright-lab\/captures\/disabled-hover\.zip/);
   assert.match(html, /\/learn\/automation\?topic=playwright-actionability&amp;track=playwright&amp;section=enabled&amp;lang=en/);
+});
+
+test("old links without a topic still open the actionability topic", async () => {
+  const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ scene: "overlay", action: "click", lang: "uk" })));
+  assert.match(html, /\/playwright-lab\/actionability\.html\?scene=overlay&amp;lang=uk/);
+  assert.match(html, /\/playwright-lab\/captures\/overlay-click\.zip/);
 });
 
 test("unknown scenario and action fall back to the ready button and click", async () => {
@@ -85,17 +91,27 @@ test("old /learn/playwright links redirect permanently to the same chapter, sect
   assert.equal(await redirectTarget({ topic: "javascript:alert(1)", section: "<x>", lang: "fr" }), "/learn/automation?track=playwright");
 });
 
-test("experiment links open the matching live fixture and reference topic", async () => {
-  const guides = {
-    locators: "/learn/automation?topic=playwright-ref-locators&amp;track=playwright-reference&amp;lang=uk",
-    assertions: "/learn/automation?topic=playwright-ref-assertions-clock&amp;track=playwright-reference&amp;lang=uk",
-  };
-  for (const [demo, guide] of Object.entries(guides)) {
-    const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ demo, lang: "uk" })));
-    assert.ok(html.includes(`/playwright-lab/mechanisms.html?demo=${demo}&amp;lang=uk`));
-    assert.ok(html.includes(guide), demo);
-    assert.doesNotMatch(html, /TimeoutError/);
-  }
+test("reference links to the old experiments open the matching topics", async () => {
+  const waiting = renderToStaticMarkup(await PlaygroundPage(searchParams({ demo: "assertions", lang: "uk" })));
+  assert.ok(waiting.includes("/playwright-lab/mechanisms.html?demo=assertions&amp;lang=uk"));
+  assert.ok(waiting.includes("/learn/automation?topic=playwright-ref-assertions-clock&amp;track=playwright-reference&amp;lang=uk"));
+  const locators = renderToStaticMarkup(await PlaygroundPage(searchParams({ demo: "locators", lang: "uk" })));
+  assert.match(locators, /Strict mode violation/);
+  assert.match(locators, /srcDoc=|srcdoc=/i, "the locator topic renders the practice page inline");
+  assert.ok(locators.includes("Додати в кошик"));
+});
+
+test("the default topic renders the three panes with a working example", async () => {
+  const html = renderToStaticMarkup(await PlaygroundPage(searchParams({})));
+  for (const label of ["Topic", "Code", "Practice page"]) assert.match(html, new RegExp(`aria-label="${label}"`));
+  assert.match(html, /get_by_role\(&quot;button&quot;\)/);
+  assert.match(html, /aria-label="Playwright code"/);
+  assert.doesNotMatch(html, /Lesson \d+ of|\d+\/\d+ ✓/, "no course progress");
+});
+
+test("a topic link with an example number opens that example in the editor", async () => {
+  const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ topic: "role", example: "2", syntax: "ts" })));
+  assert.match(html, /<textarea[^>]*>page\.getByRole\(&#x27;button&#x27;, \{ name: &#x27;Sign in&#x27; \}\);<\/textarea>/);
 });
 
 test("the Playwright reference is a Test automation track whose index lists every topic", async () => {
