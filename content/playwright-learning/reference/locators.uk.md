@@ -8,7 +8,7 @@
 
 ## Strict mode violation
 
-[Порівняти один і кілька збігів у Playground](/playgrounds/playwright?demo=locators&lang=uk).
+[Порівняти один і кілька збігів у Playground](/playgrounds/playwright?topic=strictness&lang=uk).
 
 `count()` може повернути два збіги. `click()` на цьому локаторі впаде, бо має дві цілі. Спочатку звузьте пошук до потрібного запису.
 

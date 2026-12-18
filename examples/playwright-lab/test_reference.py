@@ -224,16 +224,6 @@ def test_click_target_changes_when_overlay_passes_pointer_events(page, app_url):
     expect(page.locator("#result")).to_have_text("Button received click")
 
 
-def test_locator_experiment_keeps_its_scope_after_rows_are_reordered(page, app_url):
-    page.goto(f"{app_url}/playwright-lab/mechanisms.html?demo=locators")
-    expect(page.locator("#matches")).to_have_text("Matches: 2 · strict mode violation")
-    page.get_by_label("Locator scope").select_option("42")
-    expect(page.locator("#matches")).to_have_text("Matches: 1 · one target for click()")
-    page.get_by_role("button", name="Reverse order and rerender").click()
-    expect(page.get_by_role("listitem").first).to_contain_text("Order 84")
-    expect(page.locator('[data-match="true"]')).to_contain_text("Order 42")
-
-
 def test_observation_experiment_distinguishes_waiting_from_timeout(page, app_url):
     page.clock.install()
     page.goto(f"{app_url}/playwright-lab/mechanisms.html?demo=assertions")

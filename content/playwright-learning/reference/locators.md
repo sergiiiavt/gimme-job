@@ -8,7 +8,7 @@ A locator resolves the current DOM each time an action or locator assertion uses
 
 ## Strict mode violation
 
-[Compare one and several matches in the Playground](/playgrounds/playwright?demo=locators&lang=en).
+[Compare one and several matches in the Playground](/playgrounds/playwright?topic=strictness&lang=en).
 
 `count()` can return two. `click()` then fails because it has two targets. Scope the search to the business entity before choosing an action.
 
