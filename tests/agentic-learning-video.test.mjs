@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { register } from "tsx/esm/api";
+import { assertIncludesInOrder } from "./helpers/contracts.mjs";
 
 register();
 
@@ -14,33 +15,23 @@ const {
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("agentic video list preserves the four existing videos and their titles", () => {
-  assert.deepEqual(agenticVideos.map(({ videoId }) => videoId), [
+test("agentic video list preserves the existing videos", () => {
+  assertIncludesInOrder(agenticVideos.map(({ videoId }) => videoId), [
     "zW4SEqgFBJc",
     "rSDKAjao_7Q",
     "LZ79ZwTI6lU",
     "geoFJ6OXMKE",
   ]);
   assert.equal(new Set(agenticVideos.map(({ id }) => id)).size, agenticVideos.length);
-  assert.deepEqual(agenticVideos.map(({ title }) => title), [
-    "Claude Code Desktop: from zero to a working web app",
-    "Контент-завод з Claude Cowork, Notion та Skill Editor",
-    "Як автоматизувати 80% роботи за €20? Повний огляд Claude Cowork",
-    "Інженер Claude показав, ЯК ПРАВИЛЬНО писати промти",
-  ]);
   for (const video of agenticVideos) {
+    assert.ok(video.title.trim(), `${video.id} needs a title`);
     assert.ok(video.channel);
     assert.match(video.channelUrl, /^https:\/\/www\.youtube\.com\//);
   }
 });
 
 test("video table-of-contents labels are concise and independent from full video titles", () => {
-  assert.deepEqual(agenticVideos.map(({ tocTitle }) => tocTitle), [
-    "Claude Code Desktop",
-    "Claude Cowork + Notion",
-    "Огляд Claude Cowork",
-    "Промпти для Claude",
-  ]);
+  assert.ok(agenticVideos.every(({ tocTitle }) => tocTitle.trim().length > 0));
   assert.ok(agenticVideos.every(({ title, tocTitle }) => title !== tocTitle && tocTitle.length <= 24));
 });
 

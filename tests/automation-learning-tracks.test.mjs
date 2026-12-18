@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { register as registerLoader } from "node:module";
 import test from "node:test";
 import { register as registerTsx } from "tsx/esm/api";
+import { assertIncludesInOrder } from "./helpers/contracts.mjs";
 
 registerTsx();
 registerLoader("./helpers/raw-markdown-loader.mjs", import.meta.url);
@@ -16,24 +17,25 @@ const [
   import("../content/automation-learning/robot-framework-path.ts"),
 ]);
 
-test("Test Automation uses eight broad tracks without losing learning modules", async () => {
-  assert.deepEqual(automationTrackOptions.map(({ id, label }) => [id, label]), [
-    ["foundations", "Fundamentals & Architecture"],
-    ["python-setup", "Python & pytest"],
-    ["automation", "Web / API / Mobile"],
-    ["real-projects", "Desktop Automation Example"],
-    ["reference-framework", "Framework Reference"],
-    ["robot-framework", "Robot Framework"],
-    ["playwright", "Playwright (Python)"],
-    ["playwright-reference", "Playwright reference"],
+test("Test Automation keeps its broad tracks and learning modules in order", async () => {
+  assertIncludesInOrder(automationTrackOptions.map(({ id }) => id), [
+    "foundations",
+    "python-setup",
+    "automation",
+    "real-projects",
+    "reference-framework",
+    "robot-framework",
+    "playwright",
+    "playwright-reference",
   ], "the tool courses, Robot Framework and Playwright, follow Framework Reference; the Playwright reference follows its tutorial");
+  assert.ok(automationTrackOptions.every(({ label }) => label.trim().length > 0), "every track has a label");
   assert.equal(AUTOMATION_DEFAULT_TRACK_ID, "foundations");
 
   const modules = Object.fromEntries(automationTrackOptions.map((option) => [option.id, option.moduleIds]));
-  assert.deepEqual(modules.foundations, ["automation-foundations", "framework-architecture", "test-data", "flakiness", "ci-and-reporting", "quality-strategy"]);
-  assert.deepEqual(modules["python-setup"], ["project-setup", "pytest-core"]);
-  assert.deepEqual(modules.automation, ["api-testing", "web-ui-testing", "mobile-testing", "contract-and-property"]);
-  assert.deepEqual(modules["real-projects"], ["desktop-automation-overview", "desktop-automation-python", "desktop-automation-dotnet", "desktop-automation-ci"]);
+  assertIncludesInOrder(modules.foundations, ["automation-foundations", "framework-architecture", "test-data", "flakiness", "ci-and-reporting", "quality-strategy"]);
+  assertIncludesInOrder(modules["python-setup"], ["project-setup", "pytest-core"]);
+  assertIncludesInOrder(modules.automation, ["api-testing", "web-ui-testing", "mobile-testing", "contract-and-property"]);
+  assertIncludesInOrder(modules["real-projects"], ["desktop-automation-overview", "desktop-automation-python", "desktop-automation-dotnet", "desktop-automation-ci"]);
   assert.deepEqual(modules["reference-framework"], ["reference-framework"]);
   assert.deepEqual(modules["robot-framework"], robotFrameworkChapterIds);
 

@@ -19,6 +19,16 @@ const eslintConfig = defineConfig([
     "build/**",
     "**/.venv/**",
     "next-env.d.ts",
+    // Generated output and local state. Agent worktrees under .claude/ are full repository
+    // copies with their own dist bundles; linting them multiplies local lint time.
+    ".claude/**",
+    "**/dist/**",
+    "coverage/**",
+    ".wrangler/**",
+    ".vinext/**",
+    ".sites-runtime/**",
+    "work/**",
+    "artifacts/**",
   ]),
 ]);
 

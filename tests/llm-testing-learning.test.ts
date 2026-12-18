@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { register as registerLoader } from "node:module";
 import test from "node:test";
 import { register as registerTsx } from "tsx/esm/api";
+import { assertIncludesInOrder } from "./helpers/contracts.mjs";
 
 registerTsx();
 registerLoader("./helpers/raw-markdown-loader.mjs", import.meta.url);
@@ -86,7 +87,7 @@ function fencedBlocks(markdown: string, languages: readonly string[]) {
 }
 
 test("the generative AI course begins with foundations before testing and progresses to pro", () => {
-  assert.deepEqual(llmTestingCatalog.topics.map((topic: Topic) => topic.id), expectedTopicIds);
+  assertIncludesInOrder(llmTestingCatalog.topics.map((topic: Topic) => topic.id), expectedTopicIds);
 
   const levels = llmTestingCatalog.topics.map((topic: Topic) => levelOrder.indexOf(topic.level));
   assert.ok(levels.every((level: number) => level >= 0), "every chapter has a known level");

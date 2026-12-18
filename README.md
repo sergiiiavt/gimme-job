@@ -303,7 +303,7 @@ cd ai-service
 python -m unittest discover -s tests -v
 ```
 
-Pull-request CI runs the canonical repository checks, the Python AI-service tests, and the credentialed SonarQube Cloud quality gate.
+Pull-request CI runs the canonical repository checks and the credentialed SonarQube Cloud quality gate. The Python AI-service tests, Docker capstone, and example labs run when their folders change (see `scripts/ci-changed-areas.mjs`). Main re-runs `npm run verify` after every merge.
 
 `package.json` is the executable source of truth for current Node-side validation commands; `AGENTS.md` defines the repository-wide engineering/release policy.
 

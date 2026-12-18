@@ -6,11 +6,26 @@ These instructions apply to every automated coding assistant working in this rep
 
 1. Read the user's request literally and identify the smallest set of files that should change.
 2. Inspect `git status`, the relevant code, its tests, and all CSS selectors or API consumers connected to the change before editing.
-3. Fetch the latest `origin/main` and work on a new `agent/*` branch.
+3. Fetch the latest `origin/main` and work on a new `agent/*` branch in your own Git worktree (see "Parallel agents").
 4. Preserve unrelated user changes. Stage only files that belong to the task.
 5. If a necessary change expands beyond the requested area, explain the dependency and keep the expansion minimal.
 
 Do not bundle opportunistic copy rewrites, visual redesigns, backend refactors, configuration changes, or dependency upgrades into a narrow task. A green build does not prove that the requested behavior is correct.
+
+## Parallel agents
+
+Claude, ChatGPT/Codex, and other assistants work on this repository at the same time. Assume another agent may be active.
+
+- Never edit, switch branches, build, or run `npm run verify` in a checkout another agent or the user may be using. Create one worktree per task from `origin/main` (for example `git worktree add -b agent/<topic> ../gimmejob-<topic> origin/main`) and remove it after the PR merges.
+- Build output (`dist/`, `coverage/`, `.wrangler/`) is per worktree; two concurrent builds in one folder produce failures that look like flaky tests.
+- Untracked or uncommitted files you did not create belong to someone else. Leave them alone and do not commit them.
+- Before merging, update the branch with the latest `origin/main` and let CI pass again. Main re-runs the full verification after every merge, so a red main is visible immediately.
+
+## When an unrelated test fails
+
+1. Rebase on the latest `origin/main` and rerun the failing test alone. Most "unrelated" failures come from a stale branch or a shared build folder.
+2. If the test also fails on a clean `origin/main` worktree, main is broken: fix it in a separate, clearly described commit or PR, and say so to the user. Do not hide the fix inside the feature change.
+3. Never weaken an assertion just to get green. Change a test only when the intended behavior changed or the test pins an implementation detail (see "Test design and ownership").
 
 ## Product invariants
 
@@ -64,6 +79,8 @@ When adding, removing, nesting, or reordering a rendered element:
 - Do not create god tests that mix unrelated product areas. A failing test name should identify the domain that regressed.
 - Formatting, helper extraction, or equivalent refactoring must not break behavioral tests when observable behavior is unchanged.
 - When structured data drives UI behavior, expose that data through a pure module and test the data directly instead of scraping the rendering component's source text.
+- Content, navigation, tracks, and catalogs are additive. Protect existing IDs and their order with `assertIncludesInOrder` and counts with `assertAtLeast` from `tests/helpers/contracts.mjs`; do not use exact `deepEqual` lists or exact `.length` values that break when an item is added.
+- If your change forces an edit to an existing test that regex-matches source text or pins an exact list or count of additive content, convert that assertion to the data-level form above instead of updating the regex or number. This is how legacy source contracts migrate.
 
 ## Local-agent protocol changes
 
@@ -85,9 +102,18 @@ Before publishing a completed change, run the canonical local CI-equivalent veri
 npm run verify
 ```
 
-`npm run verify` covers linting, shipped-application and local-agent type checking, content and asset validators, the canonical D1 migration contract, the production build, Node tests with coverage, and Cloudflare artifact validation. A successful `npm run build` alone is not sufficient. GitHub Actions should not be the first place these deterministic checks are run.
+`npm run verify` covers linting, shipped-application and local-agent type checking, content and asset validators, the canonical D1 migration contract, the production build, Node tests with coverage, and Cloudflare artifact validation. `verify:fast` runs its four checks in parallel and ESLint uses a cache, so repeated runs are quick. A successful `npm run build` alone is not sufficient. GitHub Actions should not be the first place these deterministic checks are run.
 
-SonarQube remains a remote CI gate because it requires repository credentials and the generated coverage report.
+Pull-request CI runs more than `npm run verify`. These suites run only when their files change (`scripts/ci-changed-areas.mjs` owns the mapping); run the matching one locally when you touch it:
+
+- `ai-service/`: Python AI-service tests with coverage;
+- `examples/docker-learning/`: Docker capstone containers;
+- `examples/llm-testing/`, `examples/agentic-mcp-lab/`, `examples/observability-lab/`, `examples/pytest-fixtures/`, `examples/playwright-python-lab/`, `examples/playwright-lab/` (and `public/playwright-lab/`): their course labs.
+
+SonarQube Cloud remains a remote gate because it requires credentials. It is the most common CI failure, so design for it:
+
+- New code outside `sonar.coverage.exclusions` needs at least 80% coverage. Put testable logic in plain `.ts`/`.mjs` modules with Node tests. Presentation shells are excluded by name (`page.tsx`, `layout.tsx`, `*-page.tsx`, `*-page-client.tsx`, `*-overlay.tsx`, and TSX under `app/learn/`, `app/workspace/`, `app/reference/`, `app/uk/`, `app/playgrounds/`), so name new shells accordingly instead of adding exclusion entries.
+- Security, reliability, and maintainability ratings on new code must stay A. In workflows, use HTTPS only, and verify any downloaded artifact (checksum or pinned action) before executing it.
 
 Production D1 schema history is owned by `drizzle/*.sql`. Add schema changes as the next sequential migration; never rename, regenerate, or rewrite an already-applied migration. Historical duplicate prefixes are preserved for compatibility, but new duplicate prefixes are forbidden.
 
