@@ -40,6 +40,18 @@ async function waitForIndex(attempt = 1) {
   await setTimeout(10_000);
   return waitForIndex(attempt + 1);
 }
+// The gateway can report the new revision before every replica and the public Worker
+// route serve it, so a ready index still gets a short bounded retry window.
+async function verifyQueriesWithRetry(attempt = 1) {
+  try {
+    await verifyQueries();
+  } catch (error) {
+    if (attempt >= 6) throw error;
+    console.log(`Search acceptance not ready (${attempt}/6): ${error.message}`);
+    await setTimeout(15_000);
+    return verifyQueriesWithRetry(attempt + 1);
+  }
+}
 await waitForIndex();
-await verifyQueries();
+await verifyQueriesWithRetry();
 console.log("Current lexical and semantic search index verified.");

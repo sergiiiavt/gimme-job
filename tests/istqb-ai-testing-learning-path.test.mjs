@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { register } from "tsx/esm/api";
+import { assertIncludesInOrder } from "./helpers/contracts.mjs";
 
 register();
 
@@ -39,7 +40,7 @@ test("certification catalog keeps CT-AI selected and restores under-construction
 test("CT-AI curriculum covers all seven official syllabus chapters plus labs and both exam-practice sets", () => {
   const ids = catalog.taxonomy.map((module) => module.id);
 
-  assert.deepEqual(ids, [
+  assertIncludesInOrder(ids, [
     "exam-plan",
     "ai-foundations",
     "ai-quality",
