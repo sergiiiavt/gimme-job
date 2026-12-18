@@ -3,9 +3,9 @@
 // self-contained example labs and the Python AI service, so they are skipped
 // when nothing they read has changed. Any workflow or detector change runs all.
 //
-// Usage: node scripts/ci-changed-areas.mjs [changed-files.txt]
-// Without a readable file (for example on pushes to main) every suite runs.
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+// Usage: git diff --name-only "$CI_BASE_SHA"...HEAD | node scripts/ci-changed-areas.mjs
+// Without CI_BASE_SHA (for example on pushes to main) the change set is unknown and every suite runs.
+import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const ciAreas = {
@@ -30,20 +30,21 @@ export function changedAreas(changedFiles) {
   ]));
 }
 
-/** Reads a newline-separated changed-file list; a missing file means "unknown". */
-export function readChangedFiles(listPath) {
-  if (!listPath || !existsSync(listPath)) return null;
-  return readFileSync(listPath, "utf8").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+/** Parses a newline-separated changed-file list; an unknown change set is null. */
+export function parseChangedFiles(text, known) {
+  if (!known) return null;
+  return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 }
 
 /** Prints `area=true|false` lines and appends them to the GitHub step output when set. */
-export function writeAreaOutputs(listPath, githubOutput, log = console.log) {
-  const lines = Object.entries(changedAreas(readChangedFiles(listPath))).map(([area, run]) => `${area}=${run}`);
+export function writeAreaOutputs(changedFiles, githubOutput, log = console.log) {
+  const lines = Object.entries(changedAreas(changedFiles)).map(([area, run]) => `${area}=${run}`);
   log(lines.join("\n"));
   if (githubOutput) appendFileSync(githubOutput, `${lines.join("\n")}\n`);
   return lines;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeAreaOutputs(process.argv[2], process.env.GITHUB_OUTPUT);
+  const known = Boolean(process.env.CI_BASE_SHA);
+  writeAreaOutputs(parseChangedFiles(known ? readFileSync(0, "utf8") : "", known), process.env.GITHUB_OUTPUT);
 }

@@ -40,10 +40,11 @@ jobs:
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -n "$CI_BASE_SHA" ]; then
-            git diff --name-only "$CI_BASE_SHA"...HEAD > "$RUNNER_TEMP/changed-files.txt" || rm -f "$RUNNER_TEMP/changed-files.txt"
+          if [ -n "$CI_BASE_SHA" ] && git diff --name-only "$CI_BASE_SHA"...HEAD > "$RUNNER_TEMP/changed-files.txt"; then
+            node scripts/ci-changed-areas.mjs < "$RUNNER_TEMP/changed-files.txt"
+          else
+            CI_BASE_SHA= node scripts/ci-changed-areas.mjs
           fi
-          node scripts/ci-changed-areas.mjs "$RUNNER_TEMP/changed-files.txt"
 
   validate:
     name: Validate
