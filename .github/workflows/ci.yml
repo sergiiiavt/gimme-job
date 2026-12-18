@@ -14,9 +14,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docker_learning: ${{ steps.areas.outputs.docker_learning }}
+      ai_service: ${{ steps.areas.outputs.ai_service }}
+      llm_examples: ${{ steps.areas.outputs.llm_examples }}
+      agentic_lab: ${{ steps.areas.outputs.agentic_lab }}
+      observability_lab: ${{ steps.areas.outputs.observability_lab }}
+      playwright_recordings: ${{ steps.areas.outputs.playwright_recordings }}
+      fixture_examples: ${{ steps.areas.outputs.fixture_examples }}
+      playwright_python_lab: ${{ steps.areas.outputs.playwright_python_lab }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Pull requests run the optional lab and AI-service suites only when their files change.
+      # Pushes to main leave CI_BASE_SHA empty, which runs every suite.
+      - name: Detect changed areas
+        id: areas
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$CI_BASE_SHA" ] && git diff --name-only "$CI_BASE_SHA"...HEAD > "$RUNNER_TEMP/changed-files.txt"; then
+            node scripts/ci-changed-areas.mjs < "$RUNNER_TEMP/changed-files.txt"
+          else
+            CI_BASE_SHA= node scripts/ci-changed-areas.mjs
+          fi
+
   validate:
     name: Validate
     if: github.event_name == 'pull_request'
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -38,6 +71,7 @@ jobs:
         run: npm run verify
 
       - name: Verify Docker learning capstone containers
+        if: needs.changes.outputs.docker_learning == 'true'
         working-directory: examples/docker-learning
         env:
           COMPOSE_PROJECT_NAME: docker-course-${{ github.run_id }}-${{ github.run_attempt }}
@@ -57,6 +91,7 @@ jobs:
           docker compose --profile checks run --rm --no-deps checks --require-existing
 
       - name: Use Python 3.13
+        if: ${{ needs.changes.outputs.ai_service == 'true' || needs.changes.outputs.llm_examples == 'true' || needs.changes.outputs.agentic_lab == 'true' || needs.changes.outputs.observability_lab == 'true' }}
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -66,15 +101,19 @@ jobs:
             ai-service/uv.lock
 
       - name: Install uv
+        if: ${{ needs.changes.outputs.ai_service == 'true' || needs.changes.outputs.llm_examples == 'true' }}
         run: 'python -m pip install --only-binary :all: uv==0.12.1'
 
       - name: Verify committed AI service lock
+        if: needs.changes.outputs.ai_service == 'true'
         run: uv lock --project ai-service --check
 
       - name: Install AI service test dependencies
+        if: needs.changes.outputs.ai_service == 'true'
         run: uv sync --project ai-service --frozen --extra test --no-build --no-install-project
 
       - name: Verify AI service with coverage
+        if: needs.changes.outputs.ai_service == 'true'
         env:
           PYTHONPATH: ai-service/src
         run: |
@@ -85,9 +124,11 @@ jobs:
           find ai-service -type d -name __pycache__ -prune -exec rm -rf {} +
 
       - name: Verify committed LLM testing examples lock
+        if: needs.changes.outputs.llm_examples == 'true'
         run: uv lock --project examples/llm-testing --check
 
       - name: Verify LLM testing course examples
+        if: needs.changes.outputs.llm_examples == 'true'
         run: |
           uv sync --project examples/llm-testing --frozen --no-build
           examples/llm-testing/.venv/bin/python -m pytest examples/llm-testing -q
@@ -95,16 +136,19 @@ jobs:
           find examples/llm-testing -type d -name __pycache__ -prune -exec rm -rf {} +
 
       - name: Verify AI agents & MCP lab
+        if: needs.changes.outputs.agentic_lab == 'true'
         run: |
           python -m unittest discover -s examples/agentic-mcp-lab -v
           find examples/agentic-mcp-lab -type d -name __pycache__ -prune -exec rm -rf {} +
 
       - name: Verify observability lab
+        if: needs.changes.outputs.observability_lab == 'true'
         run: |
           python -m unittest discover -s examples/observability-lab -v
           find examples/observability-lab -type d -name __pycache__ -prune -exec rm -rf {} +
 
       - name: Verify Playwright Playground recordings
+        if: needs.changes.outputs.playwright_recordings == 'true'
         working-directory: examples/playwright-lab
         run: |
           npm ci --ignore-scripts
@@ -134,7 +178,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          python - <<'PY' | tee sonar-diagnostics.txt
+          python3 - <<'PY' | tee sonar-diagnostics.txt
           import base64
           import json
           import os
@@ -249,6 +293,8 @@ jobs:
 
   fixture-examples:
     name: pytest + Playwright fixture examples
+    needs: changes
+    if: needs.changes.outputs.fixture_examples == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -276,6 +322,8 @@ jobs:
 
   playwright-python-lab:
     name: Playwright for Python tutorial lab
+    needs: changes
+    if: needs.changes.outputs.playwright_python_lab == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -310,8 +358,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  # Pull requests may merge while behind main, so main itself re-runs the full
+  # deterministic verification after every merge.
   sonar-main:
-    name: Refresh Sonar main
+    name: Verify main and refresh Sonar
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -330,11 +380,8 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Build for coverage-backed analysis
-        run: npm run build
-
-      - name: Collect coverage
-        run: npm run test:coverage
+      - name: Verify repository and collect coverage
+        run: npm run verify
 
       - name: Use Python 3.13
         uses: actions/setup-python@v7

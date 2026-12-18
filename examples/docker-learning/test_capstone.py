@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from checks import check, request
@@ -34,7 +35,10 @@ class CapstoneTest(unittest.TestCase):
             self.process.kill()
             self.process.communicate()
             self.fail("API did not stop gracefully")
-        self.assertEqual(self.process.returncode, 0)
+        # Windows has no SIGTERM handler: send_signal terminates the process with exit code 1.
+        # Graceful shutdown is a container (POSIX) contract, checked on Linux CI.
+        if os.name != "nt":
+            self.assertEqual(self.process.returncode, 0)
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -52,7 +56,9 @@ class CapstoneTest(unittest.TestCase):
         check(self.base_url, require_existing=True)
 
     def test_storage_failure_is_reported_without_internal_details(self):
-        with sqlite3.connect(self.database_path) as database:
+        # sqlite3's own context manager commits but does not close; an open handle blocks
+        # temporary-directory cleanup on Windows.
+        with closing(sqlite3.connect(self.database_path)) as database, database:
             database.execute("DROP TABLE counter")
         self.assertEqual(request(self.base_url, "/health"), (503, {"error": "storage unavailable"}))
         self.assertEqual(request(self.base_url, "/counter", "POST"), (503, {"error": "storage unavailable"}))

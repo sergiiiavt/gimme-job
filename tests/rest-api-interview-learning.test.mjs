@@ -441,9 +441,8 @@ test("API and Integration catalog keeps the requested topic order and placeholde
 });
 
 test("API presentation shells follow the repository Sonar coverage policy", async () => {
-  const sonar = await readFile(projectFile("sonar-project.properties"), "utf8");
-  assert.match(sonar, /app\/api-integration-page\.tsx/);
-  assert.match(sonar, /app\/learn\/api\/page\.tsx/);
-  assert.match(sonar, /sonar\.javascript\.lcov\.reportPaths=coverage\/lcov\.info/);
-  assert.match(sonar, /API & integration follows the/);
+  const { isCoverageExcluded, sonarProperty } = await import("../scripts/sonar-coverage-policy.mjs");
+  assert.equal(isCoverageExcluded("app/api-integration-page.tsx"), true);
+  assert.equal(isCoverageExcluded("app/learn/api/page.tsx"), true);
+  assert.equal(sonarProperty("sonar.javascript.lcov.reportPaths"), "coverage/lcov.info");
 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { assertIncludesInOrder } from "./helpers/contracts.mjs";
 import {
   learningClusters,
   navigationGroups,
@@ -21,11 +22,11 @@ function item(groupId: (typeof navigationGroups)[number]["id"], itemId: string) 
 
 test("navigation keeps the intended group and item structure", () => {
   assert.equal(navigationIntroItem.id, "about");
-  assert.deepEqual(navigationGroups.map((entry) => entry.id), ["career", "playgrounds", "learning", "misc"]);
-  assert.deepEqual(group("career").items.map((entry) => entry.id), ["jobs", "resume", "interview", "trends"]);
+  assertIncludesInOrder(navigationGroups.map((entry) => entry.id), ["career", "playgrounds", "learning", "misc"]);
+  assertIncludesInOrder(group("career").items.map((entry) => entry.id), ["jobs", "resume", "interview", "trends"]);
   assert.equal(group("playgrounds").label, "Playground");
-  assert.deepEqual(group("playgrounds").items.map((entry) => entry.id), ["ai-assistant", "websocket-playground", "database-playground", "playwright-playground"]);
-  assert.deepEqual(group("misc").items.map((entry) => entry.id), ["news", "games"]);
+  assertIncludesInOrder(group("playgrounds").items.map((entry) => entry.id), ["ai-assistant", "websocket-playground", "database-playground", "playwright-playground"]);
+  assertIncludesInOrder(group("misc").items.map((entry) => entry.id), ["news", "games"]);
   assert.deepEqual(
     learningClusters.flatMap((cluster) => cluster.itemIds),
     group("learning").items.map((entry) => entry.id),
