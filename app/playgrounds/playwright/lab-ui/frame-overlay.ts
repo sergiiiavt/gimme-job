@@ -57,9 +57,10 @@ export function drawHighlights(doc: Document, highlights: readonly Highlight[], 
     const tip = doc.createElement("div");
     tip.textContent = tooltip.text;
     const viewportWidth = win?.innerWidth ?? 400;
-    const left = Math.max(4, Math.min(rect.left + scrollX, scrollX + viewportWidth - 300));
+    const maxWidth = Math.max(120, Math.min(290, viewportWidth - 8));
+    const left = Math.max(scrollX + 4, Math.min(rect.left + scrollX, scrollX + viewportWidth - maxWidth - 4));
     const below = rect.bottom + 6 + 40 < (win?.innerHeight ?? 600);
-    tip.style.cssText = `position:absolute;left:${left}px;top:${below ? rect.bottom + scrollY + 6 : rect.top + scrollY - 34}px;max-width:290px;padding:5px 8px;border-radius:5px;background:#16181d;color:#f4f5f7;font:12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:0 6px 18px rgba(0,0,0,.25);word-break:break-word;`;
+    tip.style.cssText = `position:absolute;left:${left}px;top:${below ? rect.bottom + scrollY + 6 : rect.top + scrollY - 34}px;width:max-content;max-width:${maxWidth}px;box-sizing:border-box;padding:5px 8px;border-radius:5px;background:#16181d;color:#f4f5f7;font:12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:0 6px 18px rgba(0,0,0,.25);overflow-wrap:anywhere;white-space:normal;`;
     root.append(tip);
   }
 }
