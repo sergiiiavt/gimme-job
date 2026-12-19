@@ -698,6 +698,8 @@ function ownCandidates(element: Element): Step[][] {
   const role = ariaRole(element);
   const name = accessibleName(element);
   const testId = element.getAttribute("data-testid");
+  // Like Playwright's own picker: an explicit test id beats anything derived from the content.
+  if (testId) candidates.push([call("getByTestId", [testId])]);
   if (role && KEYED_ROLES.has(role) && !isHiddenForAria(element)) {
     const key = keyText(element);
     if (key) candidates.push([call("getByRole", [role]), call("filter", [], { hasText: key })]);
@@ -722,7 +724,6 @@ function ownCandidates(element: Element): Step[][] {
   }
   const title = element.getAttribute("title");
   if (title) candidates.push([call("getByTitle", [title])]);
-  if (testId) candidates.push([call("getByTestId", [testId])]);
   if (role && role !== "generic" && role !== "presentation" && role !== "none" && !isHiddenForAria(element)) candidates.push([call("getByRole", [role])]);
   return candidates;
 }
