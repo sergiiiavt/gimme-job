@@ -124,6 +124,13 @@ test("the picker's suggestion for every visible element finds exactly that eleme
   }
 });
 
+test("the picker prefers a test id over text that changes, as Playwright's picker does", () => {
+  const { doc } = store();
+  const cart = doc.querySelector('[data-testid="cart-count"]');
+  assert.equal(printChain(suggestLocator(doc, cart), "python"), 'page.get_by_test_id("cart-count")');
+  assert.equal(printChain(suggestLocator(doc, cart, "ts"), "ts"), "page.getByTestId('cart-count')");
+});
+
 test("the accessibility tree reads like a Playwright ARIA snapshot", () => {
   const { doc } = store();
   const text = ariaTree(doc).map((line) => `${"  ".repeat(line.depth)}${line.text}`).join("\n");
