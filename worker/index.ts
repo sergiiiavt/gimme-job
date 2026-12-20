@@ -18,6 +18,7 @@ import { withSecurityHeaders } from "./security-headers";
 import { withWebAnalytics, type WebAnalyticsEnv } from "./web-analytics";
 import { campaignLinkResponse, recordCampaignVisit, type CampaignAnalyticsEnv } from "./campaign-analytics";
 import { SITE_ORIGIN } from "../app/seo";
+import { learningDocumentLanguage } from "../app/learning-topic-seo";
 import { emailAutomationPausedResponse } from "../app/email-automation";
 import { n8nIntegrationPausedResponse } from "../app/n8n-integration";
 
@@ -40,10 +41,16 @@ function httpsRedirect(request: Request): Response | null {
   return new Response(null, { status: 301, headers: { location: url.toString() } });
 }
 
+function isUkrainianDocument(url: URL): boolean {
+  if (url.pathname === "/uk" || url.pathname.startsWith("/uk/")) return true;
+  // Learning pages switch language with `?lang=uk`; only views written in Ukrainian change.
+  return url.pathname.startsWith("/learn/")
+    && learningDocumentLanguage(url.pathname, Object.fromEntries(url.searchParams)) === "uk";
+}
+
 // The shared root layout renders <html lang="en">; Ukrainian documents must declare their own language.
 function withDocumentLanguage(request: Request, response: Response): Response {
-  const { pathname } = new URL(request.url);
-  if (pathname !== "/uk" && !pathname.startsWith("/uk/")) return response;
+  if (!isUkrainianDocument(new URL(request.url))) return response;
   if (!/^text\/html\b/i.test(response.headers.get("content-type") ?? "") || typeof HTMLRewriter === "undefined") return response;
   return new HTMLRewriter()
     .on("html", { element(element) { element.setAttribute("lang", "uk"); } })

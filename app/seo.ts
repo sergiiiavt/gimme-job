@@ -265,13 +265,15 @@ export function bilingualLanguageAlternates(englishPath: string, ukrainianPath?:
   };
 }
 
-function openGraphLocale(path: string) {
+type OpenGraphLocale = "uk_UA" | "en_US";
+
+function openGraphLocale(path: string): OpenGraphLocale {
   return path === "/uk" || path.startsWith("/uk/") ? "uk_UA" : "en_US";
 }
 
-export function createPageMetadata(page: SeoPage, languages?: SeoLanguageAlternates): Metadata {
+/** `locale` overrides the path-derived one for a page whose language comes from a query parameter. */
+export function createPageMetadata(page: SeoPage, languages?: SeoLanguageAlternates, locale: OpenGraphLocale = openGraphLocale(page.path)): Metadata {
   const fullTitle = page.absoluteTitle ?? `${page.title} | ${SITE_NAME}`;
-  const locale = openGraphLocale(page.path);
   const image = locale === "uk_UA" ? UKRAINIAN_OG_IMAGE : DEFAULT_OG_IMAGE;
   return {
     title: fullTitle,
