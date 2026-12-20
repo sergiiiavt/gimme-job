@@ -46,16 +46,16 @@ export const TOPICS: readonly Topic[] = [
     title: { en: "get_by_role: role and accessible name", uk: "get_by_role: роль і доступне ім'я" },
     answer: [
       {
-        en: "`get_by_role` queries the accessibility tree, the same structure a screen reader uses. It matches the element's role (button, link, textbox, heading…) and, optionally, its accessible name.",
-        uk: "`get_by_role` шукає в дереві доступності, тій самій структурі, з якою працює скрінрідер. Він порівнює роль елемента (button, link, textbox, heading…) і, за потреби, його доступне ім'я.",
+        en: "`get_by_role` matches explicit and implicit ARIA roles (button, link, textbox, heading…) and optionally the computed accessible name. It reflects accessibility semantics, rather than querying a particular screen reader's tree.",
+        uk: "`get_by_role` знаходить елементи за явною або неявною роллю ARIA (button, link, textbox, heading…) і, за потреби, обчисленим доступним ім'ям. Він використовує семантику доступності, а не дерево конкретного скрінрідера.",
       },
       {
         en: "The name comes from the content for buttons, links and headings, from the label for form fields, from `alt` for images, and from `title` as a last resort. `name=` matches a case-insensitive substring by default; `exact=True` requires the whole name with matching case; a regular expression is also accepted.",
         uk: "Ім'я береться з вмісту для кнопок, посилань і заголовків, з підпису для полів форми, з `alt` для зображень і з `title` в останню чергу. За замовчуванням `name=` шукає частину рядка без урахування регістру; `exact=True` вимагає повного імені з тим самим регістром; також можна передати регулярний вираз.",
       },
       {
-        en: "Role locators are the first choice because they break only when users would notice the change too.",
-        uk: "Локатори за роллю — перший вибір, бо ламаються лише тоді, коли зміну помітив би й користувач.",
+        en: "Role locators are a useful default because they express how a control is identified. Names and roles can still change, including translations and ARIA changes.",
+        uk: "Локатори за роллю — хороший початковий вибір: вони описують, як ідентифікується елемент. Імена й ролі можуть змінюватися, зокрема при перекладі чи зміні ARIA.",
       },
     ],
     examples: [
@@ -73,8 +73,8 @@ export const TOPICS: readonly Topic[] = [
     title: { en: "Role options: level, checked, disabled, expanded", uk: "Опції ролі: level, checked, disabled, expanded" },
     answer: [
       {
-        en: "Besides `name`, a role locator can filter by ARIA state: `level` for headings, `checked`, `disabled`, `expanded`, `pressed` and `selected`. The state is read from the accessibility tree, so it reflects what the user sees, not a CSS class.",
-        uk: "Крім `name`, локатор за роллю фільтрує за станом ARIA: `level` для заголовків, `checked`, `disabled`, `expanded`, `pressed` і `selected`. Стан читається з дерева доступності, тож відображає побачене користувачем, а не CSS-клас.",
+        en: "Besides `name`, role locators can filter by semantic state: `level` for headings, `checked`, `disabled`, `expanded`, `pressed` and `selected`. These options apply to the roles that support them; a CSS class alone does not set ARIA state.",
+        uk: "Крім `name`, локатори за роллю можуть фільтрувати за семантичним станом: `level` для заголовків, `checked`, `disabled`, `expanded`, `pressed` і `selected`. Опції застосовуються до ролей, що їх підтримують; сам CSS-клас не задає стан ARIA.",
       },
       {
         en: "`expanded=False` matches only elements that declare `aria-expanded=\"false\"`, not every element without the attribute.",
@@ -201,8 +201,8 @@ export const TOPICS: readonly Topic[] = [
     title: { en: "get_by_test_id", uk: "get_by_test_id" },
     answer: [
       {
-        en: "A test id is an agreement with the developers: an attribute that exists only for tests and survives redesigns and copy changes. Playwright reads `data-testid` by default (configurable with `selectors.set_test_id_attribute`) and compares it exactly, case included.",
-        uk: "Test id — це домовленість з розробниками: атрибут лише для тестів, який переживає редизайн і зміну текстів. Playwright за замовчуванням читає `data-testid` (змінюється через `selectors.set_test_id_attribute`) і порівнює його точно, з урахуванням регістру.",
+        en: "A test id is an explicit contract with developers. It survives redesigns and copy changes if the contract is preserved. Playwright reads `data-testid` by default (configurable with `selectors.set_test_id_attribute`) and matches strings exactly, including case.",
+        uk: "Test id — явний контракт із розробниками. Він переживає редизайн і зміну текстів, якщо контракт зберігається. Playwright за замовчуванням читає `data-testid` (змінюється через `selectors.set_test_id_attribute`) і порівнює рядки точно, з урахуванням регістру.",
       },
       {
         en: "Use it when nothing user-facing identifies the element, like the cart counter, which is just a number.",
@@ -333,8 +333,8 @@ export const TOPICS: readonly Topic[] = [
         uk: "`page.locator()` приймає CSS, а якщо рядок починається з `//`, то XPath. Playwright додає псевдокласи на кшталт `:has-text()` і `:visible`. Це запасний вихід для розмітки без корисної ролі, підпису чи test id.",
       },
       {
-        en: "CSS and XPath tie the test to classes and structure, which change with every redesign. Prefer attributes the team promises to keep.",
-        uk: "CSS і XPath прив'язують тест до класів і структури, які змінюються з кожним редизайном. Краще спиратися на атрибути, які команда обіцяє зберігати.",
+        en: "CSS and XPath may depend on fragile structure, classes or position. A stable CSS attribute can be more resilient than a changing label. Choose the contract that identifies the intended element.",
+        uk: "CSS і XPath можуть залежати від нестабільної структури, класів або позиції. Стабільний CSS-атрибут іноді надійніший за змінний підпис. Обирайте контракт, що ідентифікує потрібний елемент.",
       },
     ],
     examples: [
@@ -351,12 +351,12 @@ export const TOPICS: readonly Topic[] = [
     title: { en: "Actions: fill, check, click", uk: "Дії: fill, check, click" },
     answer: [
       {
-        en: "Lines run in order against the page, like a test body. Before an action, Playwright waits until the element is visible, enabled and stable, then acts on it. `fill()` replaces the value of an input; `check()` ticks a checkbox and verifies the new state.",
-        uk: "Рядки виконуються по черзі, як тіло тесту. Перед дією Playwright чекає, доки елемент стане видимим, увімкненим і стабільним, і лише тоді діє. `fill()` замінює значення поля; `check()` ставить позначку і перевіряє новий стан.",
+        en: "The editor previews lines in order. In real Playwright, the required actionability checks depend on the action: a click needs pointer readiness and stability, while fill checks editability. `fill()` replaces text; `check()` verifies the resulting checked state.",
+        uk: "Редактор послідовно демонструє рядки. У справжньому Playwright перевірки готовності залежать від дії: клік потребує доступності для вказівника й стабільності, а fill перевіряє можливість редагування. `fill()` замінює текст; `check()` перевіряє стан прапорця.",
       },
       {
-        en: "Each run here starts from a fresh page. When an element never becomes ready, the lab shows the failed wait at once instead of after 5 seconds.",
-        uk: "Кожен запуск тут починається з чистої сторінки. Коли елемент так і не стає готовим, лабораторія показує невдале очікування одразу, а не через 5 секунд.",
+        en: "Each run starts from a clean page; the preview reports the current blocker immediately without waiting. See Actionability for recorded browser runs and the real action-specific checks.",
+        uk: "Кожен запуск починається з чистої сторінки; перегляд одразу показує поточну перешкоду без очікування. Справжні прогони й перевірки для різних дій — у темі Actionability.",
       },
     ],
     examples: [
@@ -373,7 +373,7 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("button", name="${t.addToCart}").nth(2).click()`, note: { en: "A disabled button: the click waits for it to become enabled.", uk: "Вимкнена кнопка: клік чекає, поки вона ввімкнеться." }, matches: 1, error: "timeout" },
       { code: (t) => `page.get_by_role("button", name="${t.signIn}").fill("text")`, note: { en: "fill() works only on inputs, textareas and contenteditable.", uk: "fill() працює лише з полями вводу, textarea та contenteditable." }, matches: 1, error: "unsupported" },
     ],
-    reference: ASSERTIONS_CHAPTER,
+    reference: "/learn/automation?topic=playwright-actionability&track=playwright&section=action-matrix",
   },
   {
     id: "expect",
@@ -382,8 +382,8 @@ export const TOPICS: readonly Topic[] = [
     title: { en: "expect(): web-first assertions", uk: "expect(): веб-перевірки" },
     answer: [
       {
-        en: "`expect(locator)` retries until the page matches or the timeout runs out. A plain `assert locator.text_content() == …` reads once and races the page.",
-        uk: "`expect(locator)` повторює перевірку, доки сторінка не відповідатиме очікуванню або не сплине таймаут. Звичайний `assert locator.text_content() == …` читає один раз і змагається зі сторінкою.",
+        en: "Real `expect(locator)` retries until the condition holds or its own timeout expires. A plain `assert locator.text_content() == …` compares one value after the locator resolves. The editor checks the current state once; the Waiting demo shows the timing difference.",
+        uk: "Справжній `expect(locator)` повторює перевірку до виконання умови або завершення власного таймауту. Звичайний `assert locator.text_content() == …` порівнює одне значення після знаходження елемента. Редактор перевіряє поточний стан один раз; демо очікувань показує різницю в часі.",
       },
       {
         en: "`to_have_text` compares the whole text after collapsing whitespace; `to_contain_text` accepts a substring. Negate with `not_to_…` in Python and `.not.` in TypeScript.",
@@ -411,12 +411,12 @@ export const TOPICS: readonly Topic[] = [
     title: { en: "Hidden elements and to_have_count", uk: "Приховані елементи й to_have_count" },
     answer: [
       {
-        en: "Typing in the search box hides the cards that do not match. Hidden elements drop out of role locators, so a count assertion on roles sees what the user sees.",
-        uk: "Введення в поле пошуку приховує картки, які не підходять. Приховані елементи випадають з локаторів за роллю, тож перевірка кількості за роллю бачить те саме, що й користувач.",
+        en: "Typing in the search box hides cards with the HTML hidden attribute. Those cards are excluded by default from role locators. ARIA exposure and CSS visibility are separate concepts: aria-hidden can exclude a visually visible element.",
+        uk: "Введення в поле пошуку приховує картки атрибутом hidden. За замовчуванням локатори за роллю виключають такі картки. Семантична доступність і CSS-видимість — різні речі: aria-hidden може виключити візуально видимий елемент.",
       },
       {
-        en: "`get_by_text` and `locator()` still match hidden elements. Pass `include_hidden=True` to a role locator, or `filter(visible=True)` to any locator, to change that.",
-        uk: "`get_by_text` і `locator()` знаходять і приховані елементи. Щоб змінити це, передайте `include_hidden=True` у локатор за роллю або `filter(visible=True)` у будь-який локатор.",
+        en: "`get_by_text` and `locator()` can still match hidden elements. Use `include_hidden=True` to include hidden elements in a role locator; use `filter(visible=True)` to keep only visible matches.",
+        uk: "`get_by_text` і `locator()` можуть знаходити приховані елементи. `include_hidden=True` включає приховані елементи в локатор за роллю; `filter(visible=True)` залишає лише видимі збіги.",
       },
     ],
     examples: [
@@ -453,6 +453,106 @@ export const TOPICS: readonly Topic[] = [
     reference: "/learn/automation?topic=playwright-actionability&track=playwright",
   },
   {
+    id: "locator-lifecycle",
+    group: "locators",
+    kind: "locator",
+    title: { en: "Lazy locators and dynamic DOM", uk: "Ліниві локатори й динамічний DOM" },
+    answer: [
+      {
+        en: "Creating a Locator records a query; it does not retrieve an element yet. Actions and assertions resolve that query again. The preview highlights a locator immediately so you can inspect its current matches.",
+        uk: "Створення Locator зберігає запит, а не отримує елемент. Дії та перевірки знаходять елемент заново. Перегляд одразу підсвічує поточні збіги для наочності.",
+      },
+      {
+        en: "Sort the products or filter them using the search field. A new resolution can return a different first product, while a locator tied to a named product remains specific.",
+        uk: "Відсортуйте товари або відфільтруйте їх пошуком. Наступний пошук може повернути інший перший товар, а локатор за назвою залишиться прив'язаним до конкретного товару.",
+      },
+    ],
+    examples: [
+      { code: (t) => `products = ${productCards(t)}\npage.get_by_label("${t.sortBy}").select_option("price")\nexpect(products.first).to_contain_text("${t.items[2].name}")`, note: { en: "The saved locator resolves the new first card after sorting.", uk: "Збережений локатор знаходить нову першу картку після сортування." }, matches: 1 },
+      { code: (t) => `products = ${productCards(t)}\npage.get_by_placeholder("${t.searchPlaceholder}").fill("${t.searchTerm}")\nexpect(products).to_have_count(2)`, note: { en: "The same query sees the filtered list.", uk: "Той самий запит бачить відфільтрований список." }, matches: 2 },
+    ],
+    reference: `${LOCATORS_CHAPTER}&section=a-locator-is-a-query-re-run-on-demand`,
+  },
+  {
+    id: "combinations",
+    group: "locators",
+    kind: "locator",
+    title: { en: "Combining locators: and, or", uk: "Комбінації локаторів: and, or" },
+    answer: [
+      { en: "Python `and_()` and TypeScript `and()` select the intersection of two locators. `or_()` / `or()` select their union. If both alternatives match, a single-target action can still fail strictness.", uk: "Python `and_()` і TypeScript `and()` визначають перетин локаторів. `or_()` / `or()` визначають їх об'єднання. Якщо збігаються обидві альтернативи, дія з однією ціллю все ще може порушити strict mode." },
+      { en: "Use a combination for alternative or simultaneous conditions; use chaining and filter(has=…) for containment.", uk: "Комбінуйте локатори для альтернативних або одночасних умов; для пошуку всередині використовуйте ланцюжки й filter(has=…)." },
+    ],
+    examples: [
+      { code: (t) => `page.get_by_role("button").and_(page.get_by_title("${t.openHelp}"))`, note: { en: "Intersection: the icon button.", uk: "Перетин: кнопка-іконка." }, matches: 1 },
+      { code: (t) => `page.get_by_role("button", name="${t.signIn}").or_(page.get_by_title("${t.openHelp}"))`, note: { en: "Union: two distinct buttons.", uk: "Об'єднання: дві різні кнопки." }, matches: 2 },
+      { code: (t) => `page.get_by_role("button", name="${t.signIn}").or_(page.get_by_title("${t.openHelp}")).click()`, note: { en: "Both alternatives exist: the click is ambiguous.", uk: "Обидві альтернативи є: клік неоднозначний." }, matches: 2, error: "strict" },
+    ],
+    reference: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+  },
+  {
+    id: "reads",
+    group: "actions",
+    kind: "locator",
+    title: { en: "Reading text, value and attributes", uk: "Читання тексту, значення й атрибутів" },
+    answer: [
+      { en: "`text_content()` reads DOM text, `inner_text()` reads rendered text, and `input_value()` reads the current value of a form control. An HTML value attribute may differ from the live input value.", uk: "`text_content()` читає текст DOM, `inner_text()` — відображений текст, а `input_value()` — поточне значення поля форми. HTML-атрибут value може відрізнятися від фактичного значення." },
+      { en: "These getters return values rather than retrying an assertion until a specific future value appears. Use expect for checking a future application state.", uk: "Ці методи повертають значення, а не повторюють перевірку до появи потрібного значення. Для перевірки майбутнього стану застосунку використовуйте expect." },
+    ],
+    examples: [
+      { code: () => `page.get_by_test_id("cart-count").text_content()`, note: { en: "The counter's text.", uk: "Текст лічильника." }, matches: 1 },
+      { code: (t) => `page.get_by_label("${t.email}").fill("qa@example.com")\npage.get_by_label("${t.email}").input_value()`, note: { en: "Read the live field value.", uk: "Читання поточного значення поля." }, matches: 1 },
+      { code: () => `page.get_by_test_id("cart-count").get_attribute("data-testid")`, note: { en: "Read a DOM attribute.", uk: "Читання атрибута DOM." }, matches: 1 },
+    ],
+    reference: "/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference",
+  },
+  {
+    id: "form-controls",
+    group: "actions",
+    kind: "locator",
+    title: { en: "Form controls: fill, check, select, type", uk: "Поля форм: fill, check, select, type" },
+    answer: [
+      { en: "`fill()` replaces a text value; `press_sequentially()` types into the current selection. Real sequential typing dispatches keyboard events per character; the editor previews the resulting text.", uk: "`fill()` замінює текст; `press_sequentially()` вводить текст у поточне виділення. Справжнє послідовне введення генерує події клавіатури для кожного символу; редактор демонструє підсумковий текст." },
+      { en: "`check()` and `uncheck()` set checkbox state. `select_option()` selects a native option by value or label; custom dropdowns are interacted with differently.", uk: "`check()` і `uncheck()` встановлюють стан прапорця. `select_option()` обирає нативну опцію за значенням або підписом; власні dropdown-компоненти потребують інших дій." },
+    ],
+    examples: [
+      { code: (t) => `page.get_by_label("${t.email}").fill("a")\npage.get_by_label("${t.email}").press_sequentially("b")\nexpect(page.get_by_label("${t.email}")).to_have_value("ab")`, note: { en: "Sequential typing preserves the already entered text.", uk: "Послідовне введення зберігає попередній текст." }, matches: 1 },
+      { code: (t) => `page.get_by_label("${t.remember}").check()\nexpect(page.get_by_label("${t.remember}")).to_be_checked()`, note: { en: "Check the resulting state.", uk: "Перевірка отриманого стану." }, matches: 1 },
+      { code: (t) => `page.get_by_label("${t.sortBy}").select_option("price")\nexpect(page.get_by_label("${t.sortBy}")).to_have_value("price")`, note: { en: "Selected option value.", uk: "Значення вибраної опції." }, matches: 1 },
+    ],
+    reference: "/learn/automation?topic=playwright-actionability&track=playwright",
+  },
+  {
+    id: "list-assertions",
+    group: "actions",
+    kind: "locator",
+    title: { en: "List assertions: count, whole list, subset", uk: "Перевірки списків: кількість, весь список, підмножина" },
+    answer: [
+      { en: "`to_have_text([...])` matches the complete list in order. `to_contain_text([...])` matches an ordered subset: extra elements before, between or after expected matches are allowed.", uk: "`to_have_text([...])` перевіряє весь список у заданому порядку. `to_contain_text([...])` перевіряє впорядковану підмножину: інші елементи до, між або після збігів дозволені." },
+      { en: "`count()` reads the current number once; the real `to_have_count()` retries. These collection APIs accept multiple matches.", uk: "`count()` читає поточну кількість один раз; справжній `to_have_count()` повторює перевірку. Ці API колекцій приймають декілька збігів." },
+    ],
+    examples: [
+      { code: (t) => `expect(page.get_by_role("heading", level=3)).to_have_text([${t.items.map((item) => JSON.stringify(item.name)).join(", ")}])`, note: { en: "All four product names in order.", uk: "Усі чотири назви товарів у порядку." }, matches: 4 },
+      { code: (t) => `expect(page.get_by_role("heading", level=3)).to_contain_text(["${t.items[0].name}", "${t.items[3].name}"])`, note: { en: "An ordered subset of the four headings.", uk: "Впорядкована підмножина чотирьох заголовків." }, matches: 4 },
+      { code: (t) => `expect(page.get_by_role("heading", level=3)).to_contain_text(["${t.items[3].name}", "${t.items[0].name}"])`, note: { en: "The same names in reverse order do not match.", uk: "Ті самі назви у зворотному порядку не збігаються." }, matches: 4, error: "assertion" },
+    ],
+    reference: `${ASSERTIONS_CHAPTER}&section=assertions-you-will-use-most`,
+  },
+  {
+    id: "visibility",
+    group: "behaviour",
+    kind: "locator",
+    title: { en: "Visible, hidden, attached and enabled", uk: "Видимий, прихований, присутній у DOM і доступний" },
+    answer: [
+      { en: "Attached means an element exists in the DOM. Visible concerns layout and visibility, not whether the element is inside the viewport or clickable. Opacity zero can still be considered visible; an overlay can intercept an otherwise visible element.", uk: "Attached означає, що елемент існує у DOM. Visible стосується розмітки та видимості, а не перебування у viewport чи доступності для кліку. Нульова opacity може вважатися видимою; оверлей може перехопити подію на видимому елементі." },
+      { en: "Enabled, editable and receiving pointer events are separate checks. A role locator also uses accessibility exposure; include_hidden does not make an element actionable.", uk: "Enabled, editable та отримання подій вказівника — окремі перевірки. Локатор за роллю враховує семантичну доступність; include_hidden не робить елемент готовим до дії." },
+    ],
+    examples: [
+      { code: (t) => `expect(page.get_by_role("button", name="${t.close}", include_hidden=True)).to_be_attached()\nexpect(page.get_by_role("button", name="${t.close}", include_hidden=True)).to_be_hidden()`, note: { en: "The closed help dialog exists but is hidden.", uk: "Закритий діалог існує, але прихований." }, matches: 1 },
+      { code: (t) => `expect(page.get_by_role("button", name="${t.addToCart}", disabled=True)).to_be_visible()\nexpect(page.get_by_role("button", name="${t.addToCart}", disabled=True)).to_be_disabled()`, note: { en: "Visible does not mean enabled.", uk: "Видимий не означає увімкнений." }, matches: 1 },
+    ],
+    reference: "/learn/automation?topic=playwright-actionability&track=playwright&section=visibility",
+  },
+  {
     id: "waiting",
     group: "behaviour",
     kind: "waiting",
@@ -473,6 +573,17 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 export const DEFAULT_TOPIC = TOPICS[0];
+
+function normalizeTopicQuery(text: string) {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+/** Match API spellings in both languages (getByRole, get_by_role, get by role). */
+export function matchesTopic(topic: Topic, query: string) {
+  const needle = normalizeTopicQuery(query);
+  return !needle || [topic.id, topic.title.en, topic.title.uk, ...topic.answer.flatMap((paragraph) => [paragraph.en, paragraph.uk])]
+    .some((text) => normalizeTopicQuery(text).includes(needle));
+}
 
 export function findTopic(id: string | undefined): Topic | undefined {
   return TOPICS.find((topic) => topic.id === id);

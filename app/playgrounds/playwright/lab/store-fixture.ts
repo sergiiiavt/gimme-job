@@ -136,6 +136,7 @@ h3{font-size:14px;margin:6px 0 2px}
 .filters label{display:grid;gap:2px;font-size:12px;color:#555c66}
 .products{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .card{background:#fff;border:1px solid #e1ddd3;border-radius:10px;padding:10px;display:grid;gap:4px;align-content:start}
+.card[hidden]{display:none}
 .card img{width:100%;height:64px;object-fit:contain;background:#f7f5f0;border-radius:6px}
 .price{margin:0;color:#3a4150;font-weight:650}
 .badge{justify-self:start;font-size:11px;background:#f6dede;color:#8a2727;border-radius:4px;padding:1px 6px}
@@ -337,7 +338,8 @@ export function installStoreBehaviour(win: Window, language: LabLanguage): { res
     const cards = Array.from(list.querySelectorAll<HTMLElement>(".card"));
     const key = select.value === "price" ? "price" : "order";
     cards.sort((left, right) => Number(left.dataset[key]) - Number(right.dataset[key]));
-    list.append(...cards);
+    // Re-render the list to demonstrate that a locator stores a query, not a node.
+    list.replaceChildren(...cards.map((card) => card.cloneNode(true)));
   });
 
   const store = {

@@ -21,6 +21,7 @@ test("labs that read shared repository files run when those files change", () =>
     playwright_python_lab: true,
   });
   assert.equal(changedAreas(["content/agentic-learning/04-state-memory-rag.md"]).agentic_lab, true);
+  assert.deepEqual(changedAreas(["app/playgrounds/playwright/lab/engine.ts"]), { ...none, playwright_recordings: true });
 });
 
 test("workflow changes and an unknown change set run every suite", () => {

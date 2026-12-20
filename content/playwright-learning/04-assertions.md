@@ -6,6 +6,8 @@ This chapter covers why plain asserts race the page, the assertions you will use
 
 **Prerequisites:** [Locators](/learn/automation?topic=playwright-locators&track=playwright) and [Actionability and auto-waiting](/learn/automation?topic=playwright-actionability&track=playwright).
 
+**Interactive examples:** [List assertions](/playgrounds/playwright?topic=list-assertions), [Visibility](/playgrounds/playwright?topic=visibility) and [Retrying assertions](/playgrounds/playwright?topic=waiting). The locator preview checks the current DOM once; the waiting demo illustrates real retry behaviour separately.
+
 ## A plain assert races the page
 
 TaskBoard loads its list from the API after the page itself has loaded. With `?delay=1000` the API answers a second later. Reading the counter once gets whatever is on screen at that instant:

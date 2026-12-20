@@ -134,19 +134,19 @@ export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro, refe
     ? [
       "status = page.get_by_test_id(\"payment-status\")",
       "",
-      "# Reads once: passes only if the app is already done",
-      "assert status.text_content() == \"Paid\"",
+      "# Alternative 1: read and compare once",
+      "print(status.text_content() == \"Paid\")",
       "",
-      "# Retries until the text matches or 1.5 s pass",
+      "# Alternative 2: retry until the text matches or 1.5 s pass",
       "expect(status).to_have_text(\"Paid\", timeout=1500)",
     ].join("\n")
     : [
       "const status = page.getByTestId('payment-status');",
       "",
-      "// Reads once: passes only if the app is already done",
-      "expect(await status.textContent()).toBe('Paid');",
+      "// Alternative 1: read and compare once",
+      "console.log((await status.textContent()) === 'Paid');",
       "",
-      "// Retries until the text matches or 1.5 s pass",
+      "// Alternative 2: retry until the text matches or 1.5 s pass",
       "await expect(status).toHaveText('Paid', { timeout: 1500 });",
     ].join("\n");
 

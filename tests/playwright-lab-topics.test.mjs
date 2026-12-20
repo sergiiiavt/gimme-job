@@ -8,7 +8,7 @@ register();
 const { runProgram } = await import("../app/playgrounds/playwright/lab/engine.ts");
 const { storeFixtureHtml, installStoreBehaviour, storeStrings } = await import("../app/playgrounds/playwright/lab/store-fixture.ts");
 const { convertProgram } = await import("../app/playgrounds/playwright/lab/syntax.ts");
-const { TOPICS, TOPIC_GROUPS, DEFAULT_TOPIC, findTopic, topicFromQuery } = await import("../app/playgrounds/playwright/lab/topics.ts");
+const { TOPICS, TOPIC_GROUPS, DEFAULT_TOPIC, findTopic, topicFromQuery, matchesTopic } = await import("../app/playgrounds/playwright/lab/topics.ts");
 
 function freshPage(language) {
   const window = new Window({ url: "https://playwright-lab.test" });
@@ -73,4 +73,10 @@ test("old playground links open the matching topic", () => {
   assert.equal(topicFromQuery({ demo: "actionability" }).id, "actionability");
   assert.equal(findTopic("actionability").kind, "actionability");
   assert.equal(findTopic("waiting").kind, "waiting");
+});
+
+test("topic search accepts Python, TypeScript and natural API spellings", () => {
+  const role = findTopic("role");
+  for (const term of ["getByRole", "get_by_role", "get by role", "доступне ім'я"]) assert.ok(matchesTopic(role, term));
+  assert.equal(matchesTopic(role, "unrelated nonsense"), false);
 });
