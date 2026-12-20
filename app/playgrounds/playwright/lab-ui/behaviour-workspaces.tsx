@@ -70,9 +70,6 @@ export function ActionabilityWorkspace({ scene, action, language, syntax, onSynt
             </Link>
           ))}
         </nav>
-        <p className={styles.readMore}>
-          <Link href={`/learn/automation?topic=playwright-actionability&track=playwright&section=${selected.section}&lang=${language}`}>{copy.reference}</Link>
-        </p>
       </section>
 
       <section className={`${styles.pane} ${styles.codePane}`} aria-labelledby="recorded-run">
@@ -122,31 +119,30 @@ export function ActionabilityWorkspace({ scene, action, language, syntax, onSynt
   );
 }
 
-export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro, reference }: Readonly<{
+export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro }: Readonly<{
   language: LabLanguage;
   syntax: Syntax;
   onSyntaxChange: (syntax: Syntax) => void;
   intro: ReactNode;
-  reference: string;
 }>) {
   const ui = UI_COPY[language];
   const code = syntax === "python"
     ? [
       "status = page.get_by_test_id(\"payment-status\")",
       "",
-      "# Reads once: passes only if the app is already done",
-      "assert status.text_content() == \"Paid\"",
+      "# Alternative 1: read and compare once",
+      "print(status.text_content() == \"Paid\")",
       "",
-      "# Retries until the text matches or 1.5 s pass",
+      "# Alternative 2: retry until the text matches or 1.5 s pass",
       "expect(status).to_have_text(\"Paid\", timeout=1500)",
     ].join("\n")
     : [
       "const status = page.getByTestId('payment-status');",
       "",
-      "// Reads once: passes only if the app is already done",
-      "expect(await status.textContent()).toBe('Paid');",
+      "// Alternative 1: read and compare once",
+      "console.log((await status.textContent()) === 'Paid');",
       "",
-      "// Retries until the text matches or 1.5 s pass",
+      "// Alternative 2: retry until the text matches or 1.5 s pass",
       "await expect(status).toHaveText('Paid', { timeout: 1500 });",
     ].join("\n");
 
@@ -154,7 +150,6 @@ export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro, refe
     <div className={styles.workspace}>
       <section className={`${styles.pane} ${styles.topicPane}`} aria-label={ui.topicPane}>
         {intro}
-        <p className={styles.readMore}><Link href={`${reference}&lang=${language}`}>{ui.readMore}</Link></p>
       </section>
       <section className={`${styles.pane} ${styles.codePane}`} aria-label={ui.codePane}>
         <header className={styles.paneHeading}>

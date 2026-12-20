@@ -8,7 +8,7 @@ register();
 const { runProgram } = await import("../app/playgrounds/playwright/lab/engine.ts");
 const { storeFixtureHtml, installStoreBehaviour, storeStrings } = await import("../app/playgrounds/playwright/lab/store-fixture.ts");
 const { convertProgram } = await import("../app/playgrounds/playwright/lab/syntax.ts");
-const { TOPICS, TOPIC_GROUPS, DEFAULT_TOPIC, findTopic, topicFromQuery } = await import("../app/playgrounds/playwright/lab/topics.ts");
+const { TOPICS, TOPIC_GROUPS, DEFAULT_TOPIC, findTopic, topicFromQuery, matchesTopic } = await import("../app/playgrounds/playwright/lab/topics.ts");
 
 function freshPage(language) {
   const window = new Window({ url: "https://playwright-lab.test" });
@@ -30,7 +30,8 @@ test("topics have unique ids, an answer and a place to read more", () => {
     assert.ok(topic.title.en && topic.title.uk, topic.id);
     assert.ok(topic.answer.length > 0, `${topic.id} answers the question`);
     for (const paragraph of topic.answer) assert.ok(paragraph.en && paragraph.uk, topic.id);
-    assert.match(topic.reference, /^\/learn\//, topic.id);
+    assert.match(topic.learningPath, /^\/learn\/automation\?topic=playwright-.*&track=playwright&section=.+$/, topic.id);
+    assert.match(topic.technicalReference, /^\/learn\/automation\?topic=playwright-ref-.*&track=playwright-reference&section=.+$/, topic.id);
     if (topic.kind === "locator") assert.ok(topic.examples.length > 0, `${topic.id} has examples`);
   }
 });
@@ -73,4 +74,10 @@ test("old playground links open the matching topic", () => {
   assert.equal(topicFromQuery({ demo: "actionability" }).id, "actionability");
   assert.equal(findTopic("actionability").kind, "actionability");
   assert.equal(findTopic("waiting").kind, "waiting");
+});
+
+test("topic search accepts Python, TypeScript and natural API spellings", () => {
+  const role = findTopic("role");
+  for (const term of ["getByRole", "get_by_role", "get by role", "доступне ім'я"]) assert.ok(matchesTopic(role, term));
+  assert.equal(matchesTopic(role, "unrelated nonsense"), false);
 });

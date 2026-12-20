@@ -2,11 +2,13 @@
 
 A locator is a description of how to find an element, not the element itself. Playwright resolves it again every time you act on it or assert on it. That one design decision removes the stale-element errors older tools are known for, and it is why the way you write locators decides how stable a suite is.
 
-This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright).
+This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright). [Technical reference: locators](/learn/automation?topic=playwright-ref-locators&track=playwright-reference&lang=en).
 
 **Prerequisites:** [Getting started with Playwright for Python](/learn/automation?topic=playwright-getting-started&track=playwright).
 
 ## A locator is a query, re-run on demand
+
+Playground: [Dynamic DOM](/playgrounds/playwright?topic=locator-lifecycle&lang=en).
 
 `page.get_by_role("button", name="Add task")` finds nothing when you call it. It returns a `Locator` that remembers the query. When you call `.click()`, Playwright runs the query, waits until exactly one element matches and is ready, and acts on it. If the page re-renders the button a moment later, the next call simply finds the new one.
 
@@ -21,6 +23,8 @@ This is also why storing an element in a variable and reusing it after the page 
 
 ## Which locator to choose
 
+Playground: [Label](/playgrounds/playwright?topic=label&lang=en) · [Placeholder](/playgrounds/playwright?topic=placeholder&lang=en) · [Text](/playgrounds/playwright?topic=text&lang=en) · [Alt text](/playgrounds/playwright?topic=alt-text&lang=en) · [Title](/playgrounds/playwright?topic=title&lang=en) · [CSS / XPath](/playgrounds/playwright?topic=css-xpath&lang=en).
+
 Prefer locators that describe what a user perceives. They survive markup refactors, and a failure tells you something real, such as a button that lost its accessible name.
 
 | Locator | Finds elements by | Use it for |
@@ -28,7 +32,7 @@ Prefer locators that describe what a user perceives. They survive markup refacto
 | `get_by_role(role, name=...)` | ARIA role and accessible name | Buttons, links, headings, checkboxes, dialogs: the first choice |
 | `get_by_label(text)` | The associated `<label>` or `aria-label` | Form fields |
 | `get_by_placeholder(text)` | Placeholder text | Fields with no label (and file a bug about the missing label) |
-| `get_by_text(text)` | Visible text | Non-interactive content |
+| `get_by_text(text)` | Element text, including hidden matches | Non-interactive content |
 | `get_by_alt_text`, `get_by_title` | `alt` and `title` attributes | Images, icons with tooltips |
 | `get_by_test_id(id)` | `data-testid` | Elements with no stable user-facing handle |
 | `locator("css or xpath")` | Markup structure | A last resort; it breaks when the markup does |
@@ -46,7 +50,9 @@ def test_locate_by_role_label_and_text(page: Page):
 
 ## Roles and accessible names
 
-`get_by_role` queries the same accessibility tree a screen reader uses. A `<button>` has the role `button`, an `<h1>` has `heading`, `<input type="checkbox">` has `checkbox`, a `<nav aria-label="Filter">` is a `navigation` named "Filter". The accessible name comes from the text content, an associated label or `aria-label`.
+Playground: [Role and name](/playgrounds/playwright?topic=role&lang=en) · [Role options](/playgrounds/playwright?topic=role-options&lang=en) · [Hidden elements](/playgrounds/playwright?topic=hidden&lang=en).
+
+`get_by_role` matches implicit and explicit ARIA roles and computed accessible names. A `<button>` has the role `button`, an `<h1>` has `heading`, `<input type="checkbox">` has `checkbox`, a `<nav aria-label="Filter">` is a `navigation` named "Filter". The accessible name may come from text content, an associated label, `aria-label` or `aria-labelledby`, depending on the element.
 
 Name matching is case-insensitive and matches a substring by default. Every TaskBoard row has a button named "Delete *title*", so `name="Delete"` matches all three. `exact=True` requires the whole name:
 
@@ -60,9 +66,11 @@ def test_name_matching_is_substring_unless_exact(page: Page):
     expect(filters.get_by_role("button", name="All")).to_have_attribute("aria-pressed", "true")
 ```
 
-`get_by_role` also takes state options such as `checked=True`, `pressed=True`, `expanded=True` or `level=2` for headings. When a role locator cannot find an element you can clearly see, the element often lacks a role or a name. That is an accessibility defect, and worth reporting rather than working around with CSS.
+`get_by_role` also takes state options such as `checked=True`, `pressed=True`, `expanded=True` or `level=2` for headings. A visible element may legitimately have no requested role; inspect its semantics, name, visibility and frame before deciding whether there is an accessibility defect.
 
 ## Filtering and chaining
+
+Playground: [Chaining](/playgrounds/playwright?topic=chaining&lang=en) · [Filters](/playgrounds/playwright?topic=filter&lang=en) · [Table rows](/playgrounds/playwright?topic=rows&lang=en) · [and / or](/playgrounds/playwright?topic=combinations&lang=en).
 
 Real pages repeat structure: rows, cards, list items. Start with the repeated element, then narrow it.
 
@@ -88,6 +96,8 @@ The last line reads as "rows that contain a checked checkbox", which is exactly 
 
 ## Strictness
 
+Playground: [Strict mode](/playgrounds/playwright?topic=strictness&lang=en).
+
 An action needs one target. If a locator matches several elements when you click, fill or check, Playwright does not guess the first one. It throws a strict mode violation and lists the matches:
 
 ```python
@@ -108,6 +118,8 @@ Strictness protects you from a test that passes by clicking the wrong row. It ap
 
 ## Test ids
 
+Playground: [Test ID](/playgrounds/playwright?topic=test-id&lang=en).
+
 When an element has no user-facing handle, such as a container or a counter whose text changes, a test id is the honest choice. Playwright reads `data-testid` by default:
 
 | Element in TaskBoard | Locator |
@@ -119,6 +131,8 @@ When an element has no user-facing handle, such as a container or a counter whos
 If your application uses another attribute, call `playwright.selectors.set_test_id_attribute("data-qa")` once, before creating contexts. Test ids are a contract between developers and testers: agree on them, keep them out of styling, and do not reuse one id for different things.
 
 ## Lists and frames
+
+Playground: [first / last / nth](/playgrounds/playwright?topic=nth&lang=en) · [List assertions](/playgrounds/playwright?topic=list-assertions&lang=en).
 
 To check a whole list, assert on the locator rather than looping. `expect(rows).to_have_count(3)` and `expect(rows).to_contain_text([...])` wait for the list to settle. `rows.all()` returns a Python list of locators for the elements that exist at that moment, without waiting. It is useful for iterating over a list that has already loaded, and a source of flakiness when it runs before the data arrives.
 

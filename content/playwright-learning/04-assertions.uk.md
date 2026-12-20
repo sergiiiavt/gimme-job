@@ -6,7 +6,11 @@ UI-тест падає з двох причин: або помиляється �
 
 **Передумови:** [Локатори](/learn/automation?topic=playwright-locators&track=playwright) і [Готовність до дії та автоочікування](/learn/automation?topic=playwright-actionability&track=playwright).
 
+[Технічна довідка: твердження й час](/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference&lang=uk).
+
 ## Звичайний assert змагається зі сторінкою
+
+Playground: [Читання значень](/playgrounds/playwright?topic=reads&lang=uk) · [Читання і повторні перевірки](/playgrounds/playwright?topic=waiting&lang=uk).
 
 TaskBoard завантажує список з API вже після того, як завантажилася сама сторінка. З `?delay=1000` API відповідає на секунду пізніше. Одноразове читання лічильника отримує те, що в цю мить є на екрані:
 
@@ -27,6 +31,8 @@ expect:         read ──► compare ──► retry ──► … ──► p
 ```
 
 ## Найуживаніші твердження
+
+Playground: [Твердження](/playgrounds/playwright?topic=expect&lang=uk) · [Приховані елементи](/playgrounds/playwright?topic=hidden&lang=uk) · [Стани елементів](/playgrounds/playwright?topic=visibility&lang=uk).
 
 | Твердження | Чекає, поки |
 | --- | --- |
@@ -78,6 +84,8 @@ def test_text_regex_negation_and_custom_timeout(page: Page):
 ```
 
 ## Що порівнює `to_have_text`
+
+Playground: [Перевірки списків](/playgrounds/playwright?topic=list-assertions&lang=uk).
 
 `to_have_text` порівнює весь текст елемента разом із нащадками. Рядок TaskBoard містить назву і кнопку "Delete", тож текст рядка — "Update test dataDelete":
 

@@ -125,6 +125,8 @@ addopts = --browser chromium --tracing retain-on-failure --screenshot only-on-fa
 
 ## The lab
 
+Use the [Playwright Playground](/playgrounds/playwright?topic=role&lang=en) for quick interactive locator and action examples without installing Playwright. The TaskBoard lab below runs real tests.
+
 The lab is in [`examples/playwright-python-lab`](https://github.com/sergiiiavt/gimme-job/tree/main/examples/playwright-python-lab) in the GimmeJob repository. It tests TaskBoard, a small task list with a sign-in page, a tasks page and a JSON API. The app is a standard-library HTTP server that pytest starts on a free port, so the lab has no dependencies beyond the pinned packages.
 
 | Path | Contents |

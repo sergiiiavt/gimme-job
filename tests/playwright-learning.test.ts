@@ -205,3 +205,17 @@ test("chapters are retrievable section by section and each is a topic page", () 
   assert.equal(learningTopicMetadata(route, { topic: "playwright-locators", track }).alternates?.canonical, `${route}?topic=playwright-locators&track=${track}`);
   assert.deepEqual(learningTopicMetadata(route, { topic: "playwright-locators", track: "foundations" }), {}, "a chapter opens only in its own track");
 });
+
+test("both learning destinations of every Playground topic are retrievable canonical sections", async () => {
+  const { TOPICS } = await import("../app/playgrounds/playwright/lab/topics.ts");
+  const documents = staticRagDocuments().filter((document) => document.kind === "learning");
+  for (const topic of TOPICS) {
+    for (const href of [topic.learningPath, topic.technicalReference]) {
+      const url = new URL(href, "https://gimme-job.com");
+      assert.ok(documents.some(({ metadata }) =>
+        metadata.route === url.pathname && metadata.track === url.searchParams.get("track") &&
+        metadata.topic === url.searchParams.get("topic") && metadata.section === url.searchParams.get("section")),
+      `${topic.id}: ${href} is discoverable by the Learning Advisor`);
+    }
+  }
+});

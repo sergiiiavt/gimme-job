@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ariaTree, type AriaLine } from "../lab/aria-tree";
 import { accessibleName, ariaRole, isOverlay, previewElement } from "../lab/dom";
-import { runProgram, suggestLocator, type StatementResult } from "../lab/engine";
+import { isReadOnlyProgram, runProgram, suggestLocator, type StatementResult } from "../lab/engine";
 import { installStoreBehaviour, storeFixtureHtml, storeStrings, type LabLanguage } from "../lab/store-fixture";
 import { convertProgram, printChain, printStatement, type Syntax } from "../lab/syntax";
 import type { Example, Topic } from "../lab/topics";
@@ -61,26 +60,29 @@ function rememberExample(index: number) {
   globalThis.history.replaceState(globalThis.history.state, "", url);
 }
 
-export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intro, initialExample }: Readonly<{
+export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intro, initialExample, onExampleChange }: Readonly<{
   topic: Topic;
   language: LabLanguage;
   syntax: Syntax;
   onSyntaxChange: (syntax: Syntax) => void;
   intro: ReactNode;
   initialExample: number;
+  onExampleChange: (index: number) => void;
 }>) {
   const copy = UI_COPY[language];
   const strings = storeStrings(language);
   const exampleCode = useCallback((example: Example | undefined) => inSyntax(example?.code(strings) ?? "", syntax), [strings, syntax]);
-  const topicKey = `${topic.id}:${language}`;
+  const topicKey = `${topic.id}:${language}:${initialExample}`;
   const startIndex = Math.min(Math.max(initialExample, 0), Math.max(topic.examples.length - 1, 0));
 
   const [shownKey, setShownKey] = useState(topicKey);
+  const [shownSyntax, setShownSyntax] = useState(syntax);
   const [exampleIndex, setExampleIndex] = useState(startIndex);
   const [code, setCode] = useState(() => exampleCode(topic.examples[startIndex]));
   const [caret, setCaret] = useState<number | null>(null);
   const [activeOverride, setActiveOverride] = useState<number | null>(null);
   const [results, setResults] = useState<StatementResult[]>([]);
+  const [notice, setNotice] = useState("");
   const [runRequest, setRunRequest] = useState(0);
   const [frameDoc, setFrameDoc] = useState<Document | null>(null);
   const [tab, setTab] = useState<"page" | "tree">("page");
@@ -90,16 +92,21 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
   const [redraw, setRedraw] = useState(0);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const storeRef = useRef<{ reset(): void } | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const html = useMemo(() => storeFixtureHtml(language), [language]);
 
-  // A new topic or language opens on its first example.
+  // Keep deep links and the stored syntax preference consistent after hydration.
   if (shownKey !== topicKey) {
     setShownKey(topicKey);
-    setExampleIndex(0);
-    setCode(exampleCode(topic.examples[0]));
+    setShownSyntax(syntax);
+    setExampleIndex(startIndex);
+    setCode(exampleCode(topic.examples[startIndex]));
     setCaret(null);
     setActiveOverride(null);
     setPickMode(false);
+  } else if (shownSyntax !== syntax) {
+    setShownSyntax(syntax);
+    setCode(convertProgram(code, syntax) ?? exampleCode(topic.examples[exampleIndex]));
   }
 
   const selectedCode = exampleCode(topic.examples[exampleIndex]);
@@ -110,6 +117,7 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
     setCaret(null);
     setActiveOverride(null);
     rememberExample(index);
+    onExampleChange(index);
   };
 
   const updateCode = (next: string) => {
@@ -119,9 +127,38 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
 
   const changeSyntax = (next: Syntax) => {
     if (next === syntax) return;
-    setCode(convertProgram(code, next) ?? code);
+    const converted = convertProgram(code, next);
+    if (converted === null) {
+      setNotice(copy.conversionError);
+      return;
+    }
+    setShownSyntax(next);
+    setCode(converted);
     setCaret(null);
     onSyntaxChange(next);
+  };
+
+  const runPreview = useCallback((doc: Document, source: string, mode: Syntax) => {
+    setNotice("");
+    setActiveOverride(null);
+    setFocusElement(null);
+    try {
+      setResults(runProgram(doc, source, mode));
+    } catch {
+      setResults([]);
+      setNotice(copy.previewError);
+    }
+  }, [copy.previewError]);
+
+  const resetPage = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    storeRef.current?.reset();
+    setResults([]);
+    setActiveOverride(null);
+    setFocusElement(null);
+    setPickMode(false);
+    setNotice(copy.pageReset);
+    setRedraw((value) => value + 1);
   };
 
   // Attach to the practice page once its document is ready.
@@ -144,12 +181,15 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
   useEffect(() => {
     if (!frameDoc || !storeRef.current) return;
     const store = storeRef.current;
+    setResults([]);
+    setNotice("");
     const timer = setTimeout(() => {
       store.reset();
-      setResults(runProgram(frameDoc, code, syntax));
+      runPreview(frameDoc, code, syntax);
     }, 200);
+    timerRef.current = timer;
     return () => clearTimeout(timer);
-  }, [frameDoc, code, syntax, runRequest]);
+  }, [frameDoc, code, syntax, runRequest, runPreview]);
 
   const activeIndex = activeOverride ?? activeResultIndex(results, caret);
   const active = results[activeIndex];
@@ -159,17 +199,30 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
     if (!frameDoc) return;
     const win = frameDoc.defaultView;
     const bump = () => setTimeout(() => setRedraw((value) => value + 1), 0);
+    const manual = (event: Event) => {
+      bump();
+      if (!event.isTrusted) return;
+      // A manual interaction must never replay actions as a side effect.
+      setTimeout(() => {
+        if (isReadOnlyProgram(code)) runPreview(frameDoc, code, syntax);
+        else {
+          setResults([]);
+          setActiveOverride(null);
+          setNotice(copy.pageChanged);
+        }
+      }, 0);
+    };
     win?.addEventListener("resize", bump);
-    frameDoc.addEventListener("click", bump);
-    frameDoc.addEventListener("input", bump);
-    frameDoc.addEventListener("change", bump);
+    frameDoc.addEventListener("click", manual);
+    frameDoc.addEventListener("input", manual);
+    frameDoc.addEventListener("change", manual);
     return () => {
       win?.removeEventListener("resize", bump);
-      frameDoc.removeEventListener("click", bump);
-      frameDoc.removeEventListener("input", bump);
-      frameDoc.removeEventListener("change", bump);
+      frameDoc.removeEventListener("click", manual);
+      frameDoc.removeEventListener("input", manual);
+      frameDoc.removeEventListener("change", manual);
     };
-  }, [frameDoc]);
+  }, [frameDoc, code, syntax, runPreview, copy.pageChanged]);
 
   useEffect(() => {
     if (!frameDoc) return;
@@ -269,7 +322,6 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
             </ol>
           </div>
         )}
-        <p className={styles.readMore}><Link href={`${topic.reference}&lang=${language}`}>{copy.readMore}</Link></p>
       </section>
 
       <section className={`${styles.pane} ${styles.codePane}`} aria-label={copy.codePane}>
@@ -300,7 +352,9 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
         />
         <div className={styles.results} aria-live="polite">
           <h3>{copy.results}</h3>
-          {!results.length && <p className={styles.muted}>{copy.noResults}</p>}
+          <p className={styles.muted}>{copy.previewNote}</p>
+          {notice && <p className={styles.note}>{notice}</p>}
+          {!results.length && !notice && <p className={styles.muted}>{copy.noResults}</p>}
           <ol>
             {results.map((result, index) => (
               <li key={`${result.start}:${index}`} data-active={index === activeIndex ? "true" : undefined}>
@@ -328,7 +382,7 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
               setTab("page");
               setPickMode(!pickMode);
             }}>⌖ {pickMode ? copy.picking : copy.pick}</button>
-            <button type="button" onClick={() => setRunRequest((value) => value + 1)}>{copy.resetPage}</button>
+            <button type="button" onClick={resetPage}>{copy.resetPage}</button>
           </div>
         </header>
         <div id="lab-panel-page" role="tabpanel" aria-labelledby="lab-tab-page" className={styles.framePanel} hidden={tab !== "page"}>

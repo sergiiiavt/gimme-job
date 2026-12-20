@@ -4,9 +4,15 @@ Use the assertion whose condition corresponds to the observable result. The time
 
 ## A read versus a retrying assertion
 
-[Compare an immediate read and a waiting observation in the Playground](/playgrounds/playwright?demo=assertions&lang=en).
+Playground: [Read values](/playgrounds/playwright?topic=reads&lang=en) · [Read vs retry](/playgrounds/playwright?topic=waiting&lang=en).
 
 `assert locator.inner_text() == "Paid"` reads once and compares once after the locator becomes available. `expect(locator).to_have_text("Paid")` re-reads the current element until the matcher passes or its timeout expires. Similarly, `is_visible()` is an immediate check. Use a retrying matcher for a future state and an immediate check deliberately for branching on what exists now.
+
+## Collection and state assertions
+
+Playground: [Assertions](/playgrounds/playwright?topic=expect&lang=en) · [List assertions](/playgrounds/playwright?topic=list-assertions&lang=en).
+
+`to_have_count(n)` retries until the collection has n matches. `to_have_text([...])` matches the entire ordered list; `to_contain_text([...])` matches an ordered subset. `to_be_visible()`, `to_be_attached()`, `to_be_enabled()` and `to_have_value()` check distinct conditions. See [web-first assertions](/learn/automation?topic=playwright-assertions&track=playwright&section=assertions-you-will-use-most&lang=en) for the complete examples.
 
 ## Which deadline fired?
 

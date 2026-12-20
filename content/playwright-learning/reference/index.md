@@ -4,6 +4,8 @@ Open the material by API, mechanism or symptom. The same topics link to complete
 
 ## By mechanism
 
+[Learning Path](/learn/automation?topic=playwright-getting-started&track=playwright&lang=en) · [Interactive Playground](/playgrounds/playwright?topic=role&lang=en)
+
 - [Object lifetime](/learn/automation?topic=playwright-ref-architecture&track=playwright-reference) — Browser, context, page, driver
 - [Locators](/learn/automation?topic=playwright-ref-locators&track=playwright-reference) — Role, accessible name, test id
 - [Actionability](/learn/automation?topic=playwright-actionability&track=playwright) — Click readiness, force, hit target

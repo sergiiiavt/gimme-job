@@ -14,7 +14,7 @@ export const ciAreas = {
   llm_examples: ["examples/llm-testing/"],
   agentic_lab: ["examples/agentic-mcp-lab/", "content/agentic-learning/"],
   observability_lab: ["examples/observability-lab/"],
-  playwright_recordings: ["examples/playwright-lab/", "public/playwright-lab/"],
+  playwright_recordings: ["examples/playwright-lab/", "public/playwright-lab/", "app/playgrounds/playwright/"],
   fixture_examples: ["examples/pytest-fixtures/"],
   playwright_python_lab: ["examples/playwright-python-lab/", "public/playwright-lab/"],
 };
