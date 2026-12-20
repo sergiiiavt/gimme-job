@@ -41,14 +41,14 @@
     "drizzle-orm": "0.45.4",
     "fast-xml-parser": "^5.12.1",
     "googleapis": "^191.0.0",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "pdf-lib": "^1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/vite-plugin": "1.72.2",
     "@orama/orama": "3.1.18",
     "@orama/stemmers": "3.1.18",
     "@tailwindcss/postcss": "4.3.5",
@@ -60,7 +60,7 @@
     "concurrently": "^10.1.0",
     "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
-    "eslint-config-next": "16.5.2",
+    "eslint-config-next": "16.5.3",
     "happy-dom": "21.0.4",
     "react-server-dom-webpack": "19.3.1",
     "sharp": "0.35.6",
@@ -69,7 +69,7 @@
     "typescript": "6.0.3",
     "vinext": "1.4.9",
     "vite": "8.4.4",
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   },
   "type": "module",
   "displayName": "GimmeJob",
