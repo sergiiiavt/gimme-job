@@ -7,6 +7,7 @@ import styles from "./qa-fundamentals-page.module.css";
 import uiStyles from "./learning-document-ui.module.css";
 
 export type LearningLanguage = "en" | "uk";
+const defaultLearningLanguages: LearningLanguage[] = ["en", "uk"];
 
 export interface LearningTocHeading {
   id: string;
@@ -134,21 +135,24 @@ export function LearningPager<T>({ ariaLabel, language, labelFor, next, onSelect
   );
 }
 
-export function LearningRail({ headings, language, languages = ["en", "uk"], onLanguageChange, showSourceRegistry = true }: {
+export function LearningRail({ chapterSearch, headings, language, languages = defaultLearningLanguages, onLanguageChange, resolvedSectionId, showSourceRegistry = true }: {
+  chapterSearch?: string;
   headings: LearningTocHeading[];
   language: LearningLanguage;
   languages?: LearningLanguage[];
   onLanguageChange: (language: LearningLanguage) => void;
+  resolvedSectionId?: string | null;
   showSourceRegistry?: boolean;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const focusedSectionId = searchParams.get("section");
+  const focusedSectionId = resolvedSectionId ?? searchParams.get("section");
+  const linkSearch = chapterSearch ?? searchParams.toString();
   const focusedHeading = focusedSectionId ? headings.find((heading) => heading.id === focusedSectionId) : undefined;
   const [activeSectionId, setActiveSectionId] = useState(headings[0]?.id ?? (showSourceRegistry ? "source-registry" : ""));
   const [tocOpen, setTocOpen] = useState(false);
   const tocId = useId();
-  const sectionHref = (sectionId: string) => contentHref(pathname, searchParams.toString(), { section: null }, sectionId);
+  const sectionHref = (sectionId: string) => contentHref(pathname, linkSearch, { section: null }, sectionId);
 
   useEffect(() => {
     if (focusedHeading) return;
@@ -230,7 +234,7 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
     const hiddenElements = [navigation, floatingMenu, hero, sourcePanel, pager].filter((element): element is HTMLElement => Boolean(element));
     const originalHiddenDisplays = hiddenElements.map((element) => [element, element.style.display] as const);
     const originalMainMarginLeft = mainRoot?.style.marginLeft ?? "";
-    const fullChapterHref = contentHref(pathname, searchParams.toString(), { section: null }, focusedHeading.id);
+    const fullChapterHref = contentHref(pathname, linkSearch, { section: null }, focusedHeading.id);
 
     const topNav = document.createElement("nav");
     topNav.className = uiStyles.focusedTopNav;
@@ -272,7 +276,8 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
     let copiedTimer = 0;
     copyButton.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        const focusedHref = contentHref(pathname, linkSearch, { section: focusedHeading.id });
+        await navigator.clipboard.writeText(new URL(focusedHref, window.location.origin).href);
         copyButton.textContent = language === "uk" ? "Скопійовано" : "Copied";
         window.clearTimeout(copiedTimer);
         copiedTimer = window.setTimeout(() => {
@@ -305,7 +310,7 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
       article.classList.remove(uiStyles.focusedArticle);
       target.classList.remove(uiStyles.focusedHeading);
     };
-  }, [focusedHeading, language, languages, onLanguageChange, pathname, searchParams]);
+  }, [focusedHeading, language, languages, linkSearch, onLanguageChange, pathname]);
 
   useEffect(() => {
     if (focusedHeading) return;
@@ -321,7 +326,7 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
 
       const link = document.createElement("a");
       link.className = uiStyles.headingDirectLink;
-      link.href = contentHref(pathname, searchParams.toString(), { section: heading.id });
+      link.href = contentHref(pathname, linkSearch, { section: heading.id });
       link.rel = "noreferrer";
       link.target = "_blank";
       link.title = language === "uk" ? "Відкрити лише цю тему у новій вкладці" : "Open only this topic in a new tab";
@@ -338,7 +343,7 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
         target.classList.remove(uiStyles.linkableHeading);
       }
     };
-  }, [focusedHeading, headings, language, pathname, searchParams]);
+  }, [focusedHeading, headings, language, linkSearch, pathname]);
 
   if (focusedHeading) return null;
 
@@ -348,8 +353,8 @@ export function LearningRail({ headings, language, languages = ["en", "uk"], onL
         <section className={styles.language} aria-label={language === "uk" ? "Мова матеріалу" : "Material language"}>
           <span>{language === "uk" ? "Мова" : "Language"}</span>
           <div role="group" aria-label={language === "uk" ? "Мова матеріалу" : "Material language"}>
-            {languages.includes("en") && <button className={language === "en" ? styles.activeLanguage : ""} onClick={() => onLanguageChange("en")} type="button">EN</button>}
-            {languages.includes("uk") && <button className={language === "uk" ? styles.activeLanguage : ""} onClick={() => onLanguageChange("uk")} type="button">UA</button>}
+            {languages.includes("en") && <button aria-pressed={language === "en"} className={language === "en" ? styles.activeLanguage : ""} onClick={() => onLanguageChange("en")} type="button">EN</button>}
+            {languages.includes("uk") && <button aria-pressed={language === "uk"} className={language === "uk" ? styles.activeLanguage : ""} onClick={() => onLanguageChange("uk")} type="button">UA</button>}
           </div>
         </section>
       )}

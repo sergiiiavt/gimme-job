@@ -61,3 +61,11 @@ test("Learning Advisor still rejects unsafe paths and unsupported query keys", (
   assert.equal(sourcePathToHref("//malicious.example/path"), null);
   assert.equal(sourcePathToHref("https://malicious.example/path"), null);
 });
+
+test("Learning Advisor preserves a supported learning language in canonical section links", () => {
+  const section = "/learn/llm?topic=llm-foundations&section=the-generation-loop";
+  assert.equal(sourcePathToHref(`${section}&lang=uk`), `${section}&lang=uk`);
+  assert.equal(sourcePathToHref(`${section}&lang=de`), null);
+  assert.equal(sourcePathToHref(`${section}&lang=uk&lang=en`), null);
+  assert.equal(sourcePathToHref("/interview?lang=uk"), null);
+});

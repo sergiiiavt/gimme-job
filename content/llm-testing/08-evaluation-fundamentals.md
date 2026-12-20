@@ -368,7 +368,7 @@ An evaluation run is an experiment. Record enough to reproduce it and to explain
 Practical rules for the harness:
 
 - **Separate generation from scoring.** Store outputs once, then score them as often as scorers change.
-- **Cache model calls** by model, prompt version, parameters and input, so that unchanged cases cost nothing on the next run.
+- **Manage the cache deliberately.** A cache key includes the model, prompt, parameters and input. Reusing a response saves cost, but it is not a new independent sample of generation. Include a run or sample identifier when measuring repeated-run variance; reuse stored outputs only when rescoring or intentionally reproducing a prior run.
 - **Run cases concurrently within the provider's rate limits,** and retry only transient errors ([LLM application anatomy and APIs](/learn/llm?topic=llm-application-anatomy)).
 - **Keep runs immutable.** A run that was re-scored or partly re-generated is a new run.
 
@@ -393,8 +393,6 @@ prompts:
   - file://prompts/support-answer/v14.txt
 providers:
   - id: anthropic:messages:claude-sonnet-5-5   # pin the exact model you ship
-    config:
-      temperature: 0
 tests:
   - vars:
       question: Can I return shoes after 40 days?

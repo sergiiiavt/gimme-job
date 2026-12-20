@@ -22,6 +22,8 @@ export type LearningRagSource = Readonly<{
   key: string;
   route: `/${string}`;
   value: unknown;
+  /** Pair translated Markdown sections with the canonical English section ids. */
+  bilingualSections?: boolean;
   /** The track every topic of this catalog opens in. */
   track?: string;
   /** For a page that opens a topic only inside the track listing it: that topic's track. */
@@ -60,7 +62,7 @@ export const learningRagSources: readonly LearningRagSource[] = [
   { key: "api-integration", route: "/learn/api", value: apiIntegrationCatalog },
   { key: "networking", route: "/learn/networking", value: networkingCatalog },
   { key: "embedded-iot", route: "/learn/embedded", value: embeddedIotCatalog },
-  { key: "llm-testing", route: "/learn/llm", value: llmTestingCatalog },
+  { key: "llm-testing", route: "/learn/llm", value: llmTestingCatalog, bilingualSections: true },
   { key: "istqb-ai-testing", route: "/learn/certifications", track: "ct-ai-v2", value: istqbAiTestingCatalog },
 ] as const;
 

@@ -116,6 +116,28 @@ test("AI reliability guarantees are discoverable as a linked learning section", 
   assert.ok(hit, "the new chapter must participate in canonical section retrieval");
 });
 
+test("Ukrainian LLM sections are retrievable through their translated text and canonical English id", async () => {
+  const documents = staticRagDocuments().filter((document) => document.kind === "learning");
+  const section = documents.find((document) =>
+    document.metadata.catalog === "llm-testing"
+    && document.metadata.topic === "eval-statistics"
+    && document.metadata.section === "where-the-uncertainty-comes-from"
+    && document.metadata.language === "uk"
+  );
+
+  assert.ok(section);
+  assert.equal(section.title, "Звідки береться невизначеність");
+  assert.match(section.text, /вибірк/i);
+
+  const result = await searchRagDocuments(env as never, "Звідки береться невизначеність", ["learning"], 8);
+  const hit = result.results.find((item) => item.id === section.id);
+  assert.ok(hit, "the Ukrainian heading must retrieve its own section instead of an unrelated learning path");
+  assert.equal(
+    hit.sourcePath,
+    "/learn/llm?topic=eval-statistics&section=where-the-uncertainty-comes-from&lang=uk",
+  );
+});
+
 test("under-construction topic catalogs do not leak placeholder pages into retrieval", () => {
   const documents = staticRagDocuments().filter((document) => document.kind === "learning");
 

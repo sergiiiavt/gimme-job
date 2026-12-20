@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("learning TOC remains simple in-page navigation without direct-link icons", async () => {
   const learningUi = await read("app/learning-document-ui.tsx");
 
-  assert.match(learningUi, /contentHref\(pathname, searchParams\.toString\(\), \{ section: null \}, sectionId\)/);
+  assert.match(learningUi, /contentHref\(pathname, linkSearch, \{ section: null \}, sectionId\)/);
   assert.match(learningUi, /href=\{sectionHref\(heading\.id\)\}/);
   assert.match(learningUi, /aria-current=\{isActive \? "location" : undefined\}/);
   assert.doesNotMatch(learningUi, /uiStyles\.tocDirectLink/);
@@ -19,7 +19,7 @@ test("learning article heading links open a focused section URL in a new tab", a
   assert.match(learningUi, /for \(const heading of headings\)/);
   assert.match(learningUi, /document\.getElementById\(heading\.id\)/);
   assert.match(learningUi, /link\.className = uiStyles\.headingDirectLink/);
-  assert.match(learningUi, /link\.href = contentHref\(pathname, searchParams\.toString\(\), \{ section: heading\.id \}\)/);
+  assert.match(learningUi, /link\.href = contentHref\(pathname, linkSearch, \{ section: heading\.id \}\)/);
   assert.match(learningUi, /link\.target = "_blank"/);
   assert.match(learningUi, /link\.rel = "noreferrer"/);
   assert.match(learningUi, /target\.classList\.add\(uiStyles\.linkableHeading\)/);
@@ -30,7 +30,7 @@ test("learning article heading links open a focused section URL in a new tab", a
 test("focused learning section hides the rest of the chapter and surrounding learning UI", async () => {
   const learningUi = await read("app/learning-document-ui.tsx");
 
-  assert.match(learningUi, /const focusedSectionId = searchParams\.get\("section"\)/);
+  assert.match(learningUi, /const focusedSectionId = resolvedSectionId \?\? searchParams\.get\("section"\)/);
   assert.match(learningUi, /headings\.find\(\(heading\) => heading\.id === focusedSectionId\)/);
   assert.match(learningUi, /if \(children\[index\]\.tagName === "H2"\)/);
   assert.match(learningUi, /child\.style\.display = "none"/);
@@ -48,12 +48,12 @@ test("focused learning section mirrors interview back and copy-link actions", as
     read("app/learning-document-ui.module.css"),
   ]);
 
-  assert.match(learningUi, /const fullChapterHref = contentHref\(pathname, searchParams\.toString\(\), \{ section: null \}, focusedHeading\.id\)/);
+  assert.match(learningUi, /const fullChapterHref = contentHref\(pathname, linkSearch, \{ section: null \}, focusedHeading\.id\)/);
   assert.match(learningUi, /topNav\.className = uiStyles\.focusedTopNav/);
   assert.match(learningUi, /backButton\.className = uiStyles\.focusedBackButton/);
   assert.match(learningUi, /window\.location\.assign\(fullChapterHref\)/);
   assert.match(learningUi, /copyButton\.className = uiStyles\.focusedCopyButton/);
-  assert.match(learningUi, /navigator\.clipboard\.writeText\(window\.location\.href\)/);
+  assert.match(learningUi, /navigator\.clipboard\.writeText\(new URL\(focusedHref, window\.location\.origin\)\.href\)/);
   assert.match(learningUi, /copyButton\.textContent = language === "uk" \? "Скопійовано" : "Copied"/);
   assert.match(learningUi, /article\.insertBefore\(topNav, article\.firstChild\)/);
   assert.match(styles, /\.focusedTopNav[\s\S]*justify-content: space-between/);
@@ -79,6 +79,13 @@ test("focused learning section keeps the EN/UA switch available", async () => {
   assert.match(styles, /\.focusedLanguage[\s\S]*display: inline-flex/);
   assert.match(styles, /\.focusedLanguageActive[\s\S]*background: #fff/);
   assert.match(styles, /@media \(max-width: 610px\)[\s\S]*\.focusedTopNav[\s\S]*flex-wrap: wrap/);
+});
+
+test("full learning pages expose the selected material language", async () => {
+  const learningUi = await read("app/learning-document-ui.tsx");
+
+  assert.match(learningUi, /<button aria-pressed=\{language === "en"\}/);
+  assert.match(learningUi, /<button aria-pressed=\{language === "uk"\}/);
 });
 
 test("learning chapter direct links open full chapters and clear focused section state", async () => {
@@ -110,8 +117,9 @@ test("learning heading link sits at the far right and focused mode becomes singl
 });
 
 test("mobile learning utilities preserve section navigation and readable phone layouts", async () => {
-  const [component, ui, page] = await Promise.all([
+  const [component, topicPage, ui, page] = await Promise.all([
     read("app/learning-document-ui.tsx"),
+    read("app/topic-learning-page.tsx"),
     read("app/learning-document-ui.module.css"),
     read("app/qa-fundamentals-page.module.css"),
   ]);
@@ -127,6 +135,11 @@ test("mobile learning utilities preserve section navigation and readable phone l
   assert.match(ui, /\.tocToggle\s*\{\s*display: none;/);
   assert.match(ui, /@media \(max-width: 610px\)[\s\S]*\.tocItems:not\(\.tocItemsOpen\)\s*\{\s*display: none;/);
   assert.match(ui, /@media \(max-width: 610px\)[\s\S]*\.pagerUnavailable\s*\{\s*display: none;/);
+  assert.match(topicPage, /<div className=\{`\$\{styles\.layout\} \$\{styles\.topicLayout\}`\}>[\s\S]*?<LearningRail[\s\S]*?<div className=\{styles\.document\}>/);
+  assert.match(page, /\.topicLayout\s*\{\s*grid-template-areas: "document rail";/);
+  assert.match(page, /@media \(max-width: 1100px\)[\s\S]*\.topicLayout\s*\{\s*display: flex;\s*flex-direction: column;/);
+  assert.match(page, /@media \(max-width: 1100px\)[\s\S]*\.topicLayout > \.rail[\s\S]*grid-template-columns: minmax\(170px, 210px\) minmax\(0, 1fr\)/);
+  assert.match(page, /@media \(max-width: 610px\)[\s\S]*\.topicLayout > \.rail[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(page, /@media \(max-width: 610px\)[\s\S]*\.language\s*\{\s*align-items: center;\s*display: flex;/);
   assert.match(page, /@media \(max-width: 440px\)[\s\S]*\.pager\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
 });

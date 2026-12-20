@@ -829,9 +829,9 @@ button.iq-star-icon:disabled { cursor: wait; opacity: .6; }
 }
 
 @media (max-width: 900px) {
-  .kb-navigation { box-shadow: 12px 0 35px rgba(25,36,31,.15); transform: translateX(-100%); transition: transform .18s ease; width: min(404px,100vw); }
+  .kb-navigation { box-shadow: 12px 0 35px rgba(25,36,31,.15); pointer-events: none; transform: translateX(-100%); transition: transform .18s ease; visibility: hidden; width: min(404px,100vw); }
   .kb-navigation.compact { width: min(168px,100vw); }
-  .kb-navigation.open { transform: translateX(0); }
+  .kb-navigation.open { pointer-events: auto; transform: translateX(0); visibility: visible; }
   .kb-navigation .kb-sidebar { transform: none; width: min(168px,42vw); }
   .kb-subnav { flex: 1; width: auto; }
   .kb-main { margin-left: 0; }

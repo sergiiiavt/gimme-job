@@ -23,7 +23,8 @@ worker/rag.ts
   - discovers catalog items
   - skips explicit non-published placeholders
   - creates topic/lesson documents
-  - splits Markdown by ## section
+  - splits Markdown by ## section through content/learning-markdown-sections.ts
+  - pairs opted-in translations with stable English section ids
   - assigns canonical topic/section/track metadata
         |
         +----------------------+
@@ -57,6 +58,8 @@ lexical fallback          Vectorize index
 When a page opens a topic only inside the track that lists it, as Test automation does, the entry instead resolves the track per topic with `trackForTopic` and lists the legacy track ids the page still accepts in `trackAliases`. `learningTopicTrack` applies that rule, and both retrieval links and the per-topic search pages in `app/learning-topic-seo.ts` use it, so the Learning Advisor and search engines point to the same canonical topic URL.
 
 The registry contains content objects, not generated RAG documents. RAG document creation is derived from those objects at runtime/build time.
+
+An explicitly bilingual surface can set `bilingualSections`. Its English and translated level-two sections must keep the same checked structure. The shared section parser preserves the English slug as the canonical `section` id, exposes both exact Markdown bodies and their zero-based source offsets, and fails closed when the documents diverge. Runtime corpus creation then keeps the English documents rather than linking translated text to the wrong section; catalog tests own the stricter parity guarantee.
 
 ### Existing surface
 
@@ -106,6 +109,14 @@ Structured lesson catalogs also preserve the parent topic. When a learning page 
 
 This lets retrieval point to the exact material the user asked for instead of a merely related chapter.
 
+For an opted-in translated surface, the corpus contains separate language records so the translated body is not truncated behind the English chapter. The translated record keeps the English `topic` and `section` ids and adds its learner locale:
+
+```text
+/learn/llm?topic=eval-statistics&section=where-the-uncertainty-comes-from&lang=uk
+```
+
+English record ids remain unchanged. Translated records use their own compact vector ids and carry `language = uk`, while both records resolve to the same canonical section.
+
 ## Link safety without route drift
 
 The Worker is authoritative for canonical source paths. Downstream consumers still validate those paths defensively, but they validate **shape**, not a duplicated catalog of known learning routes.
@@ -122,6 +133,7 @@ with only the supported query keys:
 - `topic`
 - `section`
 - `track`
+- `lang` (`en` or `uk`; emitted only when a non-default locale is required)
 
 The Python AI service additionally requires a learning result to identify a topic or section and requires `sourcePath` to use the same path as the Worker-provided route. The browser accepts only same-origin canonical learning routes or the explicit interview routes. External URLs, fragments, traversal, unsupported query keys, and malformed paths remain rejected.
 
@@ -149,6 +161,7 @@ Tests must protect the architecture rather than only individual examples:
 
 - current Git-backed learning surfaces are represented by the canonical registry;
 - published Markdown `##` sections become RAG documents;
+- opted-in translated sections retain the canonical English section id, translated text, and locale-aware link;
 - generated documents carry valid canonical deep links;
 - track-specific content preserves its track in navigation;
 - explicit under-construction placeholders are not indexed as learning material;

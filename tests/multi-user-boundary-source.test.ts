@@ -132,6 +132,23 @@ test("legacy personal URLs collapse to canonical public routes before auth", asy
   assert.equal(calls.length, 0);
 });
 
+test("legacy personal LLM links preserve public chapter and language parameters", async () => {
+  const { worker: core, calls } = fakeCore();
+  const boundary = createMultiUserBoundary(core);
+  const env: FakeEnv = { MULTI_USER_ENABLED: "true", DB: fakeSessionDb(false).db };
+
+  const legacyLinks = [
+    ["/workspace/learn?section=llm&topic=rag-testing&lang=uk&returnTo=%2Fprivate", "/learn/llm?topic=rag-testing&lang=uk"],
+    ["/workspace/learn/llm?topic=llm-foundations&section=the-generation-loop&lang=uk", "/learn/llm?topic=llm-foundations&section=the-generation-loop&lang=uk"],
+  ];
+  for (const [legacy, canonical] of legacyLinks) {
+    const result = await boundary.fetch(new Request(`https://example.com${legacy}`), env, undefined);
+    assert.equal(result.status, 308);
+    assert.equal(result.headers.get("location"), canonical);
+  }
+  assert.equal(calls.length, 0);
+});
+
 test("QA Fundamentals topic links from Advisor resolve to the long-form learning page", async () => {
   const { worker: core, calls } = fakeCore();
   const boundary = createMultiUserBoundary(core);

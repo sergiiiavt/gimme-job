@@ -122,7 +122,7 @@ The path moves from general concepts to the engineering of complete systems, and
 | Advanced systems | [RAG systems](/learn/llm?topic=rag-testing); [Agents and tool use](/learn/llm?topic=agent-testing) | Understand multi-stage retrieval and action workflows |
 | Security and operations | [Security and guardrails](/learn/llm?topic=security-red-teaming); [Production quality](/learn/llm?topic=production-quality); [Reliable AI pipelines](/learn/llm?topic=ai-reliability); [Governance](/learn/llm?topic=pro-practice) | Operate systems safely and responsibly |
 
-Many examples run directly in the page. Later, Python 3.11+, a virtual environment and an optional hosted model API or local model via Ollama are useful. Runnable examples live in [examples/llm-testing](https://github.com/sergiiiavt/gimme-job/tree/main/examples/llm-testing); the folder name predates this broader course structure.
+Many examples run directly in the page. Later, Python 3.12+, a virtual environment and an optional hosted model API or local model via Ollama are useful. Runnable examples live in [examples/llm-testing](https://github.com/sergiiiavt/gimme-job/tree/main/examples/llm-testing); the folder name predates this broader course structure.
 
 ## Choosing the simplest solution
 

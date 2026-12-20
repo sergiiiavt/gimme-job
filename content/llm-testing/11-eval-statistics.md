@@ -13,8 +13,8 @@ Four things make an evaluation score move. Statistics deals with the first three
 | Source | What varies | Reduced by | Not fixed by |
 |---|---|---|---|
 | Case sampling | Which inputs happen to be in the dataset | More cases, stratified sampling of important slices | More runs of the same cases |
-| Generation randomness | The output for the same input | Several runs per case, lower temperature where the feature allows it | More cases with one run each |
-| Grader noise | The verdict for the same output | Validated scorers, several judges or raters, averaging | More cases alone |
+| Generation randomness | The output for the same input | Independent outputs; repeated runs per case when repeatability is the estimand | Replacing repeats with more cases when the claim is same-case reliability |
+| Grader noise | The verdict for the same output | Validated scorers, several judges or raters, averaging | More cases cannot remove systematic grader bias |
 | Dataset validity | Whether the dataset represents real use | Sampling from production, refreshing the dataset | Any amount of statistics |
 
 Even at temperature 0, outputs of hosted models can differ between runs because of batching and floating-point effects ([How LLMs generate text](/learn/llm?topic=llm-foundations)), so generation randomness is present in almost every LLM evaluation.
@@ -201,7 +201,7 @@ Output:
 
 How to read it:
 
-- **On 200 cases, three points are noise.** Eighteen against twelve discordant cases is an ordinary coin-flip result (p = 0.36), and the interval runs from B being 2.4 points worse to 8.4 points better.
+- **On 200 cases, the three-point estimate is inconclusive.** Eighteen against twelve discordant cases is compatible with chance variation under no difference (p = 0.36), and the interval runs from B being 2.4 points worse to 8.4 points better. The data do not establish that the effect is zero or "just noise."
 - **On 1,000 cases, the paired analysis finds real evidence**: B is better by 1.1 to 4.9 points.
 - **The unpaired analysis of the same data finds nothing**, because it treats the difficulty of each case as noise. Both versions share that difficulty, and pairing cancels it. Running both versions on the same cases and analysing them as pairs is the single cheapest way to make comparisons more sensitive.
 
@@ -272,7 +272,7 @@ def pass_at_k(n: int, c: int, k: int) -> float:
 
 
 def pass_hat_k(n: int, c: int, k: int) -> float:
-    """Estimate of the chance that all k attempts pass: the reliability a returning user experiences."""
+    """Estimate of the chance that k repeated attempts on the same case all pass."""
     return comb(c, k) / comb(n, k)
 
 
@@ -295,7 +295,9 @@ k=5: pass@k = 0.97   pass^k = 0.34
 From the same runs, the system "solves 97% of tasks within five attempts" and "handles a task correctly five times in a row only 34% of the time". Choose the summary that matches how the output is used:
 
 - **pass@k** fits when a verifier or a person picks among several attempts, as with generated code checked by tests.
-- **pass^k** fits when every interaction must succeed: an agent that a customer uses every day, a support answer that each customer sees once.
+- **pass^k** fits when all `k` independent attempts on the **same scenario** must succeed, for example repeated trials of one agent task under the same evaluation contract.
+
+A one-off support answer is measured by pass@1. A customer's week may contain different tasks with different risks; averaged per-scenario pass^k is not the probability that such a mixed journey succeeds. Estimate that journey from its task mix and joint outcomes instead.
 
 ### Clustered standard errors
 
@@ -466,8 +468,8 @@ A complete evaluation report states:
 |---|---|
 | Sample | 1,000 cases from production, stratified by language |
 | Runs | 3 runs per case, temperature 0.2 |
-| Estimate with interval | 82.0% (95% Wilson CI 79.5–84.3%) |
-| Comparison | B − A = +3.0 points, paired 95% CI +1.1 to +4.9, McNemar p = 0.002 |
+| Estimate with interval | Mean pass@1 across cases 82.0% (95% case-cluster bootstrap CI 79.5–84.3%) |
+| Comparison | Mean per-case B − A = +3.0 points, paired case-cluster bootstrap 95% CI +1.1 to +4.9 |
 | Decision rule | Non-inferiority margin of 2 points, decided before the run |
 | Reproducibility | Dataset version, scorer version, random seed |
 | Slices | Holm-corrected; surprising slices sent to error analysis |

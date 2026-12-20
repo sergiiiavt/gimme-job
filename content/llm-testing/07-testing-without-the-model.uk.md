@@ -172,33 +172,38 @@ def count_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-def build_messages(system: str, history: list[dict], question: str, budget: int) -> list[dict]:
-    """Keep the system prompt and the new question; add history from newest to oldest while it fits."""
+def flatten(turns: list[list[dict]]) -> list[dict]:
+    return [message for turn in turns for message in turn]
+
+
+def build_messages(system: str, history: list[list[dict]], question: str, budget: int) -> list[dict]:
+    """Keep whole turns: never orphan a reply, tool call or tool result."""
     fixed = [{"role": "system", "content": system}, {"role": "user", "content": question}]
     used = sum(count_tokens(m["content"]) for m in fixed)
     if used > budget:
         raise ValueError("system prompt and question alone exceed the budget")
-    kept = []
-    for message in reversed(history):
-        cost = count_tokens(message["content"])
+    kept_turns = []
+    for turn in reversed(history):
+        cost = sum(count_tokens(message["content"]) for message in turn)
         if used + cost > budget:
             break
-        kept.append(message)
+        kept_turns.append(turn)
         used += cost
-    return [fixed[0], *reversed(kept), fixed[1]]
+    return [fixed[0], *flatten(list(reversed(kept_turns))), fixed[1]]
 
 
-def check_invariants(messages: list[dict], system: str, history: list[dict], question: str, budget: int) -> None:
+def check_invariants(messages: list[dict], system: str, history: list[list[dict]], question: str, budget: int) -> None:
     assert messages[0] == {"role": "system", "content": system}, "system prompt must survive"
     assert messages[-1] == {"role": "user", "content": question}, "new question must be last"
     assert sum(count_tokens(m["content"]) for m in messages) <= budget, "budget must hold"
     middle = messages[1:-1]
-    assert middle == history[len(history) - len(middle):], "only the newest turns, in original order"
+    valid_suffixes = [flatten(history[index:]) for index in range(len(history) + 1)]
+    assert middle in valid_suffixes, "only complete newest turns, in original order"
 
 
 # Example-based test
-history = [{"role": "user", "content": "Hi " * 30}, {"role": "assistant", "content": "Hello! " * 30},
-           {"role": "user", "content": "Order A-1042?"}, {"role": "assistant", "content": "It ships today."}]
+history = [[{"role": "user", "content": "Hi " * 30}, {"role": "assistant", "content": "Hello! " * 30}],
+           [{"role": "user", "content": "Order A-1042?"}, {"role": "assistant", "content": "It ships today."}]]
 messages = build_messages("Answer from the policy.", history, "And returns?", budget=40)
 print([m["content"][:16] for m in messages])
 check_invariants(messages, "Answer from the policy.", history, "And returns?", 40)
@@ -206,8 +211,9 @@ check_invariants(messages, "Answer from the policy.", history, "And returns?", 4
 # Randomized test: many conversations, the same invariants
 rng = random.Random(4)
 for _ in range(500):
-    turns = [{"role": rng.choice(["user", "assistant"]), "content": "w" * rng.randint(1, 400)}
-             for _ in range(rng.randint(0, 30))]
+    turns = [[{"role": "user", "content": "u" * rng.randint(1, 400)},
+              {"role": "assistant", "content": "a" * rng.randint(1, 400)}]
+             for _ in range(rng.randint(0, 15))]
     budget = rng.randint(20, 600)
     question = "q" * rng.randint(1, 60)
     try:
@@ -224,7 +230,7 @@ print("500 random conversations: invariants hold")
 500 random conversations: invariants hold
 ```
 
-Інші інваріанти, які варто перевіряти в реальних системах: retrieved документи належать tenant, що робить запит; персональні дані прибрано до того, як вони потраплять у context; визначення tools відповідають правам користувача; context ніколи не перевищує window моделі мінус зарезервований budget output. Для production code використовуйте в цих тестах справжній tokenizer provider; неправильна оцінка tokens — сама по собі поширений дефект.
+Вважайте один обмін user/assistant неподільним turn, а assistant tool call разом з усіма відповідними tool results — іншою неподільною групою. Інші інваріанти для реальних систем: жоден tool result не відірваний від свого call; retrieved документи належать tenant, що робить запит; персональні дані прибрано до того, як вони потраплять у context; визначення tools відповідають правам користувача; context ніколи не перевищує window моделі мінус зарезервований budget output. Для production code використовуйте в цих тестах справжній tokenizer provider; неправильна оцінка tokens — сама по собі поширений дефект.
 
 ## Тести зі знімками промптів
 

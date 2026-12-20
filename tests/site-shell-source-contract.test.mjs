@@ -12,6 +12,8 @@ test("site shell keeps sidebar layout hooks", async () => {
   assert.match(stylesSource, /\.kb-area-group-misc/);
   assert.match(stylesSource, /\.kb-nav-intro/);
   assert.match(stylesSource, /\.kb-navigation \.kb-nav-list \.kb-nav-link \{[^}]*font-size: 12px/);
+  assert.match(stylesSource, /@media \(max-width: 900px\)[\s\S]*\.kb-navigation \{[^}]*pointer-events: none;[^}]*visibility: hidden/);
+  assert.match(stylesSource, /\.kb-navigation\.open \{[^}]*pointer-events: auto;[^}]*visibility: visible/);
 });
 
 test("site shell keeps canonical section routing", async () => {

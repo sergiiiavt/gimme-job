@@ -21,7 +21,7 @@ FallbackReason = Literal[
 ]
 
 _LEARNING_ROUTE_RE = re.compile(r"^/(?:learn|reference)/[a-z0-9][a-z0-9-]*$")
-_ALLOWED_LEARNING_QUERY_KEYS = {"topic", "section", "track"}
+_ALLOWED_LEARNING_QUERY_KEYS = {"topic", "section", "track", "lang"}
 _ALLOWED_QUESTION_ROUTES = {"/interview", "/interview/python"}
 _RAG_USER_AGENT = "curl/8.10.1 GimmeJob-AI/1.0"
 
@@ -185,6 +185,8 @@ def _validated_learning_source_path(value: object, route_path: str) -> str:
         raise ValueError("Canonical RAG learning source must identify a topic or section.")
     if any(len(values) != 1 or not values[0].strip() for values in params.values()):
         raise ValueError("Canonical RAG returned an invalid learning source query.")
+    if params.get("lang", ["en"])[0] not in {"en", "uk"}:
+        raise ValueError("Canonical RAG returned an unsupported learning source language.")
     return source_path
 
 

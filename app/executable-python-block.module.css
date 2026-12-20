@@ -1,4 +1,6 @@
 .shell {
+  container-name: executable-runner;
+  container-type: inline-size;
   position: relative;
   margin: 12px 0 16px;
   overflow: hidden;
@@ -516,6 +518,28 @@
 
 .tokenNumber {
   color: #b5cea8;
+}
+
+@container executable-runner (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resultPanel {
+    border-top: 1px solid #3a3a3a;
+    border-left: 0;
+  }
+
+  .meta {
+    display: none;
+  }
+
+  .databaseHeader,
+  .databaseTableMeta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
 }
 
 @media (max-width: 800px) {

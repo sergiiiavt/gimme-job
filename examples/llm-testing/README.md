@@ -33,6 +33,12 @@ Runnable sub-projects for the [Generative AI & LLM testing course](https://gimme
 With [uv](https://docs.astral.sh/uv/) from the repository root:
 
 ```bash
+npm run check:llm-examples
+```
+
+This runs the same locked, offline suite as CI. To manage the environment and run tests directly:
+
+```bash
 uv sync --project examples/llm-testing
 uv run --project examples/llm-testing pytest examples/llm-testing
 ```

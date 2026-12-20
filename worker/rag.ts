@@ -1,4 +1,9 @@
 import interviewCatalog from "../content/interview/catalog";
+import {
+  bilingualLearningMarkdownSections,
+  learningMarkdownSections,
+  learningMarkdownSlug,
+} from "../content/learning-markdown-sections";
 import learningRagSources, { learningCatalogItems, learningTopicTrack } from "../content/learning-rag-registry";
 import pythonInterviewCatalog from "../content/python-interview/catalog";
 
@@ -175,40 +180,6 @@ function learningTitle(item: Json): string {
   return clean(item.title || item.label || item.name || item.id, 500) || "Learning material";
 }
 
-function markdownPlainText(value: string): string {
-  return value
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/`([^`]+)`/g, "$1")
-    .trim();
-}
-
-function markdownSlug(value: string): string {
-  return markdownPlainText(value)
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function markdownSections(markdown: string): Array<{ id: string; title: string; text: string }> {
-  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
-  const sections: Array<{ id: string; title: string; text: string }> = [];
-  for (let index = 0; index < lines.length; index += 1) {
-    const heading = lines[index].match(/^##\s+(.+)$/);
-    if (!heading) continue;
-    let end = index + 1;
-    while (end < lines.length && !/^##\s+/.test(lines[end])) end += 1;
-    const title = markdownPlainText(heading[1]);
-    const id = markdownSlug(heading[1]);
-    const text = compactText([title, lines.slice(index + 1, end).join("\n")]);
-    if (id && text) sections.push({ id, title, text });
-    index = end - 1;
-  }
-  return sections;
-}
-
 function learningDocuments(): RagDocument[] {
   return learningRagSources.flatMap((source) => learningCatalogItems(source.value).flatMap((item, index) => {
     const { key, route } = source;
@@ -221,7 +192,11 @@ function learningDocuments(): RagDocument[] {
     const topic = clean(item.moduleId || item.id, 300);
     const track = topic ? learningTopicTrack(source, topic) : source.track;
     const markdown = clean(item.markdown, 60_000);
-    const lessonSection = !markdown && item.moduleId ? markdownSlug(clean(item.title, 500)) : "";
+    const markdownUk = source.bilingualSections ? clean(item.markdownUk, 60_000) : "";
+    const sections = learningMarkdownSections(markdown);
+    const bilingualSections = markdownUk ? bilingualLearningMarkdownSections(markdown, markdownUk) : [];
+    const hasBilingualSections = bilingualSections.length > 0 && bilingualSections.length === sections.length;
+    const lessonSection = !markdown && item.moduleId ? learningMarkdownSlug(clean(item.title, 500)) : "";
     const commonMetadata: Record<string, string | number | boolean> = {
       kind: "learning",
       refId,
@@ -232,6 +207,7 @@ function learningDocuments(): RagDocument[] {
       ...(track ? { track } : {}),
       snippet: text.slice(0, 900),
     };
+    const englishMetadata = source.bilingualSections ? { ...commonMetadata, language: "en" } : commonMetadata;
 
     const documents: RagDocument[] = [{
       id: compactVectorId("l", `${key}:${refId}${lessonSection ? `:${lessonSection}` : ""}`),
@@ -240,12 +216,30 @@ function learningDocuments(): RagDocument[] {
       title,
       text,
       metadata: {
-        ...commonMetadata,
+        ...englishMetadata,
         ...(lessonSection ? { section: lessonSection } : {}),
       },
     }];
 
-    for (const section of markdownSections(markdown)) {
+    if (hasBilingualSections) {
+      const titleUk = clean(item.titleUk || item.labelUk || item.nameUk, 500) || title;
+      const textUk = compactText([titleUk, clean(item.descriptionUk, 2_000), markdownUk]);
+      documents.push({
+        id: compactVectorId("l", `${key}:${refId}:uk`),
+        kind: "learning",
+        refId,
+        title: titleUk,
+        text: textUk,
+        metadata: {
+          ...commonMetadata,
+          title: titleUk.slice(0, 500),
+          language: "uk",
+          snippet: textUk.slice(0, 900),
+        },
+      });
+    }
+
+    for (const section of sections) {
       const sectionRefId = `${refId}#${section.id}`;
       const sectionText = compactText([title, section.title, section.text]);
       documents.push({
@@ -255,13 +249,36 @@ function learningDocuments(): RagDocument[] {
         title: section.title,
         text: sectionText,
         metadata: {
-          ...commonMetadata,
+          ...englishMetadata,
           refId: sectionRefId,
           title: section.title.slice(0, 500),
           section: section.id,
           snippet: sectionText.slice(0, 900),
         },
       });
+    }
+
+    if (hasBilingualSections) {
+      const titleUk = clean(item.titleUk || item.labelUk || item.nameUk, 500) || title;
+      for (const section of bilingualSections) {
+        const sectionRefId = `${refId}#${section.id}`;
+        const sectionTextUk = compactText([titleUk, section.titleUk, section.textUk]);
+        documents.push({
+          id: compactVectorId("l", `${key}:${sectionRefId}:uk`),
+          kind: "learning",
+          refId: sectionRefId,
+          title: section.titleUk,
+          text: sectionTextUk,
+          metadata: {
+            ...commonMetadata,
+            refId: sectionRefId,
+            title: section.titleUk.slice(0, 500),
+            section: section.id,
+            language: "uk",
+            snippet: sectionTextUk.slice(0, 900),
+          },
+        });
+      }
     }
 
     return documents;
@@ -472,9 +489,11 @@ function sourcePath(document: RagDocument): string {
   const topic = clean(document.metadata.topic, 300);
   const section = clean(document.metadata.section, 300);
   const track = clean(document.metadata.track, 300);
+  const language = clean(document.metadata.language, 20);
   if (topic) params.set("topic", topic);
   if (section) params.set("section", section);
   if (track) params.set("track", track);
+  if (language === "uk") params.set("lang", "uk");
   return params.size ? `${route}?${params.toString()}` : route;
 }
 

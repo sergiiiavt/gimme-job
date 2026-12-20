@@ -342,7 +342,7 @@ variants = []
 for (inst_name, inst), (delim_name, delim), order in itertools.product(
         instructions.items(), delimiters.items(), itertools.permutations(examples)):
     prompt = f"{inst}\n{delim[0]}\n...policy text...\n{delim[1]}\nExamples: {', '.join(order)}"
-    variants.append({"instruction": inst_name, "delimiter": delim_name, "order": order[0], "prompt": prompt})
+    variants.append({"instruction": inst_name, "delimiter": delim_name, "first_example": order[0], "prompt": prompt})
 print(f"{len(variants)} prompt variants = 3 instructions x 2 delimiters x 6 example orders")
 
 
@@ -350,7 +350,7 @@ def simulated_eval(variant: dict, rng: random.Random) -> float:
     """Stand-in for running the evaluation suite on one variant (pass rate over the dataset).
     In this simulation the first example strongly influences behaviour."""
     base = 0.86
-    effect = {"EX-refund": 0.05, "EX-sizes": -0.06, "EX-delivery": 0.0}[variant["order"]]
+    effect = {"EX-refund": 0.05, "EX-sizes": -0.06, "EX-delivery": 0.0}[variant["first_example"]]
     return round(base + effect + rng.gauss(0, 0.01), 3)
 
 
@@ -359,7 +359,7 @@ scores = [simulated_eval(v, rng) for v in variants]
 print(f"pass rate across variants: mean {statistics.mean(scores):.3f}, "
       f"min {min(scores):.3f}, max {max(scores):.3f}, stdev {statistics.stdev(scores):.3f}")
 
-for factor in ["instruction", "delimiter", "order"]:
+for factor in ["instruction", "delimiter", "first_example"]:
     groups = defaultdict(list)
     for variant, score in zip(variants, scores):
         groups[variant[factor]].append(score)
@@ -375,7 +375,7 @@ for factor in ["instruction", "delimiter", "order"]:
 pass rate across variants: mean 0.853, min 0.764, max 0.933, stdev 0.050
 instruction  spread 0.003  {'plain': 0.855, 'imperative': 0.853, 'polite': 0.852}
 delimiter    spread 0.003  {'xml': 0.855, 'markdown': 0.852}
-order        spread 0.118  {'EX-refund': 0.91, 'EX-sizes': 0.792, 'EX-delivery': 0.858}
+first_example spread 0.118  {'EX-refund': 0.91, 'EX-sizes': 0.792, 'EX-delivery': 0.858}
 ```
 
 У симуляції перший приклад змінює частку успіхів на дванадцять відсоткових пунктів. Одна оцінка приховала б діапазон 0.76–0.93. Перевіряйте порядок і зменшуйте залежність від випадкового вибору прикладів.

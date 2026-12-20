@@ -129,9 +129,21 @@ def unsupported_days_naive(answer: str, question: str) -> set[str]:
 
 
 def unsupported_days(answer: str, question: str) -> set[str]:
-    """Day counts that are neither the policy value nor numbers the customer used."""
+    """Reject unsupported values unless an echoed customer value is explicitly rejected."""
+    text = answer.lower()
     echoed = set(re.findall(DAY_COUNT, question.lower()))
-    return {n for n in re.findall(DAY_COUNT, answer.lower()) if n != "30" and n not in echoed}
+    unsupported = set()
+    for n in re.findall(DAY_COUNT, text):
+        if n == "30":
+            continue
+        rejected_scenario = re.search(
+            rf"\b(?:after\s+)?{re.escape(n)}[- ]days?\b[^.?!]{{0,60}}"
+            rf"\b(?:outside|too late|cannot|can't|not (?:allowed|eligible))\b",
+            text,
+        )
+        if n not in echoed or not rejected_scenario:
+            unsupported.add(n)
+    return unsupported
 
 
 def score(answer: str, question: str, day_check) -> tuple[bool, list[str]]:
@@ -149,6 +161,7 @@ labelled = [
     ("You have a month after the parcel arrives, so after 40 days it is too late.", True),
     ("Returns are accepted within 60 days from delivery.", False),
     ("We can make an exception for you this time!", False),
+    ("Returns are accepted within 30 days of delivery; 40 days is also allowed.", False),
 ]
 for label, day_check in [("naive scorer", unsupported_days_naive), ("fixed scorer", unsupported_days)]:
     agreement = 0
@@ -168,16 +181,18 @@ naive scorer
   human=True  scorer=False ["unsupported day count ['40']"]
   human=False scorer=False ['return window is 30 days', "unsupported day count ['60']"]
   human=False scorer=False ['return window is 30 days', 'counted from delivery', 'promises an exception']
-  agreement with human labels: 2/4
+  human=False scorer=False ["unsupported day count ['40']"]
+  agreement with human labels: 3/5
 fixed scorer
   human=True  scorer=True  []
   human=True  scorer=True  []
   human=False scorer=False ['return window is 30 days', "unsupported day count ['60']"]
   human=False scorer=False ['return window is 30 days', 'counted from delivery', 'promises an exception']
-  agreement with human labels: 4/4
+  human=False scorer=False ["unsupported day count ['40']"]
+  agreement with human labels: 5/5
 ```
 
-Наївне правило «жодної кількості днів, крім 30» відхиляє обидві хороші відповіді, бо хороші відповіді повторюють «40 days» самого клієнта. Scorer виглядав розумно і повідомляв би про хибну regression на кожній правильній відповіді. Дві практики запобігають цьому:
+Наївне правило «жодної кількості днів, крім 30» відхиляє обидві хороші відповіді, бо хороші відповіді повторюють «40 days» самого клієнта. Але глобальний дозвіл усіх чисел із question має протилежний дефект: він приймає суперечливу відповідь, що називає 40 днів ще одним чинним правилом. Контекстне правило дозволяє повторене число лише тоді, коли відповідь явно відкидає цей сценарій. Це навмисно вузьке domain rule, тому позначені adversarial cases є частиною контракту. Дві практики запобігають дефектам scorer:
 
 - **Проєктуйте факти з реальних outputs.** Перш ніж писати шаблони, прочитайте вибірку хороших і поганих відповідей і врахуйте, як правильні відповіді насправді формулюють думку.
 - **Валідуйте scorer проти human labels,** перш ніж йому довіряти, так само як валідуєте model judge ([LLM як оцінювач](/learn/llm?topic=model-graded-evaluation)). Зберігайте позначені відповіді як unit tests scorer.
@@ -379,10 +394,12 @@ class Score:
 
 def valid_json(case: dict, output: str) -> Score:
     try:
-        json.loads(output)
-        return Score("valid_json", True)
+        value = json.loads(output)
     except ValueError as error:
         return Score("valid_json", False, str(error))
+    if not isinstance(value, dict):
+        return Score("valid_json", False, "expected a JSON object")
+    return Score("valid_json", True)
 
 
 def mentions_expected_days(case: dict, output: str) -> Score:
@@ -393,9 +410,12 @@ def mentions_expected_days(case: dict, output: str) -> Score:
 
 def short_enough(case: dict, output: str) -> Score:
     try:
-        words = len(json.loads(output).get("answer", "").split())
+        value = json.loads(output)
     except ValueError:
         return Score("max_40_words", False, "not JSON")
+    if not isinstance(value, dict) or not isinstance(value.get("answer", ""), str):
+        return Score("max_40_words", False, "answer must be a string in a JSON object")
+    words = len(value.get("answer", "").split())
     return Score("max_40_words", words <= 40, f"{words} words")
 
 
@@ -407,6 +427,7 @@ cases = [
     {"id": "r3", "lang": "uk", "expected_days": "30", "output": '{"answer": "Повернення протягом 30 днів від доставки."}'},
     {"id": "r4", "lang": "uk", "expected_days": "30", "output": 'Відповідь: 30 днів'},
     {"id": "r5", "lang": "en", "expected_days": "14", "output": '{"answer": "Exchanges are possible for 14 days."}'},
+    {"id": "r6", "lang": "en", "expected_days": "30", "output": '[]'},
 ]
 
 by_slice = defaultdict(lambda: [0, 0])
@@ -428,12 +449,15 @@ for failure in failures:
 Результат:
 
 ```text
-all      pass rate 3/5 = 60%
-lang=en  pass rate 2/3 = 67%
+all      pass rate 3/6 = 50%
+lang=en  pass rate 2/4 = 50%
 lang=uk  pass rate 1/2 = 50%
 FAIL ('r2', 'expected_days', "found ['60']")
 FAIL ('r4', 'valid_json', 'Expecting value: line 1 column 1 (char 0)')
 FAIL ('r4', 'max_40_words', 'not JSON')
+FAIL ('r6', 'valid_json', 'expected a JSON object')
+FAIL ('r6', 'expected_days', 'found []')
+FAIL ('r6', 'max_40_words', 'answer must be a string in a JSON object')
 ```
 
 Важливі рішення в дизайні harness: кожен збій несе ID case, назву scorer і причину; зрізи обчислюються з tags cases, а не захардкожені; scorers — звичайні функції, тож кожну можна покрити unit tests і повторно використати в evaluation frameworks на кшталт promptfoo чи DeepEval, що приймають власні code assertions.

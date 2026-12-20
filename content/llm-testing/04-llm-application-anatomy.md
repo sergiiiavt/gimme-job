@@ -33,7 +33,7 @@ The Stride assistant answers questions about policies and orders. Its request pa
         └─► response + trace ─────── answer, citations, trace ID, usage and latency metrics
 ```
 
-Only the model calls inside the model client are probabilistic. Everything else is deterministic code and should be tested with ordinary unit and integration tests, using a fake model where a model call is involved ([Testing LLM code without the model](/learn/llm?topic=testing-without-the-model)).
+Most application logic around the model is conventional software and should be tested with ordinary unit and integration tests, using a fake model where a model call is involved ([Testing LLM code without the model](/learn/llm?topic=testing-without-the-model)). Do not confuse conventional testability with determinism: external tools and APIs, approximate retrieval, clocks, concurrency and model-backed guardrails can all vary. Control those dependencies with fakes, fixtures and recorded responses when the test needs repeatability.
 
 | Component | Deterministic? | Typical defects | Main test technique |
 |---|---|---|---|

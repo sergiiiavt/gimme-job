@@ -83,7 +83,7 @@ class TicketTriage(BaseModel):
     priority: int = Field(ge=1, le=4)
     summary: str = Field(min_length=1, max_length=280)
     needs_human: bool
-    order_id: str | None = Field(default=None, pattern=r"^A-\d{4}$")
+    order_id: str | None = Field(pattern=r"^A-\d{4}$")  # required key; its value may be null
     language: Literal["en", "uk"]
 
 
@@ -96,7 +96,7 @@ except ValidationError as error:
     print(error)                                         # category: input should be 'billing', 'technical', ...
 ```
 
-Note two Pydantic behaviours that matter for tests. By default Pydantic **coerces** compatible types, so `"priority": "2"` becomes the integer 2; use strict mode if the contract requires real integers. And enum values are **case-sensitive**: `"Returns"` fails, which is correct behaviour for a contract but means you must decide whether to normalize casing before validation.
+Note three Pydantic behaviours that matter for tests. A nullable type is not automatically optional: without a default, `order_id` must be present but may be `null`, matching the JSON Schema. By default Pydantic **coerces** compatible types, so `"priority": "2"` becomes the integer 2; use strict mode if the contract requires real integers. And enum values are **case-sensitive**: `"Returns"` fails, which is correct behaviour for a contract but means you must decide whether to normalize casing before validation.
 
 ## The validation pipeline
 
@@ -338,13 +338,16 @@ def diagnose(raw: str, stop_reason: str) -> str:
         return "valid JSON"
     except json.JSONDecodeError as error:
         near_end = error.pos >= len(raw.rstrip()) - 1
-        if stop_reason == "max_tokens" or near_end:
+        if stop_reason in {"max_tokens", "length"}:
             return f"truncated output ({error.msg} at position {error.pos}): retry with a larger max_tokens"
+        if stop_reason not in {"end", "stop", "stop_sequence"} and near_end:
+            return f"ambiguous parse failure ({error.msg} at position {error.pos}): inspect the stop reason before retrying"
         return f"malformed output ({error.msg} at position {error.pos}): send to the repair step"
 
 
 print(diagnose(complete, "end"))
 print(diagnose(truncated, "max_tokens"))
+print(diagnose(truncated, "unknown"))
 print(diagnose('{"category": "returns", "priority": 2,}', "end"))
 ```
 
@@ -353,8 +356,11 @@ Output:
 ```text
 valid JSON
 truncated output (Expecting ':' delimiter at position 48): retry with a larger max_tokens
+ambiguous parse failure (Expecting ':' delimiter at position 48): inspect the stop reason before retrying
 malformed output (Illegal trailing comma before end of object at position 37): send to the repair step
 ```
+
+The parse position is useful supporting evidence, but it is not proof of truncation: complete malformed JSON can also fail at its final character. Prefer the provider's explicit stop reason. If the reason is missing or unknown, keep the diagnosis ambiguous and do not blindly retry a side-effecting workflow.
 
 With **streaming**, JSON is incomplete until the last event. Validate only the assembled object. If the UI needs a live preview, use a parser designed for partial JSON and treat the preview as untrusted until final validation succeeds.
 

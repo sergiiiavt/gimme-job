@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { bilingualLearningMarkdownSections, learningMarkdownSections } from "@/content/learning-markdown-sections";
 import { contentHref } from "./content-deep-links";
 import { LearningHero, LearningRail, LearningSourceRegistry, type LearningLanguage } from "./learning-document-ui";
 import { sectionNavigationHref } from "./navigation-paths";
@@ -43,6 +44,7 @@ type TopicLearningCatalog = Readonly<{
 
 type TopicLearningPageProps = Readonly<{
   activeSection: SiteSection;
+  bilingualSections?: boolean;
   catalog: TopicLearningCatalog;
   defaultTopicId: string;
   mode: SiteMode;
@@ -78,6 +80,7 @@ function stripSourceSections(markdown: string) {
 
 export default function TopicLearningPage({
   activeSection,
+  bilingualSections = false,
   catalog,
   defaultTopicId,
   mode,
@@ -86,7 +89,7 @@ export default function TopicLearningPage({
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [language, setLanguage] = useState<LearningLanguage>("en");
+  const [localLanguage, setLocalLanguage] = useState<LearningLanguage>("en");
   const [mobileNav, setMobileNav] = useState(false);
 
   const topics = catalog.topics;
@@ -97,8 +100,6 @@ export default function TopicLearningPage({
   const activeTopic = topics.find((topic) => topic.id === activeTopicId)
     ?? topics.find((topic) => topic.id === defaultTopicId)
     ?? topics[0];
-  const localizedLabel = language === "uk" ? activeTopic.labelUk : activeTopic.label;
-  const markdown = language === "uk" ? activeTopic.markdownUk : activeTopic.markdown;
   const sourcesById = useMemo(
     () => new Map((catalog.sources ?? []).map((source) => [source.id, source])),
     [catalog.sources],
@@ -110,14 +111,63 @@ export default function TopicLearningPage({
     [activeTopic.sourceIds, sourcesById],
   );
   const hasSourceRegistry = topicSources.length > 0;
-  const renderedMarkdown = useMemo(
-    () => hasSourceRegistry ? stripSourceSections(markdown) : markdown,
-    [hasSourceRegistry, markdown],
+  const documents = useMemo(() => ({
+    en: hasSourceRegistry ? stripSourceSections(activeTopic.markdown) : activeTopic.markdown,
+    uk: hasSourceRegistry ? stripSourceSections(activeTopic.markdownUk) : activeTopic.markdownUk,
+  }), [activeTopic.markdown, activeTopic.markdownUk, hasSourceRegistry]);
+  const pairs = useMemo(
+    () => bilingualSections ? bilingualLearningMarkdownSections(documents.en, documents.uk) : [],
+    [bilingualSections, documents],
   );
+  const section = searchParams.get("section");
+  const requestedLanguage = searchParams.get("lang");
+  const legacyMatches = section && !pairs.some((pair) => pair.id === section)
+    ? pairs.filter((pair) => markdownSlug(pair.titleUk) === section)
+    : [];
+  const legacySection = legacyMatches.length === 1 ? legacyMatches[0] : undefined;
+  const focusedSection = legacySection?.id ?? section;
+  const language: LearningLanguage = bilingualSections
+    ? requestedLanguage === "uk" || (!requestedLanguage && legacySection) ? "uk" : "en"
+    : localLanguage;
+  const localizedLabel = language === "uk" ? activeTopic.labelUk : activeTopic.label;
+  const renderedMarkdown = documents[language];
+  const sectionHeadings = useMemo(() => {
+    if (!bilingualSections) return [];
+    if (!pairs.length) return learningMarkdownSections(renderedMarkdown);
+    return pairs.map((pair) => ({
+      id: pair.id,
+      title: language === "uk" ? pair.titleUk : pair.title,
+      headingLine: language === "uk" ? pair.headingLineUk : pair.headingLine,
+    }));
+  }, [bilingualSections, pairs, renderedMarkdown, language]);
   const headings = useMemo(
-    () => extractMarkdownHeadings(renderedMarkdown).filter((heading) => heading.level === 2),
-    [renderedMarkdown],
+    () => bilingualSections
+      ? sectionHeadings.map(({ id, title }) => ({ id, text: title }))
+      : extractMarkdownHeadings(renderedMarkdown).filter((heading) => heading.level === 2),
+    [bilingualSections, sectionHeadings, renderedMarkdown],
   );
+  const headingIdsByLine = useMemo(() => Object.fromEntries(
+    sectionHeadings.map(({ headingLine, id }) => [headingLine, id]),
+  ), [sectionHeadings]);
+  const search = searchParams.toString();
+  const chapterSearch = useMemo(() => {
+    const params = new URLSearchParams(search);
+    params.set("topic", activeTopic.id);
+    if (language === "uk") params.set("lang", "uk");
+    else params.delete("lang");
+    return params.toString();
+  }, [search, activeTopic.id, language]);
+  const setLanguage = useCallback((next: LearningLanguage) => {
+    if (!bilingualSections) {
+      setLocalLanguage(next);
+      return;
+    }
+    if (next === language) return;
+    router.replace(contentHref(pathname, chapterSearch, {
+      lang: next === "uk" ? "uk" : null,
+      section: focusedSection,
+    }), { scroll: false });
+  }, [bilingualSections, language, router, pathname, chapterSearch, focusedSection]);
 
   const secondaryItems: SubnavItem[] = topics.map((topic) => ({
     id: topic.id,
@@ -127,7 +177,7 @@ export default function TopicLearningPage({
 
   const selectTopic = (topicId: string) => {
     if (!topics.some((topic) => topic.id === topicId)) return;
-    router.push(contentHref(pathname, searchParams.toString(), { topic: topicId }), { scroll: false });
+    router.push(contentHref(pathname, bilingualSections ? chapterSearch : search, { topic: topicId, section: null }), { scroll: false });
     setMobileNav(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -136,7 +186,7 @@ export default function TopicLearningPage({
     window.location.assign(sectionNavigationHref(section, mode));
   };
 
-  const pageTitle = language === "uk" ? catalog.titleUk : catalog.title;
+  const pageTitle = bilingualSections ? localizedLabel : language === "uk" ? catalog.titleUk : catalog.title;
   const chapterNumber = topics.findIndex((topic) => topic.id === activeTopic.id) + 1;
   const href = sectionNavigationHref(activeSection, mode);
 
@@ -158,7 +208,7 @@ export default function TopicLearningPage({
       <section className="kb-main">
         <button aria-expanded={mobileNav} aria-label="Toggle navigation" className="kb-floating-menu" onClick={() => setMobileNav((value) => !value)} type="button">☰</button>
 
-        <div className={`kb-content ${styles.page}`}>
+        <div className={`kb-content ${styles.page}`} lang={language}>
           {activeTopic.status === "under-construction" ? (
             <>
               <LearningHero
@@ -171,7 +221,7 @@ export default function TopicLearningPage({
                   ? "Цей розділ ще не опублікований."
                   : "This chapter has not been published yet."}</p>
               </section>
-              <LearningRail headings={[]} language={language} languages={["en", "uk"]} onLanguageChange={setLanguage}/>
+              <LearningRail headings={[]} language={language} onLanguageChange={setLanguage} showSourceRegistry={false}/>
             </>
           ) : (
             <>
@@ -180,10 +230,18 @@ export default function TopicLearningPage({
                 title={pageTitle}
               />
 
-              <div className={styles.layout}>
+              <div className={`${styles.layout} ${styles.topicLayout}`}>
+                <LearningRail
+                  chapterSearch={bilingualSections ? chapterSearch : undefined}
+                  headings={headings}
+                  language={language}
+                  onLanguageChange={setLanguage}
+                  resolvedSectionId={bilingualSections ? focusedSection : undefined}
+                  showSourceRegistry={hasSourceRegistry}
+                />
                 <div className={styles.document}>
                   <article className={styles.article}>
-                    <MarkdownDocument markdown={renderedMarkdown}/>
+                    <MarkdownDocument headingIdsByLine={headingIdsByLine} markdown={renderedMarkdown} omitTitle={bilingualSections}/>
                   </article>
 
                   {hasSourceRegistry && (
@@ -201,12 +259,6 @@ export default function TopicLearningPage({
                     />
                   )}
                 </div>
-                <LearningRail
-                  headings={headings}
-                  language={language}
-                  languages={["en", "uk"]}
-                  onLanguageChange={setLanguage}
-                />
               </div>
             </>
           )}

@@ -12,6 +12,7 @@ export default function LlmTestingPage({ mode }: LlmTestingPageProps) {
       <style>{waitingForReviewBannerStyle}</style>
       <TopicLearningPage
         activeSection="llm"
+        bilingualSections
         catalog={llmTestingCatalog}
         defaultTopicId="generative-ai-overview"
         mode={mode}

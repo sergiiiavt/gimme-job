@@ -89,6 +89,17 @@ function returnPathFromRequest(request: Request): string {
 }
 
 function legacyCanonicalPath(url: URL): string | null {
+  if (url.pathname === "/workspace/learn/llm" ||
+      (url.pathname === "/workspace/learn" && url.searchParams.get("section") === "llm")) {
+    const query = new URLSearchParams();
+    const topic = url.searchParams.get("topic")?.trim();
+    const section = url.pathname === "/workspace/learn/llm" ? url.searchParams.get("section")?.trim() : null;
+    if (topic) query.set("topic", topic);
+    if (section) query.set("section", section);
+    if (url.searchParams.get("lang") === "uk") query.set("lang", "uk");
+    return query.size ? `/learn/llm?${query}` : "/learn/llm";
+  }
+
   // QA fundamentals chapters live on /learn/qa-fundamentals. Learning Advisor links made before
   // retrieval pointed there carry a topic and sometimes a section; the bare path stays the
   // quick reference.
@@ -141,7 +152,6 @@ function legacyCanonicalPath(url: URL): string | null {
     observability: "/learn/observability",
     networking: "/learn/networking",
     linux: "/learn/linux",
-    llm: "/learn/llm",
     agentic: "/learn/agentic",
     standards: "/learn/standards",
     news: "/news",
@@ -286,7 +296,7 @@ export function createMultiUserBoundary<Env extends BoundaryEnv, Context>(coreWo
       // the multi-user browser surface where public and authenticated views share URLs.
       if (!multiUserEnabled(env)) return coreWorker.fetch(sanitizedRequest, env, ctx);
 
-      // Keep old URLs working, but immediately collapse them to one query-free URL scheme.
+      // Keep old URLs working through the canonical public routes.
       if (!["/workspace/login", "/workspace/register", "/workspace/logout"].includes(url.pathname)) {
         const canonical = legacyCanonicalPath(url);
         if (canonical) return redirectCanonical(canonical);

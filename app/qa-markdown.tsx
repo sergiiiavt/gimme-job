@@ -148,7 +148,19 @@ function isBlockStart(lines: string[], index: number) {
     || /^<!--/.test(line);
 }
 
-export default function MarkdownDocument({ headingIdOverrides = {}, markdown, usageByHeading = {} }: { headingIdOverrides?: Record<string, string>; markdown: string; usageByHeading?: Record<string, MarkdownUsageFrequency> }) {
+export default function MarkdownDocument({
+  headingIdOverrides = {},
+  headingIdsByLine = {},
+  markdown,
+  omitTitle = false,
+  usageByHeading = {},
+}: {
+  headingIdOverrides?: Record<string, string>;
+  headingIdsByLine?: Record<number, string>;
+  markdown: string;
+  omitTitle?: boolean;
+  usageByHeading?: Record<string, MarkdownUsageFrequency>;
+}) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const nodes: ReactNode[] = [];
   let index = 0;
@@ -234,11 +246,12 @@ export default function MarkdownDocument({ headingIdOverrides = {}, markdown, us
     if (heading) {
       const level = heading[1].length;
       const text = plainText(heading[2]);
-      const id = headingIdOverrides[text] ?? (markdownSlug(heading[2]) || `section-${nodeKey}`);
+      const id = headingIdsByLine[index] ?? headingIdOverrides[text] ?? (markdownSlug(heading[2]) || `section-${nodeKey}`);
       const content = parseInline(heading[2]);
       const usage = usageByHeading[id];
-      if (level === 1) nodes.push(<h1 id={id} key={`h-${nodeKey++}`}>{content}</h1>);
-      else if (level === 2) nodes.push(<h2 id={id} key={`h-${nodeKey++}`}>{content}{usage && <UsageBadge usage={usage} />}</h2>);
+      if (level === 1) {
+        if (!omitTitle) nodes.push(<h1 id={id} key={`h-${nodeKey++}`}>{content}</h1>);
+      } else if (level === 2) nodes.push(<h2 id={id} key={`h-${nodeKey++}`}>{content}{usage && <UsageBadge usage={usage} />}</h2>);
       else nodes.push(<h3 id={id} key={`h-${nodeKey++}`}>{content}{usage && <UsageBadge usage={usage} />}</h3>);
       index += 1;
       continue;

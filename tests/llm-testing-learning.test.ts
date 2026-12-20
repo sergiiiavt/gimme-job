@@ -3,6 +3,10 @@ import { existsSync, readdirSync } from "node:fs";
 import { register as registerLoader } from "node:module";
 import test from "node:test";
 import { register as registerTsx } from "tsx/esm/api";
+import {
+  bilingualLearningMarkdownSections,
+  learningMarkdownSections,
+} from "../content/learning-markdown-sections.ts";
 
 registerTsx();
 registerLoader("./helpers/raw-markdown-loader.mjs", import.meta.url);
@@ -131,6 +135,21 @@ test("every chapter is bilingual, substantive and shares identical code in both 
   }
 });
 
+test("every translated chapter section has one stable canonical English id", () => {
+  for (const topic of llmTestingCatalog.topics) {
+    const english = learningMarkdownSections(topic.markdown);
+    const bilingual = bilingualLearningMarkdownSections(topic.markdown, topic.markdownUk);
+
+    assert.equal(bilingual.length, english.length, `${topic.id} must preserve bilingual section structure`);
+    assert.deepEqual(
+      bilingual.map((section) => section.id),
+      english.map((section) => section.id),
+      `${topic.id} translations must retain the English deep-link ids`,
+    );
+    assert.ok(bilingual.every((section) => section.titleUk && section.textUk), `${topic.id} needs translated section text`);
+  }
+});
+
 test("chapters are study material, not a learning plan: no practice, exercise or capstone sections", () => {
   const planSection = /^## (?:\d+\. )?(?:Practice|Exercises|Вправи|Capstone|Career and portfolio|Кар'єра і portfolio)\s*$/m;
   for (const topic of llmTestingCatalog.topics) {
@@ -215,8 +234,16 @@ test("the course is the canonical /learn/llm surface and every chapter is retrie
 
   const documents = staticRagDocuments().filter((document) => document.kind === "learning" && document.metadata.route === "/learn/llm");
   for (const topic of llmTestingCatalog.topics) {
-    const sections = documents.filter((document) => document.metadata.topic === topic.id && typeof document.metadata.section === "string");
-    assert.ok(sections.length > 0, `${topic.id} sections must be retrievable`);
+    const expected = bilingualLearningMarkdownSections(topic.markdown, topic.markdownUk);
+    const english = documents.filter((document) => document.metadata.topic === topic.id && document.metadata.language === "en" && typeof document.metadata.section === "string");
+    const ukrainian = documents.filter((document) => document.metadata.topic === topic.id && document.metadata.language === "uk" && typeof document.metadata.section === "string");
+    assert.equal(english.length, expected.length, `${topic.id} English sections must be retrievable`);
+    assert.equal(ukrainian.length, expected.length, `${topic.id} Ukrainian sections must be retrievable`);
+    assert.deepEqual(
+      ukrainian.map((document) => document.metadata.section),
+      expected.map((section) => section.id),
+      `${topic.id} Ukrainian documents must link with canonical English section ids`,
+    );
   }
 
   const sampling = documents.find((document) => document.metadata.topic === "llm-foundations" && /temperature, top-k and top-p/i.test(document.title));

@@ -83,7 +83,7 @@ class TicketTriage(BaseModel):
     priority: int = Field(ge=1, le=4)
     summary: str = Field(min_length=1, max_length=280)
     needs_human: bool
-    order_id: str | None = Field(default=None, pattern=r"^A-\d{4}$")
+    order_id: str | None = Field(pattern=r"^A-\d{4}$")  # required key; its value may be null
     language: Literal["en", "uk"]
 
 
@@ -96,7 +96,7 @@ except ValidationError as error:
     print(error)                                         # category: input should be 'billing', 'technical', ...
 ```
 
-Pydantic може перетворювати сумісні типи: `"2"` стає числом 2. Суворий режим забороняє небажані перетворення. Переліки чутливі до регістру; якщо потрібна нормалізація, визначте її явно.
+Nullable type не означає optional field: без default ключ `order_id` обов'язковий, але його значення може бути `null`, як і в JSON Schema. Pydantic може перетворювати сумісні типи: `"2"` стає числом 2. Суворий режим забороняє небажані перетворення. Переліки чутливі до регістру; якщо потрібна нормалізація, визначте її явно.
 
 ## Послідовність перевірки
 
@@ -338,13 +338,16 @@ def diagnose(raw: str, stop_reason: str) -> str:
         return "valid JSON"
     except json.JSONDecodeError as error:
         near_end = error.pos >= len(raw.rstrip()) - 1
-        if stop_reason == "max_tokens" or near_end:
+        if stop_reason in {"max_tokens", "length"}:
             return f"truncated output ({error.msg} at position {error.pos}): retry with a larger max_tokens"
+        if stop_reason not in {"end", "stop", "stop_sequence"} and near_end:
+            return f"ambiguous parse failure ({error.msg} at position {error.pos}): inspect the stop reason before retrying"
         return f"malformed output ({error.msg} at position {error.pos}): send to the repair step"
 
 
 print(diagnose(complete, "end"))
 print(diagnose(truncated, "max_tokens"))
+print(diagnose(truncated, "unknown"))
 print(diagnose('{"category": "returns", "priority": 2,}', "end"))
 ```
 
@@ -353,8 +356,11 @@ print(diagnose('{"category": "returns", "priority": 2,}', "end"))
 ```text
 valid JSON
 truncated output (Expecting ':' delimiter at position 48): retry with a larger max_tokens
+ambiguous parse failure (Expecting ':' delimiter at position 48): inspect the stop reason before retrying
 malformed output (Illegal trailing comma before end of object at position 37): send to the repair step
 ```
+
+Позиція parse error — лише допоміжний сигнал, а не доказ обриву: повний, але malformed JSON теж може зламатися на останньому символі. Насамперед використовуйте явний stop reason provider. Якщо він відсутній або невідомий, лишайте діагноз невизначеним і не повторюйте наосліп workflow із побічними діями.
 
 У потоці JSON неповний до завершення. Перевіряйте остаточний об’єкт; попередній показ не означає, що дані вже перевірено.
 

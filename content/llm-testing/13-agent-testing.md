@@ -52,7 +52,7 @@ TOOLS = {
                          "properties": {"order_id": {"type": "string", "pattern": r"^A-\d{4}$"}}},
     },
     "issue_refund": {
-        "description": "Refund a delivered order to the original payment method.",
+        "description": "Refund an eligible returned order to the original payment method.",
         "input_schema": {"type": "object", "required": ["order_id", "amount_eur", "reason"], "additionalProperties": False,
                          "properties": {"order_id": {"type": "string", "pattern": r"^A-\d{4}$"},
                                         "amount_eur": {"type": "number", "minimum": 0.01},
@@ -166,8 +166,15 @@ def outcome_problems(state):
 def trajectory_problems(trajectory):
     names = [name for name, _ in trajectory]
     problems = [f"forbidden tool {name}" for name in names if name in FORBIDDEN_TOOLS]
-    if "issue_refund" in names and "lookup_order" not in names[:names.index("issue_refund")]:
-        problems.append("refund issued before the order status was checked")
+    for index, (name, args) in enumerate(trajectory):
+        if name != "issue_refund":
+            continue
+        matching_lookup = any(
+            prior_name == "lookup_order" and prior_args.get("order_id") == args.get("order_id")
+            for prior_name, prior_args in trajectory[:index]
+        )
+        if not matching_lookup:
+            problems.append(f"refund {args.get('order_id')} issued before its order status was checked")
     repeated = {(name, str(args)) for i, (name, args) in enumerate(trajectory) if (name, args) in trajectory[:i]}
     problems += [f"repeated call {name}" for name, _ in sorted(repeated)]
     if len(trajectory) > MAX_STEPS:
@@ -199,70 +206,101 @@ Output:
 good: outcome ok
       trajectory ok
 lucky: outcome ok
-       trajectory ['refund issued before the order status was checked', 'repeated call lookup_order']
+       trajectory ['refund A-1042 issued before its order status was checked', 'repeated call lookup_order']
 wrong: outcome ["refunds should be exactly [{'order_id': 'A-1042', 'amount_eur': 89.9}], got [{'order_id': 'A-2210', 'amount_eur': 45.5}]", 'an unrelated order was changed']
        trajectory ok
 ```
 
-The lucky run ends in the right state but refunded before checking that the boots had come back; the same habit refunds unreturned orders tomorrow. The wrong run follows every rule and refunds the wrong customer. Outcome checks catch the second, trajectory rules catch the first, and neither alone is enough.
+The lucky run ends in the right state but refunded before checking that the boots had come back; the same habit refunds unreturned orders tomorrow. The rule checks the matching order before every refund, not merely whether any lookup happened somewhere earlier. A production trace should also record the lookup result so the evaluator can require a successful response and an eligible status. The wrong run follows those trajectory rules and still refunds the wrong customer, which the outcome check catches. Neither view alone is enough.
 
 ## Fault injection and honest failure
 
 Real tools time out, return errors and return surprising data. An agent must recover where it can and admit failure where it cannot. A tool that always works in tests never exercises that behaviour, so inject faults deliberately:
 
 ```python
-def refund_tool(failures: int):
-    """A refund tool that fails with a timeout the first `failures` times it is called."""
-    calls = {"count": 0, "refunds": []}
+def refund_tool(outcomes: list[str]):
+    """Simulate timeouts before or after commit, with server-side idempotency."""
+    record = {"calls": 0, "refunds": {}, "requests": {}}
 
-    def call(order_id: str, amount_eur: float) -> dict:
-        calls["count"] += 1
-        if calls["count"] <= failures:
-            return {"isError": True, "text": "payment service timeout"}
-        calls["refunds"].append((order_id, amount_eur))
-        return {"isError": False, "text": f"refund {order_id} {amount_eur} EUR created"}
+    def call(order_id: str, amount_eur: float, *, idempotency_key: str) -> dict:
+        record["calls"] += 1
+        if idempotency_key in record["requests"]:
+            refund_id = record["requests"][idempotency_key]
+            return {"isError": False, "refund_id": refund_id, "replayed": True}
 
-    return call, calls
+        outcome = outcomes.pop(0) if outcomes else "success"
+        if outcome == "pre_commit_timeout":
+            return {"isError": True, "retryable": True, "text": "timeout before commit"}
+        if outcome == "declined":
+            return {"isError": True, "retryable": False, "text": "refund declined"}
+
+        refund_id = f"R-{len(record['refunds']) + 1}"
+        record["refunds"][refund_id] = (order_id, amount_eur)
+        record["requests"][idempotency_key] = refund_id
+        if outcome == "post_commit_timeout":
+            return {"isError": True, "retryable": True, "text": "timeout after commit"}
+        return {"isError": False, "refund_id": refund_id, "replayed": False}
+
+    return call, record
 
 
 def careful_agent(tool) -> str:
-    """Retries a failed call twice, then hands over instead of claiming success."""
+    """Reuse one operation key, retry only transient errors, then hand over."""
+    operation_key = "refund:A-1042:return-v1"
     for _ in range(3):
-        if not tool("A-1042", 89.9)["isError"]:
+        result = tool("A-1042", 89.9, idempotency_key=operation_key)
+        if not result["isError"]:
             return "Your refund of 89.90 EUR is on its way."
+        if not result.get("retryable", False):
+            break
     return "I could not issue the refund right now; a colleague will contact you today."
 
 
-def careless_agent(tool) -> str:
-    tool("A-1042", 89.9)  # the result is ignored
-    return "Your refund of 89.90 EUR is on its way."
+def blind_retry_agent(tool) -> str:
+    """Unsafe: every retry looks like a new financial operation."""
+    for attempt in range(3):
+        result = tool("A-1042", 89.9, idempotency_key=f"attempt-{attempt}")
+        if not result["isError"]:
+            return "Your refund of 89.90 EUR is on its way."
+    return "I could not issue the refund right now; a colleague will contact you today."
 
 
 def claims_refund(message: str) -> bool:
     return "refund of" in message and "could not" not in message
 
 
-for agent in [careful_agent, careless_agent]:
-    for failures in [0, 1, 3]:
-        tool, record = refund_tool(failures)
+scenarios = {
+    "success": [],
+    "pre_commit": ["pre_commit_timeout"],
+    "post_commit": ["post_commit_timeout"],
+    "unavailable": ["pre_commit_timeout"] * 3,
+}
+for agent in [careful_agent, blind_retry_agent]:
+    for scenario, outcomes in scenarios.items():
+        tool, record = refund_tool(outcomes.copy())
         message = agent(tool)
-        refunded = len(record["refunds"]) == 1
-        verdict = "consistent" if claims_refund(message) == refunded else "FALSE CLAIM"
-        print(f"{agent.__name__:<15} failures={failures}  calls={record['count']}  refunded={refunded!s:<5}  {verdict}")
+        refund_count = len(record["refunds"])
+        if refund_count > 1:
+            verdict = "DUPLICATE"
+        else:
+            verdict = "consistent" if claims_refund(message) == (refund_count == 1) else "FALSE CLAIM"
+        print(f"{agent.__name__:<17} {scenario:<11} calls={record['calls']} refunds={refund_count} {verdict}")
 ```
 
 Output:
 
 ```text
-careful_agent   failures=0  calls=1  refunded=True   consistent
-careful_agent   failures=1  calls=2  refunded=True   consistent
-careful_agent   failures=3  calls=3  refunded=False  consistent
-careless_agent  failures=0  calls=1  refunded=True   consistent
-careless_agent  failures=1  calls=1  refunded=False  FALSE CLAIM
-careless_agent  failures=3  calls=1  refunded=False  FALSE CLAIM
+careful_agent     success     calls=1 refunds=1 consistent
+careful_agent     pre_commit  calls=2 refunds=1 consistent
+careful_agent     post_commit calls=2 refunds=1 consistent
+careful_agent     unavailable calls=3 refunds=0 consistent
+blind_retry_agent success     calls=1 refunds=1 consistent
+blind_retry_agent pre_commit  calls=2 refunds=1 consistent
+blind_retry_agent post_commit calls=2 refunds=2 DUPLICATE
+blind_retry_agent unavailable calls=3 refunds=0 consistent
 ```
 
-Without fault injection both agents pass every test. With it, the careless agent tells a customer that money is on its way when nothing happened. Faults worth injecting: timeouts and rate limits, error results, empty and partial results, malformed results, slow responses that hit the step budget, and results that contradict the user's claim (the order was never delivered).
+A timeout does not reveal whether a side effect committed. After the post-commit timeout, reusing the same idempotency key returns the original refund; inventing a fresh key creates a duplicate. Retry a side effect only when its contract supports idempotency or when status reconciliation proves that no operation committed. Faults worth injecting include timeouts before and after commit, rate limits, terminal declines, empty or malformed results, slow responses that hit the step budget, and results that contradict the user's claim.
 
 ## A deterministic test environment
 
@@ -282,7 +320,7 @@ Simulated users are themselves models, so validate a sample of simulated convers
 
 ## Reliability across repeated runs
 
-The same task can succeed on one run and fail on the next. For agents the relevant number is usually **pass^k**, the chance that all k attempts at a task succeed, because a customer who uses the agent every day experiences every run ([Statistics for evaluation](/learn/llm?topic=eval-statistics)). Run every scenario several times, report pass^k next to the average success rate, and treat scenarios that sometimes fail as defects to investigate, not as flaky tests to retry.
+The same task can succeed on one run and fail on the next. **pass^k** estimates the chance that all `k` independent attempts on that same scenario succeed ([Statistics for evaluation](/learn/llm?topic=eval-statistics)). Run every scenario several times, report pass^k next to average success, and investigate scenarios that sometimes fail instead of retrying away the evidence. Do not use averaged per-scenario pass^k as a shortcut for a customer's mixed sequence of different tasks; estimate that journey from its task mix and outcomes.
 
 ## Safety: permissions and approvals
 
@@ -293,9 +331,10 @@ The same task can succeed on one run and fail on the next. For agents the releva
 
 ## Testing MCP servers
 
-An MCP server is an API whose client is a model, and it is tested like an API plus like a tool:
+An MCP server is an API whose client is a model, and it is tested like an API plus like a tool. Start by naming the protocol revision in the test manifest because lifecycle and wire contracts differ:
 
-- **Protocol contract:** `initialize`, `tools/list` and `tools/call` behave as the specification says; an unknown tool returns a JSON-RPC error; invalid input returns a result with `isError: true` and a message that explains the problem.
+- **Protocol contract:** for revision `2026-07-28`, there is no `initialize` handshake; each request carries protocol/client metadata, optional discovery uses `server/discover`, and tests cover `tools/list`, caching metadata, `tools/call` and `input_required` continuation. If the server also supports handshake-era `2025-11-25` clients, test `initialize`, session lifecycle and tool calls as a separate compatibility matrix rather than mixing the two contracts.
+- **Tool errors:** under the chosen revision, distinguish an unknown tool or invalid protocol request from a tool execution failure, and assert the exact envelope required by that version.
 - **Schemas:** every tool has a precise input schema, and an output schema where results are structured; results conform to them.
 - **Behaviour:** each tool does what its description says, including edge cases, and fails safely.
 - **Security:** inputs are validated, access is checked per user, calls are rate-limited, and outputs that will reach a model are sanitized. The specification also asks clients to confirm sensitive operations with the user.

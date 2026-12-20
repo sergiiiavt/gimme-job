@@ -84,15 +84,11 @@ jobs:
           rm -f .coverage ai-service/.coverage
           find ai-service -type d -name __pycache__ -prune -exec rm -rf {} +
 
-      - name: Verify committed LLM testing examples lock
-        run: uv lock --project examples/llm-testing --check
-
       - name: Verify LLM testing course examples
-        run: |
-          uv sync --project examples/llm-testing --frozen --no-build
-          examples/llm-testing/.venv/bin/python -m pytest examples/llm-testing -q
-          rm -rf examples/llm-testing/.venv
-          find examples/llm-testing -type d -name __pycache__ -prune -exec rm -rf {} +
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/llm-course-venv
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: npm run check:llm-examples
 
       # Dependabot runs receive no repository secrets; main is re-analyzed after merge.
       - name: SonarQube Cloud quality gate

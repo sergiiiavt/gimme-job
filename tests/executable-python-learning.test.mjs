@@ -38,6 +38,9 @@ test("Python runner keeps controls and scrollbars on the left and sizes to its c
   assert.match(runnerShell, /height: `\$\{editorViewportHeight\}px`/);
   assert.match(runnerStyles, /background: #1e1e1e/);
   assert.match(runnerStyles, /margin: 12px 0 16px/);
+  assert.match(runnerStyles, /container-name: executable-runner/);
+  assert.match(runnerStyles, /container-type: inline-size/);
+  assert.match(runnerStyles, /@container executable-runner \(max-width: 640px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(runnerStyles, /\.headerStart[\s\S]*display: inline-flex/);
   assert.match(runnerStyles, /\.editorScroll[\s\S]*direction: rtl/);
   assert.match(runnerStyles, /\.outputScroll[\s\S]*direction: rtl/);

@@ -120,7 +120,7 @@ RAG додає зовнішню інформацію під час запиту 
 | Складні системи | [Системи RAG](/learn/llm?topic=rag-testing); [Агенти й інструменти](/learn/llm?topic=agent-testing) | Багатокрокові процеси пошуку та дій |
 | Безпека й експлуатація | [Захисні механізми](/learn/llm?topic=security-red-teaming); [Якість в експлуатації](/learn/llm?topic=production-quality); [Надійні AI-процеси](/learn/llm?topic=ai-reliability); [Управління](/learn/llm?topic=pro-practice) | Відповідальна робота системи |
 
-Чимало прикладів можна запустити на сторінці. Пізніше знадобляться Python 3.11+, віртуальне середовище, за бажанням API моделі або локальна модель через Ollama. Код розміщено в [examples/llm-testing](https://github.com/sergiiiavt/gimme-job/tree/main/examples/llm-testing); назва каталогу залишилася від попередньої структури курсу.
+Чимало прикладів можна запустити на сторінці. Пізніше знадобляться Python 3.12+, віртуальне середовище, за бажанням API моделі або локальна модель через Ollama. Код розміщено в [examples/llm-testing](https://github.com/sergiiiavt/gimme-job/tree/main/examples/llm-testing); назва каталогу залишилася від попередньої структури курсу.
 
 ## Як вибрати найпростіше рішення
 

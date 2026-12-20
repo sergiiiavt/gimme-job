@@ -103,6 +103,17 @@ class RetrievalClientTests(unittest.IsolatedAsyncioTestCase):
                     "route": "/learn/programming",
                     "metadata": {"catalog": "csharp"},
                 },
+                {
+                    "id": "l:statistics-uk",
+                    "refId": "eval-statistics#where-the-uncertainty-comes-from",
+                    "kind": "learning",
+                    "title": "Звідки береться невизначеність",
+                    "text": "Результат оцінювання змінюється через вибірку та повторні запуски.",
+                    "score": 0.78,
+                    "sourcePath": "/learn/llm?topic=eval-statistics&section=where-the-uncertainty-comes-from&lang=uk",
+                    "route": "/learn/llm",
+                    "metadata": {"catalog": "llm-testing", "language": "uk"},
+                },
             ]
         )
         captured_headers: dict[str, str] = {}
@@ -126,6 +137,10 @@ class RetrievalClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result.hits[4].source_path,
             "/learn/programming?topic=csharp-methods-parameters&section=ref-out-and-in&track=csharp",
+        )
+        self.assertEqual(
+            result.hits[5].source_path,
+            "/learn/llm?topic=eval-statistics&section=where-the-uncertainty-comes-from&lang=uk",
         )
         self.assertEqual(captured_headers["X-gimmejob-rag-token"], "rag-token")
         self.assertEqual(captured_headers["User-agent"], "curl/8.10.1 GimmeJob-AI/1.0")
@@ -194,6 +209,26 @@ class RetrievalClientTests(unittest.IsolatedAsyncioTestCase):
                 "score": 0.7,
                 "sourcePath": "/learn/programming?topic=python&redirect=https://evil.test",
                 "route": "/learn/programming",
+            },
+            {
+                "id": "l:unsupported-language",
+                "refId": "unsupported-language",
+                "kind": "learning",
+                "title": "Unsupported language",
+                "text": "Unsupported learning locale.",
+                "score": 0.7,
+                "sourcePath": "/learn/llm?topic=eval-statistics&lang=de",
+                "route": "/learn/llm",
+            },
+            {
+                "id": "l:duplicate-language",
+                "refId": "duplicate-language",
+                "kind": "learning",
+                "title": "Duplicate language",
+                "text": "Ambiguous learning locale.",
+                "score": 0.7,
+                "sourcePath": "/learn/llm?topic=eval-statistics&lang=uk&lang=en",
+                "route": "/learn/llm",
             },
         ]
         client = CanonicalRagClient(self._settings())

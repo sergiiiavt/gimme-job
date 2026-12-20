@@ -407,7 +407,7 @@ export function normalizedLearningPathResponse(value: unknown): LearningPathApiR
 function queryKeysAllowed(pathname: string, keys: string[]): boolean {
   const allowed = pathname.startsWith("/interview")
     ? new Set(["question", "topic"])
-    : new Set(["topic", "section", "track"]);
+    : new Set(["topic", "section", "track", "lang"]);
   return keys.every((key) => allowed.has(key));
 }
 
@@ -429,6 +429,8 @@ export function sourcePathToHref(sourcePath: string | null): string | null {
       const keys = [...url.searchParams.keys()];
       if (!queryKeysAllowed(url.pathname, keys)) return null;
       if ([...url.searchParams.values()].some((value) => !value.trim())) return null;
+      const languages = url.searchParams.getAll("lang");
+      if (languages.length > 1 || languages.some((language) => language !== "en" && language !== "uk")) return null;
       return `${url.pathname}${url.search}`;
     } catch {
       return null;
