@@ -70,9 +70,6 @@ export function ActionabilityWorkspace({ scene, action, language, syntax, onSynt
             </Link>
           ))}
         </nav>
-        <p className={styles.readMore}>
-          <Link href={`/learn/automation?topic=playwright-actionability&track=playwright&section=${selected.section}&lang=${language}`}>{copy.reference}</Link>
-        </p>
       </section>
 
       <section className={`${styles.pane} ${styles.codePane}`} aria-labelledby="recorded-run">
@@ -122,12 +119,11 @@ export function ActionabilityWorkspace({ scene, action, language, syntax, onSynt
   );
 }
 
-export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro, reference }: Readonly<{
+export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro }: Readonly<{
   language: LabLanguage;
   syntax: Syntax;
   onSyntaxChange: (syntax: Syntax) => void;
   intro: ReactNode;
-  reference: string;
 }>) {
   const ui = UI_COPY[language];
   const code = syntax === "python"
@@ -154,7 +150,6 @@ export function WaitingWorkspace({ language, syntax, onSyntaxChange, intro, refe
     <div className={styles.workspace}>
       <section className={`${styles.pane} ${styles.topicPane}`} aria-label={ui.topicPane}>
         {intro}
-        <p className={styles.readMore}><Link href={`${reference}&lang=${language}`}>{ui.readMore}</Link></p>
       </section>
       <section className={`${styles.pane} ${styles.codePane}`} aria-label={ui.codePane}>
         <header className={styles.paneHeading}>

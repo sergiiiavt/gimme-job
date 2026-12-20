@@ -4,6 +4,8 @@
 
 ## За механізмом
 
+[Навчальний курс](/learn/automation?topic=playwright-getting-started&track=playwright&lang=uk) · [Інтерактивний Playground](/playgrounds/playwright?topic=role&lang=uk)
+
 - [Життєвий цикл об’єктів](/learn/automation?topic=playwright-ref-architecture&track=playwright-reference&lang=uk) — Браузер, контекст, сторінка, драйвер
 - [Локатори](/learn/automation?topic=playwright-ref-locators&track=playwright-reference&lang=uk) — Роль, доступне ім’я, test id
 - [Actionability](/learn/automation?topic=playwright-actionability&track=playwright&lang=uk) — Готовність до кліку, force, hit target

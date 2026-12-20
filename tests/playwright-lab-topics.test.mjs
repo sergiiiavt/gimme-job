@@ -30,7 +30,8 @@ test("topics have unique ids, an answer and a place to read more", () => {
     assert.ok(topic.title.en && topic.title.uk, topic.id);
     assert.ok(topic.answer.length > 0, `${topic.id} answers the question`);
     for (const paragraph of topic.answer) assert.ok(paragraph.en && paragraph.uk, topic.id);
-    assert.match(topic.reference, /^\/learn\//, topic.id);
+    assert.match(topic.learningPath, /^\/learn\/automation\?topic=playwright-.*&track=playwright&section=.+$/, topic.id);
+    assert.match(topic.technicalReference, /^\/learn\/automation\?topic=playwright-ref-.*&track=playwright-reference&section=.+$/, topic.id);
     if (topic.kind === "locator") assert.ok(topic.examples.length > 0, `${topic.id} has examples`);
   }
 });

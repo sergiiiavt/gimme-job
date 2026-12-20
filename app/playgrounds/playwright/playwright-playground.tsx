@@ -54,6 +54,9 @@ export default function PlaywrightPlayground({ topicId, example, scene, action, 
   const href = (target: Topic) => topicHref(target.id, language, syntax);
   const currentScene = (ACTIONABILITY_SCENES.find((item) => item.id === scene)?.id ?? "ready") as ActionabilityScene;
   const currentAction = (ACTIONABILITY_ACTIONS.find((item) => item === action) ?? "click") as ActionabilityAction;
+  const learningPath = topic.kind === "actionability"
+    ? `/learn/automation?topic=playwright-actionability&track=playwright&section=${ACTIONABILITY_SCENES.find((item) => item.id === currentScene)?.section ?? "action-matrix"}`
+    : topic.learningPath;
   const languageHref = (target: LabLanguage) => topic.kind === "actionability"
     ? topicHref(topic.id, target, syntax, { scene: currentScene, action: currentAction })
     : topicHref(topic.id, target, syntax, { example: String(selectedExample?.topic === topic.id ? selectedExample.index + 1 : example ?? 1) });
@@ -64,6 +67,10 @@ export default function PlaywrightPlayground({ topicId, example, scene, action, 
       <p className={styles.groupLabel}>{TOPIC_GROUPS[topic.group][language]}</p>
       <h2 className={styles.topicTitle}>{topic.title[language]}</h2>
       {topic.answer.map((paragraph) => <p key={paragraph.en} className={styles.topicText}><InlineText text={paragraph[language]}/></p>)}
+      <nav className={styles.topicLinks} aria-label={copy.relatedMaterial}>
+        <Link href={`${learningPath}&lang=${language}`}>{copy.learningPath}</Link>
+        <Link href={`${topic.technicalReference}&lang=${language}`}>{copy.technicalReference}</Link>
+      </nav>
     </>
   );
 
@@ -118,7 +125,7 @@ export default function PlaywrightPlayground({ topicId, example, scene, action, 
             />
           )}
           {topic.kind === "waiting" && (
-            <WaitingWorkspace language={language} syntax={syntax} onSyntaxChange={changeSyntax} intro={intro} reference={topic.reference}/>
+            <WaitingWorkspace language={language} syntax={syntax} onSyntaxChange={changeSyntax} intro={intro}/>
           )}
         </div>
       </section>

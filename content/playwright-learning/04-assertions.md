@@ -6,9 +6,11 @@ This chapter covers why plain asserts race the page, the assertions you will use
 
 **Prerequisites:** [Locators](/learn/automation?topic=playwright-locators&track=playwright) and [Actionability and auto-waiting](/learn/automation?topic=playwright-actionability&track=playwright).
 
-**Interactive examples:** [List assertions](/playgrounds/playwright?topic=list-assertions), [Visibility](/playgrounds/playwright?topic=visibility) and [Retrying assertions](/playgrounds/playwright?topic=waiting). The locator preview checks the current DOM once; the waiting demo illustrates real retry behaviour separately.
+[Technical reference: assertions and clock](/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference&lang=en).
 
 ## A plain assert races the page
+
+Playground: [Read values](/playgrounds/playwright?topic=reads&lang=en) · [Read vs retry](/playgrounds/playwright?topic=waiting&lang=en).
 
 TaskBoard loads its list from the API after the page itself has loaded. With `?delay=1000` the API answers a second later. Reading the counter once gets whatever is on screen at that instant:
 
@@ -29,6 +31,8 @@ expect:         read ──► compare ──► retry ──► … ──► p
 ```
 
 ## Assertions you will use most
+
+Playground: [Assertions](/playgrounds/playwright?topic=expect&lang=en) · [Hidden elements](/playgrounds/playwright?topic=hidden&lang=en) · [Element states](/playgrounds/playwright?topic=visibility&lang=en).
 
 | Assertion | Waits until |
 | --- | --- |
@@ -80,6 +84,8 @@ def test_text_regex_negation_and_custom_timeout(page: Page):
 ```
 
 ## What `to_have_text` compares
+
+Playground: [List assertions](/playgrounds/playwright?topic=list-assertions&lang=en).
 
 `to_have_text` compares the element's whole text, including its descendants. A TaskBoard row holds the title and a "Delete" button, so the row's text is "Update test dataDelete":
 
