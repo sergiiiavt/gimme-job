@@ -2,7 +2,7 @@
 
 A locator is a description of how to find an element, not the element itself. Playwright resolves it again every time you act on it or assert on it. That one design decision removes the stale-element errors older tools are known for, and it is why the way you write locators decides how stable a suite is.
 
-This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright).
+This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright). [Inspect locators interactively](/playgrounds/playwright?topic=role&lang=en).
 
 **Prerequisites:** [Getting started with Playwright for Python](/learn/automation?topic=playwright-getting-started&track=playwright).
 
@@ -28,7 +28,7 @@ Prefer locators that describe what a user perceives. They survive markup refacto
 | `get_by_role(role, name=...)` | ARIA role and accessible name | Buttons, links, headings, checkboxes, dialogs: the first choice |
 | `get_by_label(text)` | The associated `<label>` or `aria-label` | Form fields |
 | `get_by_placeholder(text)` | Placeholder text | Fields with no label (and file a bug about the missing label) |
-| `get_by_text(text)` | Visible text | Non-interactive content |
+| `get_by_text(text)` | Element text, including hidden matches | Non-interactive content |
 | `get_by_alt_text`, `get_by_title` | `alt` and `title` attributes | Images, icons with tooltips |
 | `get_by_test_id(id)` | `data-testid` | Elements with no stable user-facing handle |
 | `locator("css or xpath")` | Markup structure | A last resort; it breaks when the markup does |
@@ -46,7 +46,7 @@ def test_locate_by_role_label_and_text(page: Page):
 
 ## Roles and accessible names
 
-`get_by_role` queries the same accessibility tree a screen reader uses. A `<button>` has the role `button`, an `<h1>` has `heading`, `<input type="checkbox">` has `checkbox`, a `<nav aria-label="Filter">` is a `navigation` named "Filter". The accessible name comes from the text content, an associated label or `aria-label`.
+`get_by_role` matches implicit and explicit ARIA roles and computed accessible names. A `<button>` has the role `button`, an `<h1>` has `heading`, `<input type="checkbox">` has `checkbox`, a `<nav aria-label="Filter">` is a `navigation` named "Filter". The accessible name may come from text content, an associated label, `aria-label` or `aria-labelledby`, depending on the element.
 
 Name matching is case-insensitive and matches a substring by default. Every TaskBoard row has a button named "Delete *title*", so `name="Delete"` matches all three. `exact=True` requires the whole name:
 
@@ -60,9 +60,11 @@ def test_name_matching_is_substring_unless_exact(page: Page):
     expect(filters.get_by_role("button", name="All")).to_have_attribute("aria-pressed", "true")
 ```
 
-`get_by_role` also takes state options such as `checked=True`, `pressed=True`, `expanded=True` or `level=2` for headings. When a role locator cannot find an element you can clearly see, the element often lacks a role or a name. That is an accessibility defect, and worth reporting rather than working around with CSS.
+`get_by_role` also takes state options such as `checked=True`, `pressed=True`, `expanded=True` or `level=2` for headings. A visible element may legitimately have no requested role; inspect its semantics, name, visibility and frame before deciding whether there is an accessibility defect.
 
 ## Filtering and chaining
+
+[Experiment with filters and chaining](/playgrounds/playwright?topic=filter&lang=en).
 
 Real pages repeat structure: rows, cards, list items. Start with the repeated element, then narrow it.
 
@@ -119,6 +121,8 @@ When an element has no user-facing handle, such as a container or a counter whos
 If your application uses another attribute, call `playwright.selectors.set_test_id_attribute("data-qa")` once, before creating contexts. Test ids are a contract between developers and testers: agree on them, keep them out of styling, and do not reuse one id for different things.
 
 ## Lists and frames
+
+[Compare full-list and ordered-subset assertions](/playgrounds/playwright?topic=list-assertions&lang=en).
 
 To check a whole list, assert on the locator rather than looping. `expect(rows).to_have_count(3)` and `expect(rows).to_contain_text([...])` wait for the list to settle. `rows.all()` returns a Python list of locators for the elements that exist at that moment, without waiting. It is useful for iterating over a list that has already loaded, and a source of flakiness when it runs before the data arrives.
 

@@ -6,6 +6,8 @@ UI-тест падає з двох причин: або помиляється �
 
 **Передумови:** [Локатори](/learn/automation?topic=playwright-locators&track=playwright) і [Готовність до дії та автоочікування](/learn/automation?topic=playwright-actionability&track=playwright).
 
+**Інтерактивні приклади:** [Перевірки списків](/playgrounds/playwright?topic=list-assertions&lang=uk), [Видимість](/playgrounds/playwright?topic=visibility&lang=uk) та [Повторні перевірки](/playgrounds/playwright?topic=waiting&lang=uk). Перегляд локатора перевіряє поточний DOM один раз; демонстрація очікувань окремо ілюструє справжню поведінку повторних перевірок.
+
 ## Звичайний assert змагається зі сторінкою
 
 TaskBoard завантажує список з API вже після того, як завантажилася сама сторінка. З `?delay=1000` API відповідає на секунду пізніше. Одноразове читання лічильника отримує те, що в цю мить є на екрані:

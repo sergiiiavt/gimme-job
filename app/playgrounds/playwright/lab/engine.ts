@@ -32,7 +32,7 @@ export class LabRuntimeError extends Error {
   }
 }
 
-const TIMEOUT = 5000;
+const ASSERTION_TIMEOUT = 5000;
 const ACTIONS = new Set(["click", "dblclick", "tap", "hover", "fill", "clear", "check", "uncheck", "setChecked", "press", "focus", "blur", "selectOption", "pressSequentially"]);
 const STRICT_GETTERS = new Set(["textContent", "innerText", "inputValue", "getAttribute", "isVisible", "isHidden", "isEnabled", "isDisabled", "isChecked", "isEditable"]);
 const MULTI_GETTERS = new Set(["count", "allTextContents", "allInnerTexts"]);
@@ -50,7 +50,31 @@ function isChain(value: Value | undefined): value is Chain {
 }
 
 function toRegExp(value: RegexValue) {
-  return new RegExp(value.source, value.flags.replace("g", ""));
+  try {
+    return new RegExp(value.source, value.flags.replace(/[gy]/g, ""));
+  } catch {
+    throw new LabRuntimeError("syntax", `Invalid regular expression: ${value.source}`);
+  }
+}
+
+// Unsupported options must not appear to work in the local simulator.
+function validateOptions(options: Options, supported: readonly string[], method: string) {
+  for (const key of Object.keys(options)) {
+    if (!supported.includes(key)) throw new LabRuntimeError("unsupported", `${method}: option ${key} is not supported in this preview`);
+  }
+}
+
+const FILTER_OPTIONS = ["hasText", "hasNotText", "has", "hasNot", "visible"];
+const ROLE_OPTIONS = ["name", "exact", "includeHidden", "checked", "disabled", "expanded", "pressed", "selected", "level"];
+
+function validateLocatorStep(step: Step, args: Value[], options: Options) {
+  if (step.name === "getByRole") validateOptions(options, ROLE_OPTIONS, step.name);
+  else if (step.name === "getByTestId") validateOptions(options, [], step.name);
+  else if (step.name.startsWith("getBy")) validateOptions(options, ["exact"], step.name);
+  else if (["locator", "filter"].includes(step.name)) validateOptions(options, FILTER_OPTIONS, step.name);
+  else validateOptions(options, [], step.name);
+  const expected = step.name.startsWith("getBy") || ["locator", "nth", "and", "or"].includes(step.name) ? 1 : 0;
+  if (args.length !== expected) throw new LabRuntimeError("unsupported", `${step.name} expects ${expected} positional argument(s)`);
 }
 
 export function textMatcher(value: Value | undefined, exact: boolean, label: string): (text: string) => boolean {
@@ -212,8 +236,7 @@ function applyFilter(ctx: Context, elements: Element[], options: Options): Eleme
 
 /** Inner locators (has=, has_not=) are queried inside each outer element. */
 function resolveRelative(ctx: Context, chain: Chain, scopes: Element[]): Element[] {
-  const base = chain.root === "page" ? [] : variableChain(ctx, chain.root).steps;
-  return resolveSteps(ctx, [...base, ...chain.steps], scopes);
+  return resolveSteps(ctx, locatorSteps(ctx, chain), scopes);
 }
 
 function variableChain(ctx: Context, name: string): Chain {
@@ -235,6 +258,7 @@ function resolveSteps(ctx: Context, steps: Step[], initial: Scope[]): Element[] 
   for (const step of steps) {
     const args = step.kind === "call" ? step.args : [];
     const options = step.kind === "call" ? step.options : {};
+    validateLocatorStep(step, args, options);
     let next: Element[];
     switch (step.name) {
       case "getByRole": next = byRole(current, args, options); break;
@@ -311,13 +335,12 @@ function mouse(element: Element, type: string) {
 
 function callLog(ctx: Context, chain: Chain, element: Element, action: string, problem: string) {
   return [
-    "Call log:",
+    "Preview log:",
     `  - waiting for ${describeChain(chain, ctx.syntax)}`,
     `    - locator resolved to ${previewElement(element)}`,
-    `  - attempting ${action} action`,
-    `    - waiting for element to be ${problem === "not editable" ? "visible, enabled and editable" : "visible, enabled and stable"}`,
+    `  - checking ${action} action`,
     `    - element is ${problem}`,
-    "  - retrying…",
+    "  - real Playwright may wait and retry",
   ].join("\n");
 }
 
@@ -335,7 +358,7 @@ function strictError(ctx: Context, chain: Chain, elements: Element[], method: st
 }
 
 function timeoutError(ctx: Context, chain: Chain, method: string, detail?: string, elements: Element[] = []) {
-  return new LabRuntimeError("timeout", `TimeoutError: ${methodLabel(method, ctx.syntax)}: Timeout ${TIMEOUT}ms exceeded.\n${detail ?? `Call log:\n  - waiting for ${describeChain(chain, ctx.syntax)}`}`, elements);
+  return new LabRuntimeError("timeout", `Would wait: ${methodLabel(method, ctx.syntax)} (instant preview, no elapsed timeout).\n${detail ?? `Preview log:\n  - waiting for ${describeChain(chain, ctx.syntax)}`}`, elements);
 }
 
 function single(ctx: Context, chain: Chain, elements: Element[], method: string) {
@@ -353,6 +376,11 @@ function readText(element: Element, inner: boolean) {
 function runTerminal(ctx: Context, chain: Chain, elements: Element[], step: Step): Outcome {
   const method = step.name;
   const args = step.kind === "call" ? step.args : [];
+  const options = step.kind === "call" ? step.options : {};
+  // Timing, force, trial and event options require actual browser automation.
+  validateOptions(options, [], method);
+  const oneArgument = ["fill", "pressSequentially", "setChecked", "press", "selectOption", "getAttribute"].includes(method);
+  if (args.length !== (oneArgument ? 1 : 0)) throw new LabRuntimeError("unsupported", `${method}: incorrect number of arguments`);
   const show = (value: Value) => printValue(value, ctx.syntax);
   if (method === "count") return { kind: "action", message: `count() → ${elements.length}`, value: String(elements.length) };
   if (method === "allTextContents" || method === "allInnerTexts") {
@@ -369,7 +397,10 @@ function runTerminal(ctx: Context, chain: Chain, elements: Element[], step: Step
   switch (method) {
     case "textContent": return { kind: "action", message: `${label}() → ${show(readText(element, false))}` };
     case "innerText": return { kind: "action", message: `${label}() → ${show(readText(element, true))}` };
-    case "inputValue": return { kind: "action", message: `${label}() → ${show((element as HTMLInputElement).value ?? "")}` };
+    case "inputValue": {
+      if (!["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)) throw new LabRuntimeError("unsupported", "input_value() requires an input, textarea or select", [element]);
+      return { kind: "action", message: `${label}() → ${show((element as HTMLInputElement).value)}` };
+    }
     case "getAttribute": {
       const name = args[0];
       if (typeof name !== "string") throw new LabRuntimeError("unsupported", "get_attribute expects an attribute name");
@@ -386,13 +417,25 @@ function runTerminal(ctx: Context, chain: Chain, elements: Element[], step: Step
     default: break;
   }
 
-  // Actions wait for actionability. The lab reports the wait as a timeout instead of waiting 5 seconds.
-  if (method !== "focus" && method !== "blur" && !isVisible(element)) {
+  // Snapshot only: no animation sampling or waiting. Keyboard/focus actions
+  // do not use the pointer actionability checks.
+  if (!["focus", "blur", "press", "pressSequentially"].includes(method) && !isVisible(element)) {
     throw timeoutError(ctx, chain, method, callLog(ctx, chain, element, label, "not visible"), [element]);
   }
   const needsEnabled = !["hover", "focus", "blur", "press", "pressSequentially"].includes(method);
   if (needsEnabled && isDisabled(element)) {
     throw timeoutError(ctx, chain, method, callLog(ctx, chain, element, label, "not enabled"), [element]);
+  }
+  if (["click", "dblclick", "tap", "hover", "check", "uncheck", "setChecked"].includes(method)) {
+    if (element.closest("[inert]")) throw timeoutError(ctx, chain, method, callLog(ctx, chain, element, label, "inert"), [element]);
+    const doc = element.ownerDocument;
+    // Real layout is available in the iframe, but not in the unit-test DOM.
+    if (doc.documentElement.getBoundingClientRect().width > 0 && typeof doc.elementFromPoint === "function") {
+      element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      const bounds = element.getBoundingClientRect();
+      const hit = doc.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+      if (hit && !element.contains(hit)) throw timeoutError(ctx, chain, method, callLog(ctx, chain, element, label, "covered by another element"), [element]);
+    }
   }
   const htmlElement = element as HTMLElement;
   switch (method) {
@@ -432,8 +475,15 @@ function runTerminal(ctx: Context, chain: Chain, elements: Element[], step: Step
         throw new LabRuntimeError("unsupported", `Error: ${methodLabel(method, ctx.syntax)}: Error: Input of type "${type}" cannot be filled`, [element]);
       }
       htmlElement.focus?.();
-      if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") (element as HTMLInputElement).value = value;
-      else element.textContent = value;
+      if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
+        const input = element as HTMLInputElement;
+        if (method === "pressSequentially") {
+          const start = input.selectionStart ?? input.value.length;
+          const end = input.selectionEnd ?? start;
+          input.value = input.value.slice(0, start) + value + input.value.slice(end);
+          if (input.selectionStart !== null) input.setSelectionRange(start + value.length, start + value.length);
+        } else input.value = value;
+      } else element.textContent = method === "pressSequentially" ? (element.textContent ?? "") + value : value;
       event(element, "input");
       event(element, "change");
       return { kind: "action", message: `${label}(${method === "clear" ? "" : show(value)})` };
@@ -441,6 +491,7 @@ function runTerminal(ctx: Context, chain: Chain, elements: Element[], step: Step
     case "check":
     case "uncheck":
     case "setChecked": {
+      if (method === "setChecked" && typeof args[0] !== "boolean") throw new LabRuntimeError("unsupported", "set_checked() expects a boolean");
       const target = method === "setChecked" ? args[0] === true : method === "check";
       const state = isChecked(element);
       if (state === undefined) throw new LabRuntimeError("unsupported", `Error: ${methodLabel(method, ctx.syntax)}: Error: Not a checkbox or radio button`, [element]);
@@ -451,6 +502,7 @@ function runTerminal(ctx: Context, chain: Chain, elements: Element[], step: Step
     case "press": {
       const key = args[0];
       if (typeof key !== "string") throw new LabRuntimeError("unsupported", "press() expects a key name such as \"Enter\"");
+      if (key !== "Enter") throw new LabRuntimeError("unsupported", "The preview supports press(\"Enter\"); other keyboard actions require real Playwright");
       htmlElement.focus?.();
       const win = element.ownerDocument.defaultView as (Window & typeof globalThis) | null;
       const KeyboardConstructor = win?.KeyboardEvent ?? KeyboardEvent;
@@ -487,12 +539,15 @@ function assertionName(matcher: string, negated: boolean, syntax: Syntax) {
 }
 
 function runExpect(ctx: Context, statement: Extract<Statement, { kind: "expect" }>, elements: Element[]): Outcome {
-  const { matcher, negated, args } = statement;
+  const { matcher, negated, args, options } = statement;
+  validateOptions(options, ["timeout"], matcher);
+  const timeout = options.timeout ?? ASSERTION_TIMEOUT;
+  if (typeof timeout !== "number" || timeout < 0) throw new LabRuntimeError("unsupported", "timeout must be a non-negative number");
   const name = assertionName(matcher, negated, ctx.syntax);
   const show = (value: Value) => printValue(value, ctx.syntax);
   const describe = describeChain(statement.subject, ctx.syntax);
   const fail = (expectation: string, actual: string): never => {
-    throw new LabRuntimeError("assertion", `AssertionError: Locator expected ${negated ? "not " : ""}${expectation}\nActual value: ${actual}\nCall log:\n  - Expect "${name}" with timeout ${TIMEOUT}ms\n  - waiting for ${describe}`, elements);
+    throw new LabRuntimeError("assertion", `Assertion mismatch (instant preview): Locator expected ${negated ? "not " : ""}${expectation}\nActual value: ${actual}\nPreview log:\n  - Real expect would retry with timeout ${timeout}ms\n  - waiting for ${describe}`, elements);
   };
   const pass = (message: string): Outcome => ({ kind: "assertion", message: `✓ ${name}(${args.map(show).join(", ")})${message ? ` · ${message}` : ""}` });
   const check = (condition: boolean, expectation: string, actual: string) => {
@@ -532,7 +587,13 @@ function runExpect(ctx: Context, statement: Extract<Statement, { kind: "expect" 
       };
       if (Array.isArray(expected)) {
         const texts = elements.map((element) => elementText(element));
-        const ok = texts.length === expected.length && texts.every((text, index) => compare(text, expected[index]));
+        let matched = 0;
+        // toContainText matches an ordered subset, toHaveText the whole list.
+        if (contains) for (const text of texts) {
+          if (matched < expected.length && compare(text, expected[matched])) matched += 1;
+        }
+        const ok = contains ? matched === expected.length
+          : texts.length === expected.length && texts.every((text, index) => compare(text, expected[index]));
         return check(ok, `${contains ? "to contain" : "to have"} texts ${show(expected)}`, show(texts.map(normalizeWhitespace)));
       }
       const element = needOne();
@@ -542,6 +603,7 @@ function runExpect(ctx: Context, statement: Extract<Statement, { kind: "expect" 
     }
     case "toHaveValue": {
       const element = needOne();
+      if (element && !["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)) throw new LabRuntimeError("unsupported", "to_have_value() requires an input, textarea or select", [element]);
       const value = element ? (element as HTMLInputElement).value ?? "" : "<element(s) not found>";
       const expected = args[0];
       const ok = Boolean(element) && (isRegex(expected) ? toRegExp(expected).test(value) : value === expected);
@@ -641,11 +703,13 @@ export function runProgram(doc: Document, source: string, syntax: Syntax): State
       collectApis(statement.value, apis);
       const { locator, terminal } = splitTerminal(statement.value);
       subject = locator;
-      if (statement.kind === "assign" && !terminal) ctx.variables.set(statement.name, locator);
+      // Capture the lazy query before rebinding a variable (x = x.filter(...)).
+      const captured = { ...locator, root: "page", steps: locatorSteps(ctx, locator) };
       if (!locatorSteps(ctx, locator).length && locator.root === "page") {
         throw new LabRuntimeError("unsupported", terminal ? `Call ${syntax === "python" ? pythonName(terminal.name) : terminal.name}() on a locator, for example page.get_by_role("button").click()` : "Add a locator, for example page.get_by_role(\"button\")");
       }
       elements = resolveChain(ctx, locator);
+      if (statement.kind === "assign" && !terminal) ctx.variables.set(statement.name, captured);
       const outcome: Outcome = terminal ? runTerminal(ctx, locator, elements, terminal) : { kind: "locator", count: elements.length };
       results.push({ start: unit.start, end: unit.end, outcome, elements, apis: [...apis], subject });
     } catch (error) {
@@ -661,6 +725,12 @@ export function runProgram(doc: Document, source: string, syntax: Syntax): State
     }
   }
   return results;
+}
+
+/** Manual page interactions can safely refresh pure locator/read/assertion previews. */
+export function isReadOnlyProgram(source: string) {
+  return parseProgram(source).every((unit) => unit.kind !== "statement" || unit.statement.kind === "expect" ||
+    !unit.statement.value.steps.some((step) => ACTIONS.has(step.name)));
 }
 
 export function evaluateLocator(doc: Document, chain: Chain, syntax: Syntax = "python") {

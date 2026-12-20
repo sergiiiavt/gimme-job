@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node actionability.mjs && playwright test",
+    "test": "node actionability.mjs && playwright test && node preview-parity.mjs",
     "record": "node actionability.mjs --record"
   },
   "devDependencies": {

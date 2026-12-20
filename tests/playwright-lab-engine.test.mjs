@@ -5,7 +5,7 @@ import { register } from "tsx/esm/api";
 
 register();
 
-const { runProgram, suggestLocator, evaluateLocator } = await import("../app/playgrounds/playwright/lab/engine.ts");
+const { runProgram, suggestLocator, evaluateLocator, isReadOnlyProgram } = await import("../app/playgrounds/playwright/lab/engine.ts");
 const { ariaTree } = await import("../app/playgrounds/playwright/lab/aria-tree.ts");
 const { storeFixtureHtml, installStoreBehaviour, storeStrings } = await import("../app/playgrounds/playwright/lab/store-fixture.ts");
 const { convertProgram, parseProgram, printChain } = await import("../app/playgrounds/playwright/lab/syntax.ts");
@@ -87,13 +87,67 @@ test("an action on several matches fails with Playwright's strict mode violation
   assert.match(typescript.outcome.message, /getByRole\('button', \{ name: 'Add to cart' \}\) resolved to 4 elements/);
 });
 
-test("actions wait for actionability and report why the element is not ready", () => {
+test("actions preview current readiness without claiming a timeout elapsed", () => {
   const { doc } = store();
   const disabled = only(doc, `page.get_by_role("button", name="Add to cart").nth(2).click()`);
   assert.equal(disabled.outcome.errorKind, "timeout");
   assert.match(disabled.outcome.message, /element is not enabled/);
   const missing = only(doc, `page.get_by_role("button", name="Checkout").click()`);
-  assert.match(missing.outcome.message, /Timeout 5000ms exceeded[\s\S]*waiting for get_by_role\("button", name="Checkout"\)/);
+  assert.match(missing.outcome.message, /Would wait[\s\S]*waiting for get_by_role\("button", name="Checkout"\)/);
+});
+
+test("unsupported options, invalid argument counts and invalid regexes are reported rather than ignored", () => {
+  const { doc } = store();
+  const invalid = [
+    'page.get_by_role("button", typo=True)',
+    'page.get_by_test_id("cart-count", exact=False)',
+    'page.get_by_label("Email", "extra")',
+    'page.get_by_role("button").first.click(trial=True)',
+    'page.get_by_label("Email").fill()',
+    'page.get_by_test_id("cart-count").input_value()',
+    'page.get_by_label("Remember me").set_checked("true")',
+    'page.get_by_label("Email").press("Tab")',
+    'expect(page.get_by_test_id("cart-count")).to_have_text("0", ignore_case=True)',
+    'expect(page.get_by_test_id("cart-count")).to_have_text("0", timeout=-1)',
+    'expect(page.get_by_test_id("cart-count")).to_have_value("")',
+  ];
+  for (const source of invalid) assert.equal(only(doc, source).outcome.errorKind, "unsupported", source);
+  const results = run(doc, 'page.get_by_role("button", name=re.compile(r"["))\npage.get_by_test_id("cart-count")');
+  assert.equal(results[0].outcome.errorKind, "syntax");
+  assert.equal(results[1].outcome.count, 1);
+  assert.match(only(doc, 'expect(page.get_by_test_id("cart-count")).to_have_text("1", timeout=1200)').outcome.message, /1200ms/);
+});
+
+test("sequential typing appends and list assertions accept only ordered subsets", () => {
+  const { doc } = store();
+  const results = run(doc, [
+    'page.get_by_label("Email").fill("a")',
+    'page.get_by_label("Email").press_sequentially("b")',
+    'expect(page.get_by_label("Email")).to_have_value("ab")',
+    'expect(page.get_by_role("heading", level=3)).to_contain_text(["Wireless mouse", "Desk mat"])',
+    'expect(page.get_by_role("heading", level=3)).to_contain_text(["Desk mat", "Wireless mouse"])',
+    'expect(page.get_by_role("heading", level=3)).to_have_text(["Wireless mouse", "Desk mat"])',
+  ].join("\n"));
+  assert.deepEqual(results.map((result) => result.outcome.kind), ["action", "action", "assertion", "assertion", "error", "error"]);
+});
+
+test("locators capture a lazy query before variable rebinding", () => {
+  const { doc } = store();
+  const results = run(doc, [
+    'cards = page.get_by_role("list", name="Products").get_by_role("listitem")',
+    'original = cards',
+    'cards = cards.filter(has_text="Desk lamp")',
+    'expect(original).to_have_count(4)',
+    'expect(cards).to_have_count(1)',
+    'page.get_by_role("button").filter(has=missing)',
+  ].join("\n"));
+  assert.deepEqual(results.map((result) => result.outcome.kind), ["locator", "locator", "locator", "assertion", "assertion", "error"]);
+  assert.equal(only(doc, 'x = x').outcome.errorKind, "reference");
+});
+
+test("manual page changes can refresh read-only code but never replay an action", () => {
+  assert.equal(isReadOnlyProgram('x = page.get_by_role("button")\nexpect(x).to_have_count(6)\nx.count()'), true);
+  assert.equal(isReadOnlyProgram('x = page.get_by_label("Email")\nx.fill("a")'), false);
 });
 
 test("actions change the page and expect() checks the result", () => {
