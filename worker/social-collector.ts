@@ -6,7 +6,7 @@ import {
   type SocialChannel,
 } from "../app/admin/social-model.ts";
 import { addDays } from "../app/admin/planner-model.ts";
-import { storeMetrics } from "./social-store.ts";
+import { storeMetrics, str } from "./social-store.ts";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 type Options = { fetch: FetchLike; now: Date };
@@ -51,7 +51,14 @@ export function insightValues(data: Record<string, unknown>): Record<string, num
 }
 /** Picks the network item for a post: its saved link first, otherwise the item published that Kyiv day. */
 export function matchItem(items: Found[], day: string, permalink: string): Found | undefined {
-  const clean = (url: string) => url.replace(/[?#].*$/, "").replace(/\/$/, "");
+  const clean = (url: string) => {
+    try {
+      const parsed = new URL(url);
+      return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+    } catch {
+      return url;
+    }
+  };
   if (permalink) {
     const exact = items.find((i) => clean(i.permalink) === clean(permalink));
     if (exact) return exact;
@@ -66,7 +73,7 @@ function savedLink(post: PostRow, channel: SocialChannel): string {
 async function threadsReports(fetcher: FetchLike, token: string, posts: PostRow[]) {
   const auth = `access_token=${encodeURIComponent(token)}`;
   const feed = await getJson(fetcher, `${THREADS}/me/threads?fields=id,permalink,timestamp&limit=100&${auth}`);
-  const items = list(feed).map((i) => ({ externalId: String(i.id), permalink: String(i.permalink ?? ""), timestamp: String(i.timestamp ?? "") }));
+  const items = list(feed).map((i) => ({ externalId: str(i.id), permalink: str(i.permalink), timestamp: str(i.timestamp) }));
   const reports = new Map<string, Collected>();
   for (const post of posts) {
     const item = matchItem(items, post.day, savedLink(post, "threads"));
@@ -85,7 +92,7 @@ async function threadsReports(fetcher: FetchLike, token: string, posts: PostRow[
       shares: insights.shares,
       commentList: list(replies)
         .filter((r) => r.username !== OWN_HANDLE && typeof r.text === "string" && r.text)
-        .map((r) => ({ id: String(r.id), author: String(r.username ?? ""), text: String(r.text), postedAt: String(r.timestamp ?? "") })),
+        .map((r) => ({ id: str(r.id), author: str(r.username), text: str(r.text), postedAt: str(r.timestamp) })),
     });
   }
   return reports;
@@ -94,12 +101,12 @@ async function instagramReports(fetcher: FetchLike, token: string, posts: PostRo
   const auth = `access_token=${encodeURIComponent(token)}`;
   const feed = await getJson(fetcher, `${INSTAGRAM}/me/media?fields=id,permalink,timestamp,like_count,comments_count&limit=100&${auth}`);
   const raw = list(feed);
-  const items = raw.map((i) => ({ externalId: String(i.id), permalink: String(i.permalink ?? ""), timestamp: String(i.timestamp ?? "") }));
+  const items = raw.map((i) => ({ externalId: str(i.id), permalink: str(i.permalink), timestamp: str(i.timestamp) }));
   const reports = new Map<string, Collected>();
   for (const post of posts) {
     const item = matchItem(items, post.day, savedLink(post, "instagram"));
     if (!item) continue;
-    const media = raw.find((i) => String(i.id) === item.externalId) ?? {};
+    const media = raw.find((i) => str(i.id) === item.externalId) ?? {};
     let insights: Record<string, number> = {};
     try {
       insights = insightValues(await getJson(fetcher, `${INSTAGRAM}/${item.externalId}/insights?metric=views,likes,comments,shares,saved&${auth}`));
@@ -117,7 +124,7 @@ async function instagramReports(fetcher: FetchLike, token: string, posts: PostRo
       saves: insights.saved,
       commentList: list(comments)
         .filter((c) => c.username !== OWN_HANDLE && typeof c.text === "string" && c.text)
-        .map((c) => ({ id: String(c.id), author: String(c.username ?? ""), text: String(c.text), postedAt: String(c.timestamp ?? "") })),
+        .map((c) => ({ id: str(c.id), author: str(c.username), text: str(c.text), postedAt: str(c.timestamp) })),
     });
   }
   return reports;
@@ -128,8 +135,8 @@ async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[])
   const feed = await getJson(fetcher, `${YOUTUBE}/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}&${auth}`);
   const items = list(feed, "items").map((i) => {
     const details = (i.contentDetails ?? {}) as Record<string, unknown>;
-    const id = String(details.videoId ?? "");
-    return { externalId: id, permalink: `https://www.youtube.com/shorts/${id}`, timestamp: String(details.videoPublishedAt ?? "") };
+    const id = str(details.videoId);
+    return { externalId: id, permalink: `https://www.youtube.com/shorts/${id}`, timestamp: str(details.videoPublishedAt) };
   });
   const matched = new Map<string, Found>();
   for (const post of posts) {
@@ -161,10 +168,10 @@ async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[])
         const top = ((t.snippet as Record<string, unknown>)?.topLevelComment ?? {}) as Record<string, unknown>;
         const snippet = (top.snippet ?? {}) as Record<string, unknown>;
         return {
-          id: String(t.id),
-          author: String(snippet.authorDisplayName ?? ""),
-          text: String(snippet.textOriginal ?? snippet.textDisplay ?? ""),
-          postedAt: String(snippet.publishedAt ?? ""),
+          id: str(t.id),
+          author: str(snippet.authorDisplayName),
+          text: str(snippet.textOriginal ?? snippet.textDisplay),
+          postedAt: str(snippet.publishedAt),
         };
       }),
     });

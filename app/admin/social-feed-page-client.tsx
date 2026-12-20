@@ -75,6 +75,11 @@ function timeLabel(iso: string): string {
 function short(day: string) {
   return `${day.slice(8, 10)}.${day.slice(5, 7)}`;
 }
+function collectOutcome(outcome: { ok?: boolean; posts?: number; error?: string; skipped?: boolean } | undefined): string {
+  if (!outcome) return "—";
+  if (outcome.skipped) return "нема ключа";
+  return outcome.ok ? `${outcome.posts ?? 0} постів` : outcome.error ?? "помилка";
+}
 const weekday = new Intl.DateTimeFormat("uk-UA", { weekday: "short", timeZone: "UTC" });
 
 function useFeed() {
@@ -195,7 +200,7 @@ function Decision({ feed, post }: Readonly<{ feed: Feed; post: SocialPost }>) {
     <div className="sf-decision">
       {!open && (
         <>
-          <button type="button" className="sf-primary" disabled={feed.busy} onClick={() => feed.run(async () => {
+          <button type="button" className="sf-primary" disabled={feed.busy} onClick={() => void feed.run(async () => {
             await feed.savePost(post, { status: "approved", note: "" });
             return `${short(post.day)}: погоджено.`;
           })}>
@@ -214,7 +219,7 @@ function Decision({ feed, post }: Readonly<{ feed: Feed; post: SocialPost }>) {
               feed.setError("Напиши, що переробити.");
               return;
             }
-            feed.run(async () => {
+            void feed.run(async () => {
               await feed.savePost(post, { status: "changes", note: note.trim() });
               setOpen(false);
               return `${short(post.day)}: правки збережено.`;
@@ -222,7 +227,7 @@ function Decision({ feed, post }: Readonly<{ feed: Feed; post: SocialPost }>) {
           }}
         >
           <label>
-            Що переробити
+            <span>Що переробити</span>
             <textarea value={note} rows={3} onChange={(e) => setNote(e.target.value)} />
           </label>
           <button type="submit" className="sf-primary" disabled={feed.busy}>
@@ -235,6 +240,11 @@ function Decision({ feed, post }: Readonly<{ feed: Feed; post: SocialPost }>) {
       )}
     </div>
   );
+}
+
+function ownMedia(layout: ReturnType<typeof mediaLayout>, channel: SocialChannel): SocialMedia[] {
+  if (layout.merged) return [];
+  return layout.byChannel[channel].length ? layout.byChannel[channel] : layout.shared;
 }
 
 /** The text, when every network carries the same one; it is then shown once beside the media. */
@@ -275,7 +285,7 @@ function PostCard({ feed, post, today }: Readonly<{ feed: Feed; post: SocialPost
               feed={feed}
               post={post}
               channel={channel}
-              own={layout.merged ? [] : layout.byChannel[channel].length ? layout.byChannel[channel] : layout.shared}
+              own={ownMedia(layout, channel)}
               isPast={post.day <= today}
               hideText={Boolean(sharedText)}
             />
@@ -302,7 +312,7 @@ function ChannelFields({ draft, setDraft, channel }: Readonly<{ draft: Draft; se
     <fieldset className="sf-fieldset">
       <legend>{socialChannelLabels[channel]}</legend>
       <label>
-        Стан
+        <span>Стан</span>
         <select value={content.state} onChange={(e) => set({ state: e.target.value as ChannelState })}>
           {channelStates.map((s) => (
             <option key={s} value={s}>
@@ -313,16 +323,16 @@ function ChannelFields({ draft, setDraft, channel }: Readonly<{ draft: Draft; se
       </label>
       {channel === "youtube" && (
         <label>
-          Назва
+          <span>Назва</span>
           <input value={content.title ?? ""} onChange={(e) => set({ title: e.target.value })} />
         </label>
       )}
       <label>
-        Текст
+        <span>Текст</span>
         <textarea rows={5} value={content.text} onChange={(e) => set({ text: e.target.value })} />
       </label>
       <label>
-        Посилання на пост
+        <span>Посилання на пост</span>
         <input type="url" value={content.url} onChange={(e) => set({ url: e.target.value })} />
       </label>
       <button
@@ -353,7 +363,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          feed.run(async () => {
+          void feed.run(async () => {
             await feed.savePost(draft);
             feed.setDraft(null);
             return "Збережено.";
@@ -363,19 +373,19 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
         <h2>{draft.id ? "Пост" : "Новий пост"}</h2>
         <div className="sf-row">
           <label>
-            День
+            <span>День</span>
             <input type="date" required value={draft.day} onChange={(e) => set({ day: e.target.value })} />
           </label>
           <label>
-            Час
+            <span>Час</span>
             <input type="time" required value={draft.time} onChange={(e) => set({ time: e.target.value })} />
           </label>
           <label>
-            ID
+            <span>ID</span>
             <input value={draft.slug} placeholder="q3" onChange={(e) => set({ slug: e.target.value })} />
           </label>
           <label>
-            Формат
+            <span>Формат</span>
             <select value={draft.format} onChange={(e) => set({ format: e.target.value as Draft["format"] })}>
               {postFormats.map((f) => (
                 <option key={f}>{f}</option>
@@ -384,7 +394,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
           </label>
         </div>
         <label>
-          Назва
+          <span>Назва</span>
           <input required value={draft.title} onChange={(e) => set({ title: e.target.value })} />
         </label>
         {socialChannels.map((c) => (
@@ -403,7 +413,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
                       type="button"
                       aria-label="Видалити зображення"
                       onClick={() =>
-                        feed.run(async () => {
+                        void feed.run(async () => {
                           await api("media/" + m.id, "DELETE");
                           await feed.reload();
                         })
@@ -417,7 +427,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
             </div>
             <div className="sf-row">
               <label>
-                Для
+                <span>Для</span>
                 <select value={channel} onChange={(e) => setChannel(e.target.value as SocialChannel | "")}>
                   <option value="">усіх мереж</option>
                   {socialChannels.map((c) => (
@@ -428,7 +438,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
                 </select>
               </label>
               <label>
-                Додати
+                <span>Додати</span>
                 <input
                   ref={fileRef}
                   type="file"
@@ -436,10 +446,13 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
                   multiple
                   onChange={(e) => {
                     const files = [...(e.target.files ?? [])];
-                    feed.run(async () => {
+                    void feed.run(async () => {
                       let position = all.length;
                       for (const file of files)
-                        await api(`posts/${draft.id}/media?position=${position++}${channel ? `&channel=${channel}` : ""}`, "POST", await shrink(file));
+                      {
+                        const target = channel ? "&channel=" + channel : "";
+                        await api(`posts/${draft.id}/media?position=${position++}${target}`, "POST", await shrink(file));
+                      }
                       if (fileRef.current) fileRef.current.value = "";
                       await feed.reload();
                       return `Додано: ${files.length}.`;
@@ -464,7 +477,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
               className="sf-danger"
               onClick={() => {
                 if (!window.confirm("Видалити пост разом із зображеннями й цифрами?")) return;
-                feed.run(async () => {
+                void feed.run(async () => {
                   await api("posts/" + draft.id, "DELETE");
                   feed.setDraft(null);
                   await feed.reload();
@@ -500,7 +513,7 @@ function SettingsPanel({ feed }: Readonly<{ feed: Feed }>) {
             className="sf-row"
             onSubmit={(e) => {
               e.preventDefault();
-              feed.run(async () => {
+              void feed.run(async () => {
                 await api("settings", "PUT", { key, value: (values[key] ?? "").trim() });
                 setValues({ ...values, [key]: "" });
                 await feed.reload();
@@ -509,7 +522,7 @@ function SettingsPanel({ feed }: Readonly<{ feed: Feed }>) {
             }}
           >
             <label>
-              {settingLabels[key]} · {settings.keys[key].set ? `є, з ${timeLabel(settings.keys[key].updatedAt)}` : "нема"}
+              <span>{settingLabels[key]} · {settings.keys[key].set ? `є, з ${timeLabel(settings.keys[key].updatedAt)}` : "нема"}</span>
               <input
                 type="password"
                 autoComplete="off"
@@ -615,12 +628,10 @@ export default function SocialFeed() {
             type="button"
             disabled={feed.busy}
             onClick={() =>
-              feed.run(async () => {
+              void feed.run(async () => {
                 const result = (await api("collect", "POST", {})) as Record<string, { ok?: boolean; posts?: number; error?: string; skipped?: boolean }>;
                 await feed.reload();
-                return socialChannels
-                  .map((c) => `${socialChannelLabels[c]}: ${result[c]?.skipped ? "нема ключа" : result[c]?.ok ? `${result[c]?.posts} постів` : result[c]?.error}`)
-                  .join(" · ");
+                return socialChannels.map((c) => `${socialChannelLabels[c]}: ${collectOutcome(result[c])}`).join(" · ");
               })
             }
           >

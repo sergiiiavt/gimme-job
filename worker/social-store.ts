@@ -1,5 +1,12 @@
 import { validateMetrics } from "../app/admin/social-model.ts";
 
+/** Text of an unknown JSON value; objects and missing values become "". */
+export function str(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return "";
+}
+
 /** Lets an agent that read the numbers from a network report them; the cron collector writes the same rows. */
 export async function storeMetrics(
   db: D1Database,

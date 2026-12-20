@@ -70,7 +70,7 @@ export const settingLabels: Record<SettingKey, string> = {
 export class SocialInputError extends Error {}
 
 function field(value: unknown, max: number, required = false): string {
-  if (value === undefined || value === null) value = "";
+  value ??= "";
   if (typeof value !== "string" || value.length > max || (required && !value.trim()))
     throw new SocialInputError("Перевір поля поста.");
   return value.trim();

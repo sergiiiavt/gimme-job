@@ -6,7 +6,7 @@ import {
   type SocialChannel,
 } from "../app/admin/social-model.ts";
 import { collectSocial, type FetchLike } from "./social-collector.ts";
-import { storeMetrics } from "./social-store.ts";
+import { storeMetrics, str } from "./social-store.ts";
 
 const privateHeaders = {
   "cache-control": "private, no-store",
@@ -57,14 +57,14 @@ export function socialImageMime(bytes: Uint8Array): string | null {
   if (bytes.length < 12) return null;
   if ([137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v)) return "image/png";
   if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
-  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
+  const ascii = (from: number, to: number) => String.fromCodePoint(...bytes.slice(from, to));
   if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
   return null;
 }
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    binary += String.fromCodePoint(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
 }
 
@@ -81,30 +81,30 @@ async function listSocial(db: D1Database, userId: string) {
   ]);
   return json({
     posts: posts.results.map((p) => ({
-      ...JSON.parse(String(p.data)),
+      ...JSON.parse(str(p.data)),
       id: p.id,
       day: p.day,
       version: p.version,
       updatedAt: p.updated_at,
     })),
     media: media.results,
-    metrics: metrics.results.map(({ data, ...m }) => ({ ...JSON.parse(String(data)), ...m })),
+    metrics: metrics.results.map(({ data, ...m }) => ({ ...JSON.parse(str(data) || "{}"), ...m })),
     comments: comments.results,
     settings: settingsStatus(settings.results),
   });
 }
 /** Secrets never leave the Worker: the page learns only whether each one is set and how collection went. */
 export function settingsStatus(rows: Record<string, unknown>[]) {
-  const byKey = new Map(rows.map((r) => [String(r.key), r]));
+  const byKey = new Map(rows.map((r) => [str(r.key), r]));
   const parsed = (key: string) => {
     try {
-      return JSON.parse(String(byKey.get(key)?.value ?? "null"));
+      return JSON.parse(str(byKey.get(key)?.value) || "null");
     } catch {
       return null;
     }
   };
   const keys = Object.fromEntries(
-    settingKeys.map((key) => [key, { set: Boolean(byKey.get(key)?.value), updatedAt: String(byKey.get(key)?.updatedAt ?? "") }]),
+    settingKeys.map((key) => [key, { set: Boolean(byKey.get(key)?.value), updatedAt: str(byKey.get(key)?.updatedAt) }]),
   ) as Record<SettingKey, { set: boolean; updatedAt: string }>;
   const channels: SocialChannel[] = ["instagram", "threads", "youtube"];
   const status = Object.fromEntries(channels.map((c) => [c, parsed(`status_${c}`)])) as Record<
@@ -172,7 +172,7 @@ async function readMedia(db: D1Database, userId: string, id: string) {
     .bind(id, userId)
     .first<{ mime: string; data: string }>();
   if (!media) return json({ error: "Не знайдено." }, 404);
-  return new Response(Uint8Array.from(atob(media.data), (c) => c.charCodeAt(0)), {
+  return new Response(Uint8Array.from(atob(media.data), (c) => c.codePointAt(0) ?? 0), {
     headers: {
       ...privateHeaders,
       "content-type": media.mime,
