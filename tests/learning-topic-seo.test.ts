@@ -7,7 +7,7 @@ registerTsx();
 registerLoader("./helpers/raw-markdown-loader.mjs", import.meta.url);
 
 const [
-  { learningTopicMetadata, learningTopicPages },
+  { learningDocumentLanguage, learningTopicMetadata, learningTopicPages },
   { default: sitemap },
   { default: learningRagSources, learningCatalogItems },
   { automationTrackOptions },
@@ -108,4 +108,42 @@ test("the sitemap lists every learning topic page exactly once", () => {
   for (const page of learningTopicPages()) {
     assert.ok(listed.has(new URL(page.path, "https://gimme-job.com").toString()), `${page.path} is in the sitemap`);
   }
+});
+
+test("?lang=uk switches the metadata of Ukrainian learning views and keeps their canonical", () => {
+  const ukrainianTopic = learningTopicMetadata("/learn/llm", { topic: String(llmTopic.id), lang: "uk" });
+  assert.ok(String(ukrainianTopic.title).startsWith(`${llmTopic.labelUk} — `));
+  assert.equal(ukrainianTopic.alternates?.canonical, llmTopicPath);
+  assert.equal((ukrainianTopic.openGraph as { locale?: string } | undefined)?.locale, "uk_UA");
+  assert.equal(learningDocumentLanguage("/learn/llm", { topic: String(llmTopic.id), lang: "uk" }), "uk");
+
+  const ukrainianSection = learningTopicMetadata("/learn/llm", { lang: "uk" });
+  assert.equal(ukrainianSection.alternates?.canonical, "/learn/llm");
+  assert.match(String(ukrainianSection.title), /[А-Яа-яІіЇїЄєҐґ]/);
+  assert.equal(learningDocumentLanguage("/learn/llm", { lang: "uk" }), "uk");
+});
+
+test("?lang=uk changes nothing where the view has no Ukrainian text", () => {
+  const untranslatedTopic = catalogFor("istqb-ai-testing").find((item) => !item.markdownUk);
+  assert.ok(untranslatedTopic, "the CT-AI track still has an English-only chapter");
+  const cases: Array<[string, Record<string, string>]> = [
+    ["/learn/llm", { lang: "en" }],
+    ["/learn/llm", {}],
+    ["/learn/data", { lang: "uk" }],
+    ["/learn/cloud-devops", { lang: "uk" }],
+    // Several catalogs share one section, so its default view has no single Ukrainian name.
+    ["/learn/automation", { lang: "uk" }],
+    // A catalog without a Ukrainian summary keeps its English section metadata.
+    ["/learn/git", { lang: "uk" }],
+    ["/learn/does-not-exist", { lang: "uk" }],
+  ];
+  for (const [route, searchParams] of cases) {
+    assert.equal(learningDocumentLanguage(route, searchParams), undefined, `${route} ${JSON.stringify(searchParams)}`);
+    assert.deepEqual(learningTopicMetadata(route, { ...searchParams, lang: "en" }), learningTopicMetadata(route, searchParams), `${route} metadata`);
+  }
+
+  const english = learningTopicMetadata("/learn/certifications", { topic: String(untranslatedTopic.id), track: "ct-ai-v2" });
+  const requested = learningTopicMetadata("/learn/certifications", { topic: String(untranslatedTopic.id), track: "ct-ai-v2", lang: "uk" });
+  assert.deepEqual(requested, english, "an English-only chapter keeps its English topic metadata");
+  assert.equal(learningDocumentLanguage("/learn/certifications", { topic: String(untranslatedTopic.id), track: "ct-ai-v2", lang: "uk" }), undefined);
 });

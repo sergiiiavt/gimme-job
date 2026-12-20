@@ -221,3 +221,81 @@ test("English interview lists render their heading in the initial HTML", async (
   const html = await (await fetchRoute("/interview/sql")).text();
   assert.match(html, /<h1>SQL &amp; Databases interview questions<\/h1>/);
 });
+
+// Node has no HTMLRewriter; this stand-in applies `<html>` attribute changes the way the Workers runtime does.
+class HtmlAttributeRewriter {
+  #handlers = [];
+  on(selector, handler) {
+    this.#handlers.push([selector, handler]);
+    return this;
+  }
+  transform(response) {
+    const attributes = new Map();
+    for (const [selector, handler] of this.#handlers) {
+      if (selector === "html") handler.element({ setAttribute: (name, value) => attributes.set(name, value) });
+    }
+    const { readable, writable } = new TransformStream();
+    response.text().then(async (html) => {
+      const rewritten = html.replace(/<html\b([^>]*)>/i, (_tag, existing) => {
+        let rest = existing;
+        for (const [name, value] of attributes) {
+          const attribute = new RegExp(`\\s${name}="[^"]*"`, "i");
+          rest = attribute.test(rest) ? rest.replace(attribute, ` ${name}="${value}"`) : `${rest} ${name}="${value}"`;
+        }
+        return `<html${rest}>`;
+      });
+      const writer = writable.getWriter();
+      await writer.write(new TextEncoder().encode(rewritten));
+      await writer.close();
+    });
+    return new Response(readable, response);
+  }
+}
+
+test("learning pages opened with ?lang=uk render in Ukrainian only when that view is written in Ukrainian", async () => {
+  globalThis.HTMLRewriter = HtmlAttributeRewriter;
+  try {
+    // Social previews are what the Ukrainian title is for; crawlers get the metadata in the initial head.
+    const facebook = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+    const render = async (path) => {
+      const response = await fetchRoute(path, { headers: { "user-agent": facebook } });
+      assert.equal(response.status, 200, path);
+      const html = await response.text();
+      const head = documentHead(html);
+      return {
+        lang: headTag(html, /<html\b[^>]*\blang="([^"]+)"/i),
+        title: titleOf(head),
+        ogTitle: headTag(head, /<meta[^>]+property="og:title"[^>]+content="([^"]*)"/),
+        ogLocale: headTag(head, /<meta[^>]+property="og:locale"[^>]+content="([^"]*)"/),
+        canonical: canonicalOf(head),
+      };
+    };
+    const cyrillic = /[А-Яа-яІіЇїЄєҐґ]/;
+
+    for (const [path, canonicalPath] of [
+      ["/learn/llm?lang=uk", "/learn/llm"],
+      ["/learn/llm?topic=generative-ai-overview&lang=uk", "/learn/llm?topic=generative-ai-overview"],
+      ["/learn/git?topic=conflict-resolution&lang=uk&utm_source=threads", "/learn/git?topic=conflict-resolution"],
+    ]) {
+      const english = await render(canonicalPath);
+      const ukrainian = await render(path);
+      assert.equal(english.lang, "en", `${canonicalPath} stays English`);
+      assert.equal(ukrainian.lang, "uk", `${path} declares Ukrainian`);
+      assert.match(ukrainian.title ?? "", cyrillic, `${path} has a Ukrainian <title>`);
+      assert.equal(ukrainian.ogTitle, ukrainian.title, `${path} og:title matches <title>`);
+      assert.notEqual(ukrainian.title, english.title);
+      assert.equal(ukrainian.ogLocale, "uk_UA");
+      assert.equal(ukrainian.canonical, ORIGIN + canonicalPath, `${path} keeps its language-neutral canonical`);
+    }
+
+    // No Ukrainian text, or several catalogs behind one section: nothing changes.
+    for (const path of ["/learn/data", "/learn/cloud-devops", "/learn/automation", "/learn/git"]) {
+      const english = await render(path);
+      const requested = await render(`${path}?lang=uk`);
+      assert.deepEqual(requested, english, `${path}?lang=uk renders the English document`);
+      assert.equal(requested.lang, "en");
+    }
+  } finally {
+    delete globalThis.HTMLRewriter;
+  }
+});
