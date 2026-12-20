@@ -160,7 +160,7 @@ jobs:
       # Dependabot runs receive no repository secrets; main is re-analyzed after merge.
       - name: SonarQube Cloud quality gate
         if: github.event.pull_request.user.login != 'dependabot[bot]'
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         with:
           args: >
             -Dsonar.qualitygate.wait=true
@@ -412,7 +412,7 @@ jobs:
           find ai-service -type d -name __pycache__ -prune -exec rm -rf {} +
 
       - name: Refresh SonarQube Cloud main branch
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         with:
           args: >
             -Dsonar.tests=tests,ai-service/tests
