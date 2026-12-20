@@ -19,12 +19,23 @@ export type LearningTopicPage = Readonly<{
   path: string;
   title: string;
   description: string;
+  /** Present only when the topic itself is written in Ukrainian, not just its labels. */
+  uk?: LocalizedSeo;
 }>;
+
+type LocalizedSeo = Readonly<{ title: string; description: string }>;
 
 export type LearningSearchParams = Readonly<Record<string, string | string[] | undefined>>;
 export type LearningPageProps = Readonly<{ searchParams: Promise<LearningSearchParams> }>;
 
-type TopicEntry = Readonly<{ topic: string; label: string; description: string }>;
+type TopicEntry = Readonly<{ topic: string; label: string; description: string; uk?: LocalizedSeo }>;
+
+/** Fields that carry a topic's body text, as the learning pages render it: chapter Markdown or lesson concept. */
+const UKRAINIAN_BODY_FIELDS = ["markdownUk", "conceptUk"] as const;
+
+function hasUkrainianBody(item: LearningCatalogItem): boolean {
+  return UKRAINIAN_BODY_FIELDS.some((field) => text(item[field]) !== "");
+}
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -52,15 +63,29 @@ function topicEntries(catalog: unknown): TopicEntry[] {
   const taxonomy = catalogRecord(catalog).taxonomy;
   const modules = Array.isArray(taxonomy) ? taxonomy as LearningCatalogItem[] : [];
   const entries = new Map<string, TopicEntry>();
-  for (const item of learningCatalogItems(catalog).filter(isPublished)) {
+  const items = learningCatalogItems(catalog).filter(isPublished);
+  for (const item of items) {
     const moduleId = text(item.moduleId);
     const owner = moduleId ? modules.find((module) => text(module.id) === moduleId) : typeof item.markdown === "string" ? item : undefined;
     const topic = moduleId || text(item.id);
     if (!owner || !topic || entries.has(topic)) continue;
     const label = text(owner.label) || text(owner.title);
-    if (label) entries.set(topic, { topic, label, description: text(owner.description) });
+    if (!label) continue;
+    const body = moduleId ? items.filter((lesson) => text(lesson.moduleId) === moduleId) : [item];
+    const labelUk = text(owner.labelUk) || text(owner.titleUk);
+    const descriptionUk = text(owner.descriptionUk);
+    const uk = labelUk && descriptionUk && body.some(hasUkrainianBody) ? { title: labelUk, description: descriptionUk } : undefined;
+    entries.set(topic, { topic, label, description: text(owner.description), ...(uk ? { uk } : {}) });
   }
   return [...entries.values()];
+}
+
+/** A catalog's Ukrainian name and summary, when it has both. */
+function catalogUkrainianSeo(catalog: unknown): LocalizedSeo | undefined {
+  const record = catalogRecord(catalog);
+  const title = text(record.titleUk);
+  const description = text(record.descriptionUk);
+  return title && description ? { title, description } : undefined;
 }
 
 let topicPages: LearningTopicPage[] | undefined;
@@ -73,6 +98,7 @@ export function learningTopicPages(): LearningTopicPage[] {
     const section = sectionSeo(route);
     if (!section || !isIndexableSeoPage(section)) continue;
     const catalogTitle = text(catalogRecord(source.value).title) || section.title;
+    const catalogTitleUk = text(catalogRecord(source.value).titleUk);
     for (const entry of topicEntries(source.value)) {
       const track = learningTopicTrack(source, entry.topic);
       // A topic its page cannot open in any track is not a page.
@@ -86,6 +112,9 @@ export function learningTopicPages(): LearningTopicPage[] {
         path,
         title: `${entry.label} — ${catalogTitle}`,
         description: metaDescription(entry.description || section.description),
+        ...(entry.uk && catalogTitleUk ? {
+          uk: { title: `${entry.uk.title} — ${catalogTitleUk}`, description: metaDescription(entry.uk.description) },
+        } : {}),
       });
     }
   }
@@ -108,7 +137,37 @@ export function learningTopicPage(route: string, searchParams: LearningSearchPar
   return learningTopicPages().find((page) => page.route === route && page.topic === topic && (!page.track || page.track === track));
 }
 
+/**
+ * The Ukrainian name of a section's default view. Only a route with a single registered
+ * catalog has one default view; a route that combines tracks keeps its English section metadata.
+ */
+function sectionUkrainianSeo(route: string): (LocalizedSeo & Readonly<{ path: string }>) | undefined {
+  const section = sectionSeo(route);
+  const sources = learningRagSources.filter((source) => source.route === route);
+  if (!section || sources.length !== 1) return undefined;
+  const [source] = sources;
+  const uk = catalogUkrainianSeo(source.value);
+  if (!uk || !learningCatalogItems(source.value).filter(isPublished).some(hasUkrainianBody)) return undefined;
+  return { title: uk.title, description: metaDescription(uk.description), path: section.path };
+}
+
+/** Ukrainian title and summary for a `?lang=uk` request, or undefined when that view has no Ukrainian text. */
+function ukrainianLearningSeo(route: string, searchParams: LearningSearchParams) {
+  if (single(searchParams.lang) !== "uk") return undefined;
+  const page = learningTopicPage(route, searchParams);
+  if (page) return page.uk ? { ...page.uk, path: page.path } : undefined;
+  return sectionUkrainianSeo(route);
+}
+
+/** The document language a learning request renders in: "uk" only when that view is written in Ukrainian. */
+export function learningDocumentLanguage(route: string, searchParams: LearningSearchParams): "uk" | undefined {
+  return ukrainianLearningSeo(route, searchParams) ? "uk" : undefined;
+}
+
 export function learningTopicMetadata(route: string, searchParams: LearningSearchParams): Metadata {
+  const uk = ukrainianLearningSeo(route, searchParams);
+  // The canonical stays the language-neutral page: `lang` is a view switch, not a separate URL.
+  if (uk) return createPageMetadata({ title: uk.title, description: uk.description, path: uk.path }, undefined, "uk_UA");
   const page = learningTopicPage(route, searchParams);
   return page ? createPageMetadata({ title: page.title, description: page.description, path: page.path }) : {};
 }
