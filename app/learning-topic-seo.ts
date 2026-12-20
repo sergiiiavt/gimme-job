@@ -54,6 +54,13 @@ function catalogRecord(catalog: unknown): Record<string, unknown> {
   return catalog && typeof catalog === "object" && !Array.isArray(catalog) ? catalog as Record<string, unknown> : {};
 }
 
+/** A topic's Ukrainian name and summary, when its own text is written in Ukrainian too. */
+function topicUkrainianSeo(owner: LearningCatalogItem, body: readonly LearningCatalogItem[]): LocalizedSeo | undefined {
+  const title = text(owner.labelUk) || text(owner.titleUk);
+  const description = text(owner.descriptionUk);
+  return title && description && body.some(hasUkrainianBody) ? { title, description } : undefined;
+}
+
 /**
  * Chapter catalogs publish one topic per chapter. Lesson catalogs publish one topic per
  * module, named and summarized by its taxonomy entry. Quick-reference cards are entries
@@ -72,9 +79,7 @@ function topicEntries(catalog: unknown): TopicEntry[] {
     const label = text(owner.label) || text(owner.title);
     if (!label) continue;
     const body = moduleId ? items.filter((lesson) => text(lesson.moduleId) === moduleId) : [item];
-    const labelUk = text(owner.labelUk) || text(owner.titleUk);
-    const descriptionUk = text(owner.descriptionUk);
-    const uk = labelUk && descriptionUk && body.some(hasUkrainianBody) ? { title: labelUk, description: descriptionUk } : undefined;
+    const uk = topicUkrainianSeo(owner, body);
     entries.set(topic, { topic, label, description: text(owner.description), ...(uk ? { uk } : {}) });
   }
   return [...entries.values()];
