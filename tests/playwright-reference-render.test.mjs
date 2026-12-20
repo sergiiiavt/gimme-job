@@ -94,7 +94,7 @@ test("old /learn/playwright links redirect permanently to the same chapter, sect
 test("reference links to the old experiments open the matching topics", async () => {
   const waiting = renderToStaticMarkup(await PlaygroundPage(searchParams({ demo: "assertions", lang: "uk" })));
   assert.ok(waiting.includes("/playwright-lab/mechanisms.html?demo=assertions&amp;lang=uk"));
-  assert.ok(waiting.includes("/learn/automation?topic=playwright-ref-assertions-clock&amp;track=playwright-reference&amp;lang=uk"));
+  assert.ok(waiting.includes("/learn/automation?topic=playwright-ref-assertions-clock&amp;track=playwright-reference&amp;section=a-read-versus-a-retrying-assertion&amp;lang=uk"));
   const locators = renderToStaticMarkup(await PlaygroundPage(searchParams({ demo: "locators", lang: "uk" })));
   assert.match(locators, /Strict mode violation/);
   assert.match(locators, /srcDoc=|srcdoc=/i, "the locator topic renders the practice page inline");
@@ -112,6 +112,44 @@ test("the default topic renders the three panes with a working example", async (
 test("a topic link with an example number opens that example in the editor", async () => {
   const html = renderToStaticMarkup(await PlaygroundPage(searchParams({ topic: "role", example: "2", syntax: "ts" })));
   assert.match(html, /<textarea[^>]*>page\.getByRole\(&#x27;button&#x27;, \{ name: &#x27;Sign in&#x27; \}\);<\/textarea>/);
+});
+
+test("every playground topic links to a published section in both tracks and each section links back in both languages", async () => {
+  const { TOPICS } = await import("../app/playgrounds/playwright/lab/topics.ts");
+  const { markdownSlug } = await import("../app/qa-markdown.tsx");
+  const { default: learning } = await import("../content/playwright-learning/catalog.ts");
+  const { default: reference } = await import("../content/playwright-learning/reference/catalog.ts");
+  const rendered = new Map();
+  for (const language of ["en", "uk"]) {
+    for (const topic of TOPICS) {
+      const playground = renderToStaticMarkup(await PlaygroundPage(searchParams({ topic: topic.id, lang: language })));
+      const destinations = [[topic.learningPath, learning], [topic.technicalReference, reference]];
+      for (const [href, catalog] of destinations) {
+        const url = new URL(href, "https://gimme-job.com");
+        const id = url.searchParams.get("topic");
+        const section = url.searchParams.get("section");
+        const chapter = catalog.topics.find((entry) => entry.id === id);
+        assert.ok(chapter && chapter.status === "published", `${topic.id}: published destination ${id}`);
+        assert.ok(playground.includes(`${href}&lang=${language}`.replaceAll("&", "&amp;")), `${topic.id}: ${language} rendered destination ${href}`);
+        const sections = (markdown) => markdown.split(/^## /m).slice(1);
+        const index = sections(chapter.markdown).findIndex((value) => markdownSlug(value.split("\n")[0]) === section);
+        assert.ok(index >= 0, `${topic.id}: canonical section ${section}`);
+        const markdown = language === "uk" ? chapter.markdownUk : chapter.markdown;
+        const localizedSection = sections(markdown)[index];
+        assert.ok(localizedSection?.includes(`/playgrounds/playwright?topic=${topic.id}&lang=${language}`), `${topic.id}: ${language} section ${section} links back`);
+        const key = `${id}:${language}`;
+        if (!rendered.has(key)) {
+          const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: { replace() {}, push() {} } },
+            createElement(PathnameContext.Provider, { value: "/learn/automation" },
+              createElement(SearchParamsContext.Provider, { value: new URLSearchParams({ topic: id, track: url.searchParams.get("track"), lang: language }) },
+                createElement(AutomationLearningPage, { mode: "public" })))));
+          rendered.set(key, html);
+        }
+        assert.ok(rendered.get(key).includes(`id="${section}"`), `${topic.id}: ${language} section anchor ${section} renders`);
+        assert.ok(rendered.get(key).includes(`/playgrounds/playwright?topic=${topic.id}&amp;lang=${language}`), `${topic.id}: ${language} rendered reverse link`);
+      }
+    }
+  }
 });
 
 test("the Playwright reference is a Test automation track whose index lists every topic", async () => {

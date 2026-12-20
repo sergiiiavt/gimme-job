@@ -2,11 +2,13 @@
 
 Локатор — це опис того, як знайти елемент, а не сам елемент. Playwright виконує його заново щоразу, коли ви робите дію або перевірку. Це одне рішення прибирає помилки із застарілими елементами, якими відомі старіші інструменти, і саме тому від того, як ви пишете локатори, залежить стабільність набору тестів.
 
-Розділ пояснює, що таке локатор, який локатор обрати, ролі та доступні імена, фільтрацію й ланцюжки, строгість, test id і роботу зі списками. Він спирається на розділ [Початок роботи](/learn/automation?topic=playwright-getting-started&track=playwright). [Дослідіть локатори інтерактивно](/playgrounds/playwright?topic=role&lang=uk).
+Розділ пояснює, що таке локатор, який локатор обрати, ролі та доступні імена, фільтрацію й ланцюжки, строгість, test id і роботу зі списками. Він спирається на розділ [Початок роботи](/learn/automation?topic=playwright-getting-started&track=playwright). [Технічна довідка: локатори](/learn/automation?topic=playwright-ref-locators&track=playwright-reference&lang=uk).
 
 **Передумови:** [Початок роботи з Playwright для Python](/learn/automation?topic=playwright-getting-started&track=playwright).
 
 ## Локатор — це запит, який виконується на вимогу
+
+Playground: [Динамічний DOM](/playgrounds/playwright?topic=locator-lifecycle&lang=uk).
 
 `page.get_by_role("button", name="Add task")` у момент виклику нічого не шукає. Він повертає `Locator`, який пам'ятає запит. Коли ви викликаєте `.click()`, Playwright виконує запит, чекає, поки знайдеться рівно один готовий до дії елемент, і діє на нього. Якщо за мить сторінка перемалює кнопку, наступний виклик просто знайде нову.
 
@@ -20,6 +22,8 @@ locator.click()   → resolve again → finds the new button → click
 Тому зберігати локатор у змінній і використовувати його після змін на сторінці цілком безпечно: ви зберігаєте запит, а не вузол DOM.
 
 ## Який локатор обрати
+
+Playground: [Мітка](/playgrounds/playwright?topic=label&lang=uk) · [Placeholder](/playgrounds/playwright?topic=placeholder&lang=uk) · [Текст](/playgrounds/playwright?topic=text&lang=uk) · [Alt text](/playgrounds/playwright?topic=alt-text&lang=uk) · [Title](/playgrounds/playwright?topic=title&lang=uk) · [CSS / XPath](/playgrounds/playwright?topic=css-xpath&lang=uk).
 
 Віддавайте перевагу локаторам, які описують те, що бачить користувач. Вони переживають рефакторинг розмітки, а їхнє падіння повідомляє щось справжнє, наприклад, що кнопка втратила доступне ім'я.
 
@@ -46,6 +50,8 @@ def test_locate_by_role_label_and_text(page: Page):
 
 ## Ролі та доступні імена
 
+Playground: [Роль та ім’я](/playgrounds/playwright?topic=role&lang=uk) · [Опції ролей](/playgrounds/playwright?topic=role-options&lang=uk) · [Приховані елементи](/playgrounds/playwright?topic=hidden&lang=uk).
+
 `get_by_role` знаходить елементи за неявними й явними ролями ARIA та обчисленими доступними іменами. У `<button>` роль `button`, у `<h1>` — `heading`, у `<input type="checkbox">` — `checkbox`, а `<nav aria-label="Filter">` — це `navigation` з іменем "Filter". Доступне ім'я може походити з текстового вмісту, пов'язаної мітки, `aria-label` або `aria-labelledby`, залежно від елемента.
 
 Порівняння імені типово не залежить від регістру і шукає підрядок. Кожен рядок TaskBoard має кнопку з іменем "Delete *назва*", тож `name="Delete"` знаходить усі три. `exact=True` вимагає збігу всього імені:
@@ -64,7 +70,7 @@ def test_name_matching_is_substring_unless_exact(page: Page):
 
 ## Фільтрація та ланцюжки
 
-[Поекспериментуйте з фільтрами й ланцюжками](/playgrounds/playwright?topic=filter&lang=uk).
+Playground: [Ланцюжки](/playgrounds/playwright?topic=chaining&lang=uk) · [Фільтри](/playgrounds/playwright?topic=filter&lang=uk) · [Рядки таблиці](/playgrounds/playwright?topic=rows&lang=uk) · [and / or](/playgrounds/playwright?topic=combinations&lang=uk).
 
 На реальних сторінках структура повторюється: рядки, картки, елементи списку. Почніть із повторюваного елемента, а потім звужуйте.
 
@@ -90,6 +96,8 @@ def test_narrow_a_list_with_filter_and_chaining(page: Page):
 
 ## Строгість
 
+Playground: [Strict mode](/playgrounds/playwright?topic=strictness&lang=uk).
+
 Дії потрібна одна ціль. Якщо під час кліку, заповнення чи позначення локатор знаходить кілька елементів, Playwright не вгадує перший. Він кидає помилку strict mode violation і перелічує збіги:
 
 ```python
@@ -110,6 +118,8 @@ def test_ambiguous_locator_is_a_strict_mode_violation(page: Page):
 
 ## Test id
 
+Playground: [Test ID](/playgrounds/playwright?topic=test-id&lang=uk).
+
 Коли в елемента немає ознаки, видимої користувачу, як у контейнера чи лічильника зі змінним текстом, test id — чесний вибір. Playwright типово читає `data-testid`:
 
 | Елемент у TaskBoard | Локатор |
@@ -122,7 +132,7 @@ def test_ambiguous_locator_is_a_strict_mode_violation(page: Page):
 
 ## Списки та фрейми
 
-[Порівняйте перевірки всього списку та впорядкованої підмножини](/playgrounds/playwright?topic=list-assertions&lang=uk).
+Playground: [first / last / nth](/playgrounds/playwright?topic=nth&lang=uk) · [Перевірки списків](/playgrounds/playwright?topic=list-assertions&lang=uk).
 
 Щоб перевірити список цілком, робіть твердження щодо локатора, а не цикл. `expect(rows).to_have_count(3)` і `expect(rows).to_contain_text([...])` чекають, поки список устоїться. `rows.all()` повертає Python-список локаторів для елементів, які існують саме в цю мить, без очікування. Це зручно для обходу вже завантаженого списку і є джерелом нестабільності, якщо виконується до появи даних.
 

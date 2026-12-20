@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ariaTree, type AriaLine } from "../lab/aria-tree";
 import { accessibleName, ariaRole, isOverlay, previewElement } from "../lab/dom";
@@ -323,7 +322,6 @@ export function LocatorWorkspace({ topic, language, syntax, onSyntaxChange, intr
             </ol>
           </div>
         )}
-        <p className={styles.readMore}><Link href={`${topic.reference}&lang=${language}`}>{copy.readMore}</Link></p>
       </section>
 
       <section className={`${styles.pane} ${styles.codePane}`} aria-label={copy.codePane}>

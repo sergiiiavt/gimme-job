@@ -125,6 +125,8 @@ addopts = --browser chromium --tracing retain-on-failure --screenshot only-on-fa
 
 ## Лабораторія
 
+Для швидких інтерактивних прикладів локаторів і дій без встановлення Playwright відкрийте [Playwright Playground](/playgrounds/playwright?topic=role&lang=uk). Лабораторія TaskBoard нижче запускає справжні тести.
+
 Лабораторія лежить у [`examples/playwright-python-lab`](https://github.com/sergiiiavt/gimme-job/tree/main/examples/playwright-python-lab) у репозиторії GimmeJob. Вона тестує TaskBoard — невеликий список задач зі сторінкою входу, сторінкою задач і JSON API. Застосунок — це HTTP-сервер на стандартній бібліотеці, який pytest запускає на вільному порту, тож окрім зафіксованих пакетів лабораторії нічого не потрібно.
 
 | Шлях | Вміст |

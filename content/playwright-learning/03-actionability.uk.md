@@ -6,7 +6,11 @@
 
 **Передумови:** [Локатори](/learn/automation?topic=playwright-locators&track=playwright).
 
+[Технічна довідка: локатори й дії](/learn/automation?topic=playwright-ref-locators&track=playwright-reference&lang=uk).
+
 ## Матриця дій
+
+Playground: [Клік та дії](/playgrounds/playwright?topic=actions&lang=uk) · [Поля форм](/playgrounds/playwright?topic=form-controls&lang=uk) · [Запис actionability](/playgrounds/playwright?topic=actionability&lang=uk).
 
 Перевірки залежать від API. Таблиця охоплює частину дій. Прочерк означає, що дія цієї перевірки не потребує.
 
@@ -83,6 +87,8 @@ def test_force_click_skips_checks_and_proves_nothing(page: Page):
 Дії, яким потрібен увімкнений елемент, також вимагають, щоб він не був inert: ні елемент, ні його предок не можуть мати атрибут `inert`. Клік по такій кнопці записує в журнал `element is inert`. `hover()` цієї перевірки не виконує, але hit testing пропускає inert-вміст, тож у журналі як елемент, що перехоплює події, з'являється інший елемент, часто `<body>`. [Визначення not inert](https://playwright.dev/python/docs/actionability#not-inert).
 
 ## Видимість
+
+Playground: [Стани елементів](/playgrounds/playwright?topic=visibility&lang=uk).
 
 Прихована кнопка у прикладі залишається в DOM. Локатор за test id її знаходить, а [журнал кліку](/playgrounds/playwright?scene=hidden&action=click&lang=uk) показує `element is not visible`. Це не те саме, що чекати, поки елемент додадуть. Перевірка видимості спирається на непорожній bounding box та обчислене значення visibility. Елемент з `opacity: 0` може пройти цю перевірку. [Визначення видимості](https://playwright.dev/python/docs/actionability#visible).
 

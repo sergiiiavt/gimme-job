@@ -4,9 +4,15 @@
 
 ## Одноразове читання і твердження з повторами
 
-[Порівняти негайне читання й очікування у Playground](/playgrounds/playwright?demo=assertions&lang=uk).
+Playground: [Читання значень](/playgrounds/playwright?topic=reads&lang=uk) · [Читання і повторні перевірки](/playgrounds/playwright?topic=waiting&lang=uk).
 
 `assert locator.inner_text() == "Paid"` один раз читає доступний елемент і один раз порівнює результат. `expect(locator).to_have_text("Paid")` перечитує актуальний елемент, доки стан не збіжиться або таймаут не сплине. `is_visible()` теж перевіряє негайно. Для майбутнього стану потрібні повтори. Негайна перевірка доречна, коли код має розгалузитися залежно від стану в цей момент.
+
+## Перевірки колекцій і станів
+
+Playground: [Твердження](/playgrounds/playwright?topic=expect&lang=uk) · [Перевірки списків](/playgrounds/playwright?topic=list-assertions&lang=uk).
+
+`to_have_count(n)` повторює перевірку кількості збігів. `to_have_text([...])` перевіряє весь впорядкований список; `to_contain_text([...])` — його впорядковану підмножину. `to_be_visible()`, `to_be_attached()`, `to_be_enabled()` і `to_have_value()` перевіряють різні умови. Повні приклади є в розділі [Web-first твердження](/learn/automation?topic=playwright-assertions&track=playwright&section=assertions-you-will-use-most&lang=uk).
 
 ## Який саме таймаут сплив
 

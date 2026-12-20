@@ -2,11 +2,13 @@
 
 A locator is a description of how to find an element, not the element itself. Playwright resolves it again every time you act on it or assert on it. That one design decision removes the stale-element errors older tools are known for, and it is why the way you write locators decides how stable a suite is.
 
-This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright). [Inspect locators interactively](/playgrounds/playwright?topic=role&lang=en).
+This chapter covers what a locator is, which locator to choose, roles and accessible names, filtering and chaining, strictness, test ids, and working with lists. It builds on [Getting started](/learn/automation?topic=playwright-getting-started&track=playwright). [Technical reference: locators](/learn/automation?topic=playwright-ref-locators&track=playwright-reference&lang=en).
 
 **Prerequisites:** [Getting started with Playwright for Python](/learn/automation?topic=playwright-getting-started&track=playwright).
 
 ## A locator is a query, re-run on demand
+
+Playground: [Dynamic DOM](/playgrounds/playwright?topic=locator-lifecycle&lang=en).
 
 `page.get_by_role("button", name="Add task")` finds nothing when you call it. It returns a `Locator` that remembers the query. When you call `.click()`, Playwright runs the query, waits until exactly one element matches and is ready, and acts on it. If the page re-renders the button a moment later, the next call simply finds the new one.
 
@@ -20,6 +22,8 @@ locator.click()   → resolve again → finds the new button → click
 This is also why storing an element in a variable and reusing it after the page changes is not a concern here: you store the query, not a DOM node.
 
 ## Which locator to choose
+
+Playground: [Label](/playgrounds/playwright?topic=label&lang=en) · [Placeholder](/playgrounds/playwright?topic=placeholder&lang=en) · [Text](/playgrounds/playwright?topic=text&lang=en) · [Alt text](/playgrounds/playwright?topic=alt-text&lang=en) · [Title](/playgrounds/playwright?topic=title&lang=en) · [CSS / XPath](/playgrounds/playwright?topic=css-xpath&lang=en).
 
 Prefer locators that describe what a user perceives. They survive markup refactors, and a failure tells you something real, such as a button that lost its accessible name.
 
@@ -46,6 +50,8 @@ def test_locate_by_role_label_and_text(page: Page):
 
 ## Roles and accessible names
 
+Playground: [Role and name](/playgrounds/playwright?topic=role&lang=en) · [Role options](/playgrounds/playwright?topic=role-options&lang=en) · [Hidden elements](/playgrounds/playwright?topic=hidden&lang=en).
+
 `get_by_role` matches implicit and explicit ARIA roles and computed accessible names. A `<button>` has the role `button`, an `<h1>` has `heading`, `<input type="checkbox">` has `checkbox`, a `<nav aria-label="Filter">` is a `navigation` named "Filter". The accessible name may come from text content, an associated label, `aria-label` or `aria-labelledby`, depending on the element.
 
 Name matching is case-insensitive and matches a substring by default. Every TaskBoard row has a button named "Delete *title*", so `name="Delete"` matches all three. `exact=True` requires the whole name:
@@ -64,7 +70,7 @@ def test_name_matching_is_substring_unless_exact(page: Page):
 
 ## Filtering and chaining
 
-[Experiment with filters and chaining](/playgrounds/playwright?topic=filter&lang=en).
+Playground: [Chaining](/playgrounds/playwright?topic=chaining&lang=en) · [Filters](/playgrounds/playwright?topic=filter&lang=en) · [Table rows](/playgrounds/playwright?topic=rows&lang=en) · [and / or](/playgrounds/playwright?topic=combinations&lang=en).
 
 Real pages repeat structure: rows, cards, list items. Start with the repeated element, then narrow it.
 
@@ -90,6 +96,8 @@ The last line reads as "rows that contain a checked checkbox", which is exactly 
 
 ## Strictness
 
+Playground: [Strict mode](/playgrounds/playwright?topic=strictness&lang=en).
+
 An action needs one target. If a locator matches several elements when you click, fill or check, Playwright does not guess the first one. It throws a strict mode violation and lists the matches:
 
 ```python
@@ -110,6 +118,8 @@ Strictness protects you from a test that passes by clicking the wrong row. It ap
 
 ## Test ids
 
+Playground: [Test ID](/playgrounds/playwright?topic=test-id&lang=en).
+
 When an element has no user-facing handle, such as a container or a counter whose text changes, a test id is the honest choice. Playwright reads `data-testid` by default:
 
 | Element in TaskBoard | Locator |
@@ -122,7 +132,7 @@ If your application uses another attribute, call `playwright.selectors.set_test_
 
 ## Lists and frames
 
-[Compare full-list and ordered-subset assertions](/playgrounds/playwright?topic=list-assertions&lang=en).
+Playground: [first / last / nth](/playgrounds/playwright?topic=nth&lang=en) · [List assertions](/playgrounds/playwright?topic=list-assertions&lang=en).
 
 To check a whole list, assert on the locator rather than looping. `expect(rows).to_have_count(3)` and `expect(rows).to_contain_text([...])` wait for the list to settle. `rows.all()` returns a Python list of locators for the elements that exist at that moment, without waiting. It is useful for iterating over a list that has already loaded, and a source of flakiness when it runs before the data arrives.
 

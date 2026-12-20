@@ -6,7 +6,11 @@ This chapter covers the action matrix, hit targets, forcing an action, the enabl
 
 **Prerequisites:** [Locators](/learn/automation?topic=playwright-locators&track=playwright).
 
+[Technical reference: locators and actions](/learn/automation?topic=playwright-ref-locators&track=playwright-reference&lang=en).
+
 ## Action matrix
+
+Playground: [Click and actions](/playgrounds/playwright?topic=actions&lang=en) · [Form controls](/playgrounds/playwright?topic=form-controls&lang=en) · [Actionability recording](/playgrounds/playwright?topic=actionability&lang=en).
 
 The checks depend on the API. The table covers a subset of actions. A dash means that the action does not require that check.
 
@@ -83,6 +87,8 @@ In a real flow, inspect what enables the control, such as a valid form, a loaded
 Actions that require an enabled element also require it not to be inert: neither the element nor an ancestor may carry the `inert` attribute. A click on such a button logs `element is inert`. `hover()` does not run that check, but hit testing skips inert content, so its log names another element, often `<body>`, as intercepting pointer events. [Not inert definition](https://playwright.dev/python/docs/actionability#not-inert).
 
 ## Visibility
+
+Playground: [Element states](/playgrounds/playwright?topic=visibility&lang=en).
 
 The fixture's hidden button stays in the DOM. The test-id locator still resolves, while [the click log](/playgrounds/playwright?scene=hidden&action=click&lang=en) reports `element is not visible`. This is distinct from waiting for an element to be added. Playwright's visible check uses a non-empty bounding box and computed visibility. An element with `opacity: 0` can meet that definition. [Visibility definition](https://playwright.dev/python/docs/actionability#visible).
 

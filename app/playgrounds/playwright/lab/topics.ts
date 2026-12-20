@@ -23,8 +23,9 @@ export type Topic = Readonly<{
   /** Paragraphs of the answer. `code` in backticks renders as inline code. */
   answer: readonly Copy[];
   examples: readonly Example[];
-  /** Where to read more, without the lang parameter. */
-  reference: string;
+  /** Canonical section links, without the lang parameter. */
+  learningPath: string;
+  technicalReference: string;
 }>;
 
 export const TOPIC_GROUPS: Readonly<Record<TopicGroup, Copy>> = {
@@ -35,6 +36,9 @@ export const TOPIC_GROUPS: Readonly<Record<TopicGroup, Copy>> = {
 
 const LOCATORS_CHAPTER = "/learn/automation?topic=playwright-locators&track=playwright";
 const ASSERTIONS_CHAPTER = "/learn/automation?topic=playwright-assertions&track=playwright";
+const ACTIONABILITY_CHAPTER = "/learn/automation?topic=playwright-actionability&track=playwright";
+const LOCATORS_REFERENCE = "/learn/automation?topic=playwright-ref-locators&track=playwright-reference";
+const ASSERTIONS_REFERENCE = "/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference";
 
 const productCards = (t: StoreStrings) => `page.get_by_role("list", name="${t.products}").get_by_role("listitem")`;
 
@@ -64,7 +68,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("button", name="${t.signIn.toLowerCase()}", exact=True)`, note: { en: "exact=True is case-sensitive, so nothing matches.", uk: "exact=True враховує регістр, тому збігів немає." }, matches: 0 },
       { code: (t) => `page.get_by_role("button", name=re.compile(r"^${t.addToCart.split(" ")[0].toLowerCase()}", re.IGNORECASE))`, note: { en: "A regular expression for the name.", uk: "Регулярний вираз для імені." }, matches: 4 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=roles-and-accessible-names`,
+    learningPath: `${LOCATORS_CHAPTER}&section=roles-and-accessible-names`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "role-options",
@@ -88,7 +93,8 @@ export const TOPICS: readonly Topic[] = [
       { code: () => `page.get_by_role("checkbox", checked=False)`, note: { en: "Unticked checkboxes.", uk: "Непозначені прапорці." }, matches: 1 },
       { code: () => `page.get_by_role("button", expanded=False)`, note: { en: "The help button declares aria-expanded.", uk: "Кнопка довідки має aria-expanded." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=roles-and-accessible-names`,
+    learningPath: `${LOCATORS_CHAPTER}&section=roles-and-accessible-names`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "label",
@@ -111,7 +117,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_label("${t.sortBy}")`, note: { en: "A <select> works the same way.", uk: "<select> працює так само." }, matches: 1 },
       { code: (t) => `page.get_by_label("${t.search}")`, note: { en: "aria-label counts as a label too.", uk: "aria-label теж вважається підписом." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    learningPath: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "placeholder",
@@ -133,7 +140,8 @@ export const TOPICS: readonly Topic[] = [
       { code: () => `page.get_by_role("textbox")`, note: { en: "Email and password only: the search field is a searchbox.", uk: "Лише ел. пошта й пароль: поле пошуку має роль searchbox." }, matches: 2 },
       { code: () => `page.get_by_role("searchbox")`, note: { en: "The search field by its role.", uk: "Поле пошуку за роллю." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    learningPath: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "text",
@@ -156,7 +164,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_text("${t.items[1].name.split(" ")[0]}", exact=True)`, note: { en: "exact=True needs the whole text, so a single word matches nothing.", uk: "exact=True потребує всього тексту, тож одне слово нічого не знаходить." }, matches: 0 },
       { code: (t) => `page.get_by_text(re.compile(r"${t.pricePattern}"))`, note: { en: "A regular expression: every price.", uk: "Регулярний вираз: усі ціни." }, matches: 4 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    learningPath: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "alt-text",
@@ -174,7 +183,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("img", name="${t.items[1].name}")`, note: { en: "The same image through its role.", uk: "Те саме зображення через роль." }, matches: 1 },
       { code: () => `page.get_by_role("img")`, note: { en: "All product photos.", uk: "Усі фото товарів." }, matches: 4 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    learningPath: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "title",
@@ -192,7 +202,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("button", name="${t.openHelp}")`, note: { en: "The title is the button's name.", uk: "title — це ім'я кнопки." }, matches: 1 },
       { code: () => `page.get_by_role("button", name="?")`, note: { en: "The glyph is not the name.", uk: "Символ на кнопці не є її ім'ям." }, matches: 0 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    learningPath: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "test-id",
@@ -214,7 +225,8 @@ export const TOPICS: readonly Topic[] = [
       { code: () => `page.get_by_test_id("Cart-Count")`, note: { en: "Test ids are case-sensitive.", uk: "Test id враховує регістр." }, matches: 0 },
       { code: () => `page.get_by_test_id(re.compile(r"-(count|status)$"))`, note: { en: "A regular expression over test ids.", uk: "Регулярний вираз за test id." }, matches: 2 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=test-ids`,
+    learningPath: `${LOCATORS_CHAPTER}&section=test-ids`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "chaining",
@@ -232,7 +244,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("navigation").get_by_role("link", name="${t.help}")`, note: { en: "Only the one in the top navigation.", uk: "Лише те, що у верхній навігації." }, matches: 1 },
       { code: (t) => `page.get_by_role("contentinfo").get_by_role("link", name="${t.help}")`, note: { en: "Only the footer one.", uk: "Лише те, що у футері." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    learningPath: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=search-boundaries-and-collections`,
   },
   {
     id: "strictness",
@@ -254,7 +267,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("listitem").filter(has_text="${t.items[1].name}").get_by_role("button").click()`, note: { en: "Scoped to one card, the click goes through.", uk: "В межах однієї картки клік проходить." }, matches: 1 },
       { code: (t) => `page.get_by_role("button", name="${t.addToCart}").count()`, note: { en: "count() is not strict.", uk: "count() не строгий." }, matches: 4 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=strictness`,
+    learningPath: `${LOCATORS_CHAPTER}&section=strictness`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=strict-mode-violation`,
   },
   {
     id: "filter",
@@ -276,7 +290,8 @@ export const TOPICS: readonly Topic[] = [
       { code: () => `page.get_by_role("listitem").filter(has=page.get_by_role("button", disabled=True))`, note: { en: "The card with a disabled button.", uk: "Картка з вимкненою кнопкою." }, matches: 1 },
       { code: (t) => `page.get_by_role("listitem").filter(has=page.get_by_role("heading")).filter(has_not_text="${t.soldOut}")`, note: { en: "Product cards that are in stock.", uk: "Картки товарів, які є в наявності." }, matches: 3 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    learningPath: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=search-boundaries-and-collections`,
   },
   {
     id: "rows",
@@ -298,7 +313,8 @@ export const TOPICS: readonly Topic[] = [
       { code: () => `page.get_by_role("row", name=re.compile(r"#1042"))`, note: { en: "The row for one order.", uk: "Рядок одного замовлення." }, matches: 1 },
       { code: () => `page.get_by_role("row").filter(has_text="#1042").get_by_role("link")`, note: { en: "The link inside that row.", uk: "Посилання всередині цього рядка." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=roles-and-accessible-names`,
+    learningPath: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=search-boundaries-and-collections`,
   },
   {
     id: "nth",
@@ -320,7 +336,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `${productCards(t)}.nth(-1)`, note: { en: "The last one.", uk: "Остання." }, matches: 1 },
       { code: () => `page.get_by_role("listitem").first`, note: { en: "Not a product: the navigation has list items too.", uk: "Це не товар: у навігації теж є пункти списку." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=lists-and-frames`,
+    learningPath: `${LOCATORS_CHAPTER}&section=lists-and-frames`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=strict-mode-violation`,
   },
   {
     id: "css-xpath",
@@ -342,7 +359,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.locator("button:has-text(\\"${t.addToCart}\\")")`, note: { en: "Playwright's :has-text() pseudo-class.", uk: "Псевдоклас :has-text() від Playwright." }, matches: 4 },
       { code: () => `page.locator("//table//td[text()='#1042']")`, note: { en: "XPath, because the string starts with //.", uk: "XPath, бо рядок починається з //." }, matches: 1 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    learningPath: `${LOCATORS_CHAPTER}&section=which-locator-to-choose`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=choose-the-contract`,
   },
   {
     id: "actions",
@@ -373,7 +391,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("button", name="${t.addToCart}").nth(2).click()`, note: { en: "A disabled button: the click waits for it to become enabled.", uk: "Вимкнена кнопка: клік чекає, поки вона ввімкнеться." }, matches: 1, error: "timeout" },
       { code: (t) => `page.get_by_role("button", name="${t.signIn}").fill("text")`, note: { en: "fill() works only on inputs, textareas and contenteditable.", uk: "fill() працює лише з полями вводу, textarea та contenteditable." }, matches: 1, error: "unsupported" },
     ],
-    reference: "/learn/automation?topic=playwright-actionability&track=playwright&section=action-matrix",
+    learningPath: `${ACTIONABILITY_CHAPTER}&section=action-matrix`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=actions-and-state`,
   },
   {
     id: "expect",
@@ -402,7 +421,8 @@ export const TOPICS: readonly Topic[] = [
       { code: () => `expect(page.get_by_test_id("cart-count")).to_have_text("1")`, note: { en: "Without the click the assertion fails and shows the actual value.", uk: "Без кліку перевірка падає і показує фактичне значення." }, matches: 1, error: "assertion" },
       { code: (t) => `expect(page.get_by_role("button", name="${t.addToCart}")).to_have_count(4)`, note: { en: "to_have_count is not strict.", uk: "to_have_count не строгий." }, matches: 4 },
     ],
-    reference: `${ASSERTIONS_CHAPTER}&section=assertions-you-will-use-most`,
+    learningPath: `${ASSERTIONS_CHAPTER}&section=assertions-you-will-use-most`,
+    technicalReference: `${ASSERTIONS_REFERENCE}&section=collection-and-state-assertions`,
   },
   {
     id: "hidden",
@@ -432,7 +452,8 @@ export const TOPICS: readonly Topic[] = [
       },
       { code: (t) => `page.get_by_role("button", name="${t.close}", include_hidden=True)`, note: { en: "The closed help dialog's button.", uk: "Кнопка закритого вікна довідки." }, matches: 1 },
     ],
-    reference: `${ASSERTIONS_CHAPTER}&section=assertions-you-will-use-most`,
+    learningPath: `${LOCATORS_CHAPTER}&section=roles-and-accessible-names`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=actions-and-state`,
   },
   {
     id: "actionability",
@@ -450,7 +471,8 @@ export const TOPICS: readonly Topic[] = [
       },
     ],
     examples: [],
-    reference: "/learn/automation?topic=playwright-actionability&track=playwright",
+    learningPath: `${ACTIONABILITY_CHAPTER}&section=action-matrix`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=actions-and-state`,
   },
   {
     id: "locator-lifecycle",
@@ -471,7 +493,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `products = ${productCards(t)}\npage.get_by_label("${t.sortBy}").select_option("price")\nexpect(products.first).to_contain_text("${t.items[2].name}")`, note: { en: "The saved locator resolves the new first card after sorting.", uk: "Збережений локатор знаходить нову першу картку після сортування." }, matches: 1 },
       { code: (t) => `products = ${productCards(t)}\npage.get_by_placeholder("${t.searchPlaceholder}").fill("${t.searchTerm}")\nexpect(products).to_have_count(2)`, note: { en: "The same query sees the filtered list.", uk: "Той самий запит бачить відфільтрований список." }, matches: 2 },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=a-locator-is-a-query-re-run-on-demand`,
+    learningPath: `${LOCATORS_CHAPTER}&section=a-locator-is-a-query-re-run-on-demand`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=search-boundaries-and-collections`,
   },
   {
     id: "combinations",
@@ -487,7 +510,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_role("button", name="${t.signIn}").or_(page.get_by_title("${t.openHelp}"))`, note: { en: "Union: two distinct buttons.", uk: "Об'єднання: дві різні кнопки." }, matches: 2 },
       { code: (t) => `page.get_by_role("button", name="${t.signIn}").or_(page.get_by_title("${t.openHelp}")).click()`, note: { en: "Both alternatives exist: the click is ambiguous.", uk: "Обидві альтернативи є: клік неоднозначний." }, matches: 2, error: "strict" },
     ],
-    reference: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    learningPath: `${LOCATORS_CHAPTER}&section=filtering-and-chaining`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=search-boundaries-and-collections`,
   },
   {
     id: "reads",
@@ -503,7 +527,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_label("${t.email}").fill("qa@example.com")\npage.get_by_label("${t.email}").input_value()`, note: { en: "Read the live field value.", uk: "Читання поточного значення поля." }, matches: 1 },
       { code: () => `page.get_by_test_id("cart-count").get_attribute("data-testid")`, note: { en: "Read a DOM attribute.", uk: "Читання атрибута DOM." }, matches: 1 },
     ],
-    reference: "/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference",
+    learningPath: `${ASSERTIONS_CHAPTER}&section=a-plain-assert-races-the-page`,
+    technicalReference: `${ASSERTIONS_REFERENCE}&section=a-read-versus-a-retrying-assertion`,
   },
   {
     id: "form-controls",
@@ -519,7 +544,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `page.get_by_label("${t.remember}").check()\nexpect(page.get_by_label("${t.remember}")).to_be_checked()`, note: { en: "Check the resulting state.", uk: "Перевірка отриманого стану." }, matches: 1 },
       { code: (t) => `page.get_by_label("${t.sortBy}").select_option("price")\nexpect(page.get_by_label("${t.sortBy}")).to_have_value("price")`, note: { en: "Selected option value.", uk: "Значення вибраної опції." }, matches: 1 },
     ],
-    reference: "/learn/automation?topic=playwright-actionability&track=playwright",
+    learningPath: `${ACTIONABILITY_CHAPTER}&section=action-matrix`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=actions-and-state`,
   },
   {
     id: "list-assertions",
@@ -535,7 +561,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `expect(page.get_by_role("heading", level=3)).to_contain_text(["${t.items[0].name}", "${t.items[3].name}"])`, note: { en: "An ordered subset of the four headings.", uk: "Впорядкована підмножина чотирьох заголовків." }, matches: 4 },
       { code: (t) => `expect(page.get_by_role("heading", level=3)).to_contain_text(["${t.items[3].name}", "${t.items[0].name}"])`, note: { en: "The same names in reverse order do not match.", uk: "Ті самі назви у зворотному порядку не збігаються." }, matches: 4, error: "assertion" },
     ],
-    reference: `${ASSERTIONS_CHAPTER}&section=assertions-you-will-use-most`,
+    learningPath: `${ASSERTIONS_CHAPTER}&section=what-to-have-text-compares`,
+    technicalReference: `${ASSERTIONS_REFERENCE}&section=collection-and-state-assertions`,
   },
   {
     id: "visibility",
@@ -550,7 +577,8 @@ export const TOPICS: readonly Topic[] = [
       { code: (t) => `expect(page.get_by_role("button", name="${t.close}", include_hidden=True)).to_be_attached()\nexpect(page.get_by_role("button", name="${t.close}", include_hidden=True)).to_be_hidden()`, note: { en: "The closed help dialog exists but is hidden.", uk: "Закритий діалог існує, але прихований." }, matches: 1 },
       { code: (t) => `expect(page.get_by_role("button", name="${t.addToCart}", disabled=True)).to_be_visible()\nexpect(page.get_by_role("button", name="${t.addToCart}", disabled=True)).to_be_disabled()`, note: { en: "Visible does not mean enabled.", uk: "Видимий не означає увімкнений." }, matches: 1 },
     ],
-    reference: "/learn/automation?topic=playwright-actionability&track=playwright&section=visibility",
+    learningPath: `${ACTIONABILITY_CHAPTER}&section=visibility`,
+    technicalReference: `${LOCATORS_REFERENCE}&section=actions-and-state`,
   },
   {
     id: "waiting",
@@ -568,7 +596,8 @@ export const TOPICS: readonly Topic[] = [
       },
     ],
     examples: [],
-    reference: "/learn/automation?topic=playwright-ref-assertions-clock&track=playwright-reference",
+    learningPath: `${ASSERTIONS_CHAPTER}&section=a-plain-assert-races-the-page`,
+    technicalReference: `${ASSERTIONS_REFERENCE}&section=a-read-versus-a-retrying-assertion`,
   },
 ];
 
