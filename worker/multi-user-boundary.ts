@@ -18,6 +18,7 @@ import {
 } from "./request-policy.ts";
 
 import { isAdminPath, adminResponse, handleAdminPlanner } from "./admin-planner.ts";
+import { handleAdminSocial, isAdminSocialPath } from "./admin-social.ts";
 
 type BoundaryEnv = PasswordAuthEnv;
 
@@ -312,6 +313,7 @@ export function createMultiUserBoundary<Env extends BoundaryEnv, Context>(coreWo
       const access = await multiUserAccess(sanitizedRequest, env, url);
       if (isAdminPath(url.pathname)) {
         if (!access.resumeOwner || !access.userId || !env.DB) return adminResponse({ error: "Not found." }, 404);
+        if (isAdminSocialPath(url.pathname)) return handleAdminSocial(sanitizedRequest, env.DB, access.userId);
         if (url.pathname.startsWith("/api/")) return handleAdminPlanner(sanitizedRequest, env.DB, access.userId);
       }
       const privateRequest = isPrivateRequest(sanitizedRequest, url);

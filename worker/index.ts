@@ -13,6 +13,7 @@ import {
   type PublicApiRateLimitEnv,
 } from "./public-api-rate-limit";
 import { runVacancyCatalogBackstop } from "./vacancy-sync-backstop";
+import { runSocialCollection } from "./social-collector";
 import { withSecurityHeaders } from "./security-headers";
 import { withWebAnalytics, type WebAnalyticsEnv } from "./web-analytics";
 import { campaignLinkResponse, recordCampaignVisit, type CampaignAnalyticsEnv } from "./campaign-analytics";
@@ -113,6 +114,21 @@ const worker = {
             error: error instanceof Error ? error.message : String(error),
           });
           throw error;
+        }),
+    );
+    ctx.waitUntil(
+      runSocialCollection(env.DB, (input, init) => fetch(input, init))
+        .then((result) => {
+          if (result) console.log({ schemaVersion: 1, service: "gimmejob", event: "social_collection", result });
+        })
+        .catch((error) => {
+          console.error({
+            schemaVersion: 1,
+            service: "gimmejob",
+            event: "social_collection",
+            outcome: "failure",
+            error: error instanceof Error ? error.message : String(error),
+          });
         }),
     );
   },
