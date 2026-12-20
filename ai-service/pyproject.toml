@@ -10,7 +10,7 @@ dependencies = [
   "langfuse==5.3.0",
   "langgraph==1.2.25",
   "pydantic-settings==2.16.4",
-  "openai==3.69.0",
+  "openai==3.72.0",
 ]
 
 [project.optional-dependencies]
