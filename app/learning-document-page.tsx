@@ -356,6 +356,7 @@ export default function LearningDocumentPage({ activeExternalId, curriculum, def
         mode={mode}
         onSelect={openSection}
         onSelectSubsection={selectModule}
+        subsectionHref={(id) => contentHref(pathname, "", { topic: id, track: showTrackSwitcher ? activeTrack : null })}
         personalHref={personalHref}
         publicHref={publicHref}
         secondaryEmptyState={trackAvailable ? undefined : selectedTrack?.emptyState ?? "This learning track is under construction."}

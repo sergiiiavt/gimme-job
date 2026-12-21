@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { INTERVIEW_HUB_PATH } from "@/content/interview/domain-routes";
+import InterviewCatalogPreview from "../../interview-catalog-preview";
 import JsonLd from "../../json-ld";
 import {
   interviewQuestionBreadcrumbJsonLd,
@@ -35,7 +36,7 @@ export default async function PythonInterviewPage({ searchParams }: PythonInterv
   return (
     <>
       <JsonLd data={structuredData}/>
-      <PythonInterviewPageClient/>
+      <PythonInterviewPageClient preview={!question ? <InterviewCatalogPreview path="/interview/python" description="Python interview questions for automation engineers: core language concepts, code examples, and testing scenarios."/> : undefined}/>
     </>
   );
 }

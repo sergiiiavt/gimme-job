@@ -251,6 +251,7 @@ export default function IstqbAiTestingPage() {
           mode="public"
           onSelect={openSection}
           onSelectSubsection={selectModuleById}
+          subsectionHref={(id) => contentHref(pathname, "", { topic: id, track: activeTrackId })}
           personalHref={PUBLIC_HREF}
           publicHref={PUBLIC_HREF}
           secondaryEmptyState={trackAvailable ? undefined : selectedTrack.emptyState}

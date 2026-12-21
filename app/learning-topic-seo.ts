@@ -8,9 +8,9 @@ import { contentHref } from "./content-deep-links";
 import { createPageMetadata, isIndexableSeoPage, LEARNING_SEO, metaDescription, type SeoPage } from "./seo";
 
 /**
- * One canonical page per published learning topic: `<route>?topic=<id>[&track=<id>]`, the
+ * One deep link per published learning topic: `<route>?topic=<id>[&track=<id>]`, the
  * same topic link retrieval produces. `section` only scrolls within a topic, so it never
- * becomes a page of its own.
+ * becomes a page of its own. The default topic shares the section canonical.
  */
 export type LearningTopicPage = Readonly<{
   route: string;
@@ -127,6 +127,33 @@ export function learningTopicPages(): LearningTopicPage[] {
   return topicPages;
 }
 
+// Root routes render their default topic, not a separate overview. Keep these deep links
+// functional while consolidating their duplicate signals on the root URL. Match the topic
+// and track explicitly so a different track's first topic remains independently indexable.
+const DEFAULT_TOPIC_PATHS = new Set([
+  "/learn/qa-fundamentals?topic=qa-testing-fundamentals",
+  "/learn/git?topic=foundations",
+  "/learn/programming?topic=getting-started&track=python",
+  "/learn/testing-tools?topic=chrome-devtools",
+  "/learn/cloud-devops?topic=infrastructure-as-code",
+  "/learn/docker?topic=foundations",
+  "/learn/metrics-estimation?topic=measurement-foundations",
+  "/learn/performance?topic=foundations",
+  "/learn/api?topic=http-foundations",
+  "/learn/networking?topic=protocols-and-transports",
+  "/learn/data?topic=sql-foundations&track=sql",
+  "/learn/embedded?topic=foundations",
+  "/learn/observability?topic=observability-for-qa",
+  "/learn/automation?topic=automation-foundations&track=foundations",
+  "/learn/agentic?topic=how-agents-work",
+  "/learn/llm?topic=generative-ai-overview",
+  "/learn/certifications?topic=exam-plan&track=ct-ai-v2",
+]);
+
+export function learningTopicCanonicalPath(page: LearningTopicPage): string {
+  return DEFAULT_TOPIC_PATHS.has(page.path) ? page.route : page.path;
+}
+
 function single(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
@@ -160,7 +187,7 @@ function sectionUkrainianSeo(route: string): (LocalizedSeo & Readonly<{ path: st
 function ukrainianLearningSeo(route: string, searchParams: LearningSearchParams) {
   if (single(searchParams.lang) !== "uk") return undefined;
   const page = learningTopicPage(route, searchParams);
-  if (page) return page.uk ? { ...page.uk, path: page.path } : undefined;
+  if (page) return page.uk ? { ...page.uk, path: learningTopicCanonicalPath(page) } : undefined;
   return sectionUkrainianSeo(route);
 }
 
@@ -174,7 +201,7 @@ export function learningTopicMetadata(route: string, searchParams: LearningSearc
   // The canonical stays the language-neutral page: `lang` is a view switch, not a separate URL.
   if (uk) return createPageMetadata({ title: uk.title, description: uk.description, path: uk.path }, undefined, "uk_UA");
   const page = learningTopicPage(route, searchParams);
-  return page ? createPageMetadata({ title: page.title, description: page.description, path: page.path }) : {};
+  return page ? createPageMetadata({ title: page.title, description: page.description, path: learningTopicCanonicalPath(page) }) : {};
 }
 
 /** `generateMetadata` body for a learning route; an empty result keeps the section metadata from its layout. */

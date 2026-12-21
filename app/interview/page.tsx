@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import InterviewCatalogPreview from "../interview-catalog-preview";
 import JsonLd from "../json-ld";
 import {
   interviewQuestionBreadcrumbJsonLd,
@@ -27,7 +28,7 @@ export default async function InterviewPage({ searchParams }: InterviewPageProps
   return (
     <>
       {question ? <JsonLd data={interviewQuestionBreadcrumbJsonLd(question, "en")}/> : null}
-      <InterviewDomainPageClient/>
+      <InterviewDomainPageClient preview={!question ? <InterviewCatalogPreview path="/interview" description="Practical general QA interview questions on testing fundamentals, test design, defects, delivery, metrics, and quality engineering."/> : undefined}/>
     </>
   );
 }

@@ -177,7 +177,7 @@ html:is([data-design="new"], [data-design="technical"]) .kb-subnav {
   border-color: #e0e2e6;
 }
 
-html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav button {
+html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav :is(button, .kb-subnav-link) {
   border-radius: 4px;
   color: #545a67;
   font-size: 11.5px;
@@ -185,7 +185,7 @@ html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav button {
   padding: 7px 8px;
 }
 
-html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav button.active {
+html:is([data-design="new"], [data-design="technical"]) .kb-subnav nav :is(button, .kb-subnav-link).active {
   background: #edeef1;
   color: #262a32;
   font-weight: 650;
