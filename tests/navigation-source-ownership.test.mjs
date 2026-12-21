@@ -6,7 +6,6 @@ const TEST_DIRECTORY = new URL("./", import.meta.url);
 const SELF = "navigation-source-ownership.test.mjs";
 const allowedNavigationSourceContracts = [
   "auth-forwarding-ui.test.mjs",
-  "learning-path-advisor-render.test.mjs",
   "navigation-config.test.ts",
 ].sort();
 
