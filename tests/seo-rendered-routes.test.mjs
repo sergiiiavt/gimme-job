@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
@@ -77,6 +78,20 @@ test("sitemap.xml and robots.txt come from the canonical Next metadata routes", 
   assert.match(text, /Disallow: \/api\//);
   assert.match(text, /Sitemap: https:\/\/gimme-job\.com\/sitemap\.xml/);
   assert.doesNotMatch(text, /Disallow: \/workspace/);
+});
+
+test("Playwright Lab fixture documents remain usable but do not enter the search index", async () => {
+  const folder = new URL("../dist/client/playwright-lab/", import.meta.url);
+  const pages = (await readdir(folder)).filter((file) => file.endsWith(".html"));
+  assert.ok(pages.length >= 2);
+  const robots = await (await fetchRoute("/robots.txt")).text();
+  assert.doesNotMatch(robots, /Disallow: \/playwright-lab/);
+  const sitemap = await (await fetchRoute("/sitemap.xml")).text();
+  for (const file of pages) {
+    const html = await readFile(new URL(file, folder), "utf8");
+    assert.equal(robotsOf(html), "noindex, follow", file);
+    assert.doesNotMatch(sitemap, new RegExp(`/playwright-lab/${file}`));
+  }
 });
 
 test("plain-HTTP production requests redirect permanently to HTTPS", async () => {
