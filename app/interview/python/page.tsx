@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { INTERVIEW_HUB_PATH } from "@/content/interview/domain-routes";
-import InterviewCatalogPreview from "../../interview-catalog-preview";
+import InterviewCatalogPreview from "../../interview-catalog-preview-page";
 import JsonLd from "../../json-ld";
 import {
   interviewQuestionBreadcrumbJsonLd,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import InterviewCatalogPreview from "../interview-catalog-preview";
+import InterviewCatalogPreview from "../interview-catalog-preview-page";
 import JsonLd from "../json-ld";
 import {
   interviewQuestionBreadcrumbJsonLd,

@@ -14,7 +14,10 @@ export default function InterviewCatalogPreview({ path, description }: { path: s
         <Link prefetch={false} href="/interview/python">Python</Link>
         <Link prefetch={false} href={`/uk${path}`} hrefLang="uk" lang="uk">Українська версія</Link>
       </nav>
-      <ul>{questions.map((page) => <li key={page.id}><Link prefetch={false} href={page.englishPath}>{page.question}</Link></li>)}</ul>
+      <details>
+        <summary>Browse all {questions.length} question links</summary>
+        <ul>{questions.map((page) => <li key={page.id}><Link prefetch={false} href={page.englishPath}>{page.question}</Link></li>)}</ul>
+      </details>
     </section>
   );
 }

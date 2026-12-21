@@ -703,6 +703,8 @@ button.iq-star-icon:disabled { cursor: wait; opacity: .6; }
 .kb-subnav nav :is(button, .kb-subnav-link).active { background: #e0e4ec; color: #28334d; font-weight: 700; }
 .iq-catalog-preview { padding: 12px 0; }
 .iq-catalog-preview nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.iq-catalog-preview details { margin-top: 12px; }
+.iq-catalog-preview summary { cursor: pointer; }
 .iq-catalog-preview ul { padding-inline-start: 22px; }
 .iq-catalog-preview li { margin-block: 8px; overflow-wrap: anywhere; }
 .iq-catalog-preview a { text-decoration: underline; }
