@@ -163,12 +163,11 @@ test("keeps Python language topics and splits the broad Python AQA bucket", asyn
 });
 
 test("renders equal two-column domain buttons and logical topics underneath", async () => {
-  const [overlay, globals, catalog, pythonCatalog, qaPage, qaClient, pythonPage] = await Promise.all([
+  const [overlay, globals, catalog, pythonCatalog, qaClient, pythonPage] = await Promise.all([
     readText("app/interview-domain-switcher-overlay.tsx"),
     readText("app/globals.css"),
     readText("content/interview/catalog.ts"),
     readText("content/python-interview/catalog.ts"),
-    readText("app/interview/page.tsx"),
     readText("app/interview/interview-domain-page-client.tsx"),
     readText("app/interview/python/python-interview-page-client.tsx"),
   ]);
@@ -185,7 +184,7 @@ test("renders equal two-column domain buttons and logical topics underneath", as
   assert.match(overlay, /width: 100%;/);
   assert.doesNotMatch(overlay, /width: max-content;/);
   assert.doesNotMatch(overlay, /flex-wrap: wrap;/);
-  assert.match(qaPage, /<InterviewDomainPageClient\/>/);
+  // The public route and its question links are verified in seo-rendered-routes.test.mjs.
   assert.match(qaClient, /<InterviewDomainSwitcherOverlay\/>/);
   assert.match(pythonPage, /<InterviewDomainSwitcherOverlay\/>/);
 

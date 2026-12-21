@@ -278,6 +278,17 @@ test("English interview lists render a complete crawlable question preview in th
   }
 });
 
+test("unpublished sidebar topics remain buttons with accessible selection, not crawlable links", async () => {
+  const html = await (await fetchRoute("/learn/api?topic=graphql")).text();
+  const activeButton = html.match(/<button\b[^>]*aria-current="page"[^>]*aria-pressed="true"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  assert.ok(activeButton, "the selected placeholder declares both current and pressed states");
+  assert.match(activeButton, /GraphQL/);
+  assert.doesNotMatch(html, /<a\b[^>]*href="\/learn\/api\?topic=graphql"/);
+  const nonSelectedButton = html.match(/<button\b[^>]*aria-pressed="false"[^>]*>\s*<span>gRPC &amp; Protocol Buffers<\/span>/)?.[0];
+  assert.ok(nonSelectedButton, "unselected placeholder declares its inactive state");
+  assert.doesNotMatch(nonSelectedButton, /aria-current=/);
+});
+
 test("published learning topics are crawlable from the initial sidebar HTML", async () => {
   for (const [path, target] of [
     ["/learn/git", "/learn/git?topic=conflict-resolution"],

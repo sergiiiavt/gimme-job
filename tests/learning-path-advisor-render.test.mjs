@@ -337,10 +337,7 @@ test("accepts only allow-listed internal content links and keeps legacy sources 
 });
 
 test("uses ephemeral public scope, forwards language, and keeps generated UI free from HTML injection", async () => {
-  const [componentSource, sidebarSource] = await Promise.all([
-    readFile(new URL("../app/ai-assistant/learning-path-advisor.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/site-navigation.tsx", import.meta.url), "utf8"),
-  ]);
+  const componentSource = await readFile(new URL("../app/ai-assistant/learning-path-advisor.tsx", import.meta.url), "utf8");
 
   assert.match(componentSource, /fetch\("\/api\/ai\/learning-path"/);
   assert.match(componentSource, /"x-gimmejob-session-scope": "ephemeral"/);
@@ -352,6 +349,5 @@ test("uses ephemeral public scope, forwards language, and keeps generated UI fre
   assert.match(componentSource, /target="_blank"/);
   assert.doesNotMatch(componentSource, /ExecutionEvidence/);
   assert.doesNotMatch(componentSource, /dangerouslySetInnerHTML/);
-  assert.match(sidebarSource, /aria-current=\{activeSubsection === item\.id \? "page" : undefined\}/);
-  assert.match(sidebarSource, /aria-pressed=\{activeSubsection === item\.id\}/);
+  // The sidebar selection accessibility contract is exercised on the rendered routes.
 });
