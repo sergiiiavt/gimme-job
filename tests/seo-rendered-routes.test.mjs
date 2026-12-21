@@ -250,7 +250,10 @@ test("duplicate default topics keep their contents and canonicalize to section r
     assert.equal(canonicalOf(html), ORIGIN + root, alias);
     assert.equal(canonicalOf(rootHtml), ORIGIN + root, root);
     assert.ok(contentsLink(html)?.startsWith(`${alias}#`), alias);
-    assert.equal(contentsLink(html), contentsLink(rootHtml), `${alias} and ${root} open the same topic`);
+    assert.equal(new URL(contentsLink(html), ORIGIN).hash, new URL(contentsLink(rootHtml), ORIGIN).hash, `${alias} and ${root} open the same first section`);
+    const selectedTopic = (body) => body.match(/<a\b[^>]*class="kb-subnav-link active"[^>]*href="([^"]+)"/)?.[1];
+    assert.equal(selectedTopic(html), alias, `${alias} selects the default topic`);
+    assert.equal(selectedTopic(rootHtml), alias, `${root} selects the same topic`);
   }
 });
 
