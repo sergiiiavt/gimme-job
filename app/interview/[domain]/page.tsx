@@ -6,6 +6,7 @@ import {
   canonicalInterviewDomainPath,
   interviewDomainRouteBySlug,
 } from "@/content/interview/domain-routes";
+import InterviewCatalogPreview from "../../interview-catalog-preview-page";
 import JsonLd from "../../json-ld";
 import {
   interviewQuestionBreadcrumbJsonLd,
@@ -63,7 +64,7 @@ export default async function InterviewDomainPage({ params, searchParams }: Inte
   return (
     <>
       <JsonLd data={structuredData}/>
-      <InterviewDomainPageClient canonicalPath={route.path} domainSlug={route.slug}/>
+      <InterviewDomainPageClient canonicalPath={route.path} domainSlug={route.slug} preview={!question ? <InterviewCatalogPreview path={canonicalInterviewDomainPath(route)} description={route.description}/> : undefined}/>
     </>
   );
 }

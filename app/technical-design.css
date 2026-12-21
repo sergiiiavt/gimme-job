@@ -140,7 +140,7 @@ html[data-design="technical"] .kb-navigation .kb-sidebar .kb-nav-link.active .kb
 }
 
 html[data-design="technical"] .kb-navigation .kb-quick-reference-link.active,
-html[data-design="technical"] .kb-navigation .kb-subnav nav button.active {
+html[data-design="technical"] .kb-navigation .kb-subnav nav :is(button, .kb-subnav-link).active {
   background: var(--accent-soft) !important;
   color: var(--accent) !important;
 }

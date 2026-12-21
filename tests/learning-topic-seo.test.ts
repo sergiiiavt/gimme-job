@@ -7,7 +7,7 @@ registerTsx();
 registerLoader("./helpers/raw-markdown-loader.mjs", import.meta.url);
 
 const [
-  { learningDocumentLanguage, learningTopicMetadata, learningTopicPages },
+  { learningDocumentLanguage, learningTopicCanonicalPath, learningTopicMetadata, learningTopicPages },
   { default: sitemap },
   { default: learningRagSources, learningCatalogItems },
   { automationTrackOptions },
@@ -30,7 +30,7 @@ function pageAt(path: string) {
   return learningTopicPages().find((page) => page.path === path);
 }
 
-const llmTopic = catalogFor("llm-testing").find((item) => item.status === "published")!;
+const llmTopic = catalogFor("llm-testing").find((item) => item.status === "published" && item.id !== "generative-ai-overview" && item.markdownUk)!;
 const llmTopicPath = `/learn/llm?topic=${llmTopic.id}`;
 const desktopTrack = automationTrackOptions.find((option) => option.id === "real-projects")!;
 const desktopModule = desktopTrack.moduleIds.at(-1)!;
@@ -40,7 +40,7 @@ const apiPlaceholder = catalogFor("api-integration").find((item) => item.status 
 const sqlCard = catalogFor("sql-quick-reference")[0]!;
 const sqlModule = catalogFor("sql").at(-1)!;
 
-test("every learning topic page is a canonical topic link of its route", () => {
+test("every learning topic keeps a unique deep link to its route", () => {
   const pages = learningTopicPages();
   assert.ok(pages.length > 0);
   assert.equal(new Set(pages.map((page) => page.path)).size, pages.length, "one page per topic link");
@@ -101,12 +101,28 @@ test("legacy automation track aliases resolve to the canonical track", () => {
   assert.equal(metadata.alternates?.canonical, `/learn/automation?topic=${foundationsModule}&track=foundations`);
 });
 
-test("the sitemap lists every learning topic page exactly once", () => {
+test("the sitemap lists every canonical learning topic exactly once", () => {
   const urls = sitemap().map((entry) => entry.url);
   assert.equal(new Set(urls).size, urls.length, "no duplicate sitemap URLs");
   const listed = new Set(urls);
   for (const page of learningTopicPages()) {
-    assert.ok(listed.has(new URL(page.path, "https://gimme-job.com").toString()), `${page.path} is in the sitemap`);
+    const canonical = learningTopicCanonicalPath(page);
+    assert.ok(listed.has(new URL(canonical, "https://gimme-job.com").toString()), `${canonical} is in the sitemap`);
+    if (canonical !== page.path) {
+      assert.equal(canonical, page.route);
+      assert.ok(!listed.has(new URL(page.path, "https://gimme-job.com").toString()), `${page.path} is excluded as an alias`);
+      assert.equal(learningTopicMetadata(page.route, { topic: page.topic, track: page.track }).alternates?.canonical, canonical);
+    }
+  }
+});
+
+test("the default LLM topic retains its deep link but shares the root canonical", () => {
+  const path = "/learn/llm?topic=generative-ai-overview";
+  const page = pageAt(path);
+  assert.ok(page);
+  assert.equal(learningTopicCanonicalPath(page), "/learn/llm");
+  for (const lang of ["en", "uk"]) {
+    assert.equal(learningTopicMetadata(page.route, { topic: page.topic, lang }).alternates?.canonical, page.route);
   }
 });
 

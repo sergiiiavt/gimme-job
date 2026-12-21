@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
@@ -77,6 +78,20 @@ test("sitemap.xml and robots.txt come from the canonical Next metadata routes", 
   assert.match(text, /Disallow: \/api\//);
   assert.match(text, /Sitemap: https:\/\/gimme-job\.com\/sitemap\.xml/);
   assert.doesNotMatch(text, /Disallow: \/workspace/);
+});
+
+test("Playwright Lab fixture documents remain usable but do not enter the search index", async () => {
+  const folder = new URL("../dist/client/playwright-lab/", import.meta.url);
+  const pages = (await readdir(folder)).filter((file) => file.endsWith(".html"));
+  assert.ok(pages.length >= 2);
+  const robots = await (await fetchRoute("/robots.txt")).text();
+  assert.doesNotMatch(robots, /Disallow: \/playwright-lab/);
+  const sitemap = await (await fetchRoute("/sitemap.xml")).text();
+  for (const file of pages) {
+    const html = await readFile(new URL(file, folder), "utf8");
+    assert.equal(robotsOf(html), "noindex, follow", file);
+    assert.doesNotMatch(sitemap, new RegExp(`/playwright-lab/${file}`));
+  }
 });
 
 test("plain-HTTP production requests redirect permanently to HTTPS", async () => {
@@ -217,9 +232,88 @@ test("every learning topic in the sitemap renders that topic under its own canon
   }
 });
 
-test("English interview lists render their heading in the initial HTML", async () => {
-  const html = await (await fetchRoute("/interview/sql")).text();
-  assert.match(html, /<h1>SQL &amp; Databases interview questions<\/h1>/);
+test("duplicate default topics keep their contents and canonicalize to section roots", async () => {
+  const aliases = [
+    "/learn/qa-fundamentals?topic=qa-testing-fundamentals",
+    "/learn/git?topic=foundations",
+    "/learn/programming?topic=getting-started&track=python",
+    "/learn/testing-tools?topic=chrome-devtools",
+    "/learn/cloud-devops?topic=infrastructure-as-code",
+    "/learn/docker?topic=foundations",
+    "/learn/metrics-estimation?topic=measurement-foundations",
+    "/learn/performance?topic=foundations",
+    "/learn/api?topic=http-foundations",
+    "/learn/networking?topic=protocols-and-transports",
+    "/learn/data?topic=sql-foundations&track=sql",
+    "/learn/embedded?topic=foundations",
+    "/learn/observability?topic=observability-for-qa",
+    "/learn/automation?topic=automation-foundations&track=foundations",
+    "/learn/agentic?topic=how-agents-work",
+    "/learn/llm?topic=generative-ai-overview",
+    "/learn/certifications?topic=exam-plan&track=ct-ai-v2",
+  ];
+  const sitemap = (await (await fetchRoute("/sitemap.xml")).text()).replaceAll("&amp;", "&");
+  const contentsLink = (html) => html.match(/<a\b[^>]*aria-current="location"[^>]*>/)?.[0].match(/href="([^"]+)"/)?.[1];
+  for (const alias of aliases) {
+    const root = alias.split("?")[0];
+    assert.ok(sitemap.includes(`<loc>${ORIGIN}${root}</loc>`), root);
+    assert.ok(!sitemap.includes(`<loc>${ORIGIN}${alias}</loc>`), alias);
+    const response = await fetchRoute(alias);
+    assert.equal(response.status, 200, alias);
+    const html = (await response.text()).replaceAll("&amp;", "&");
+    const rootHtml = (await (await fetchRoute(root)).text()).replaceAll("&amp;", "&");
+    assert.equal(canonicalOf(html), ORIGIN + root, alias);
+    assert.equal(canonicalOf(rootHtml), ORIGIN + root, root);
+    assert.ok(contentsLink(html)?.startsWith(`${alias}#`), alias);
+    assert.equal(new URL(contentsLink(html), ORIGIN).hash, new URL(contentsLink(rootHtml), ORIGIN).hash, `${alias} and ${root} open the same first section`);
+    const selectedTopic = (body) => body.match(/<a\b[^>]*class="kb-subnav-link active"[^>]*href="([^"]+)"/)?.[1];
+    assert.equal(selectedTopic(html), alias, `${alias} selects the default topic`);
+    assert.equal(selectedTopic(rootHtml), alias, `${root} selects the same topic`);
+  }
+});
+
+test("English interview lists render a complete crawlable question preview in the initial HTML", async () => {
+  const sitemap = await (await fetchRoute("/sitemap.xml")).text();
+  const expected = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1].replaceAll("&amp;", "&")));
+  for (const path of ["/interview", "/interview/sql", "/interview/ai-llm", "/interview/python"]) {
+    const html = await (await fetchRoute(path)).text();
+    assert.match(html, /<h1>[^<]+(?:interview questions|interview knowledge base)<\/h1>/i, path);
+    const preview = html.match(/<section aria-label="Browse interview questions"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(preview, path);
+    const links = [...preview.matchAll(/href="([^"]+\?question=[^"]+)"/g)].map((match) => match[1]);
+    assert.ok(links.length > 0, `${path}: ${links.length} questions`);
+    assert.deepEqual(new Set(links), new Set(expected.filter((url) => url.pathname === path && url.searchParams.has("question")).map((url) => url.pathname + url.search)));
+    assert.equal(new Set(links).size, links.length);
+    assert.ok(links.every((link) => link.startsWith(`${path}?question=`)), path);
+    assert.ok(preview.includes(`href="/uk${path}"`));
+    assert.ok(preview.includes('href="/interview/automation"'));
+    const detail = await fetchRoute(links[0]);
+    assert.equal(detail.status, 200);
+    assert.equal(canonicalOf(await detail.text()), ORIGIN + links[0]);
+  }
+});
+
+test("unpublished sidebar topics remain buttons with accessible selection, not crawlable links", async () => {
+  const html = await (await fetchRoute("/learn/api?topic=graphql")).text();
+  const activeButton = html.match(/<button\b[^>]*aria-current="page"[^>]*aria-pressed="true"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  assert.ok(activeButton, "the selected placeholder declares both current and pressed states");
+  assert.match(activeButton, /GraphQL/);
+  assert.doesNotMatch(html, /<a\b[^>]*href="\/learn\/api\?topic=graphql"/);
+  const nonSelectedButton = html.match(/<button\b[^>]*aria-pressed="false"[^>]*>\s*<span>gRPC &amp; Protocol Buffers<\/span>/)?.[0];
+  assert.ok(nonSelectedButton, "unselected placeholder declares its inactive state");
+  assert.doesNotMatch(nonSelectedButton, /aria-current=/);
+});
+
+test("published learning topics are crawlable from the initial sidebar HTML", async () => {
+  for (const [path, target] of [
+    ["/learn/git", "/learn/git?topic=conflict-resolution"],
+    ["/learn/docker", "/learn/docker?topic=networking"],
+    ["/learn/programming?topic=getting-started&track=python", "/learn/programming?topic=getting-started&track=python"],
+  ]) {
+    const html = (await (await fetchRoute(path)).text()).replaceAll("&amp;", "&");
+    const links = [...html.matchAll(/<a\b[^>]*class="kb-subnav-link[^"]*"[^>]*href="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(links.includes(target), `${path} links to ${target}`);
+  }
 });
 
 // Node has no HTMLRewriter; this stand-in applies `<html>` attribute changes the way the Workers runtime does.
@@ -274,7 +368,7 @@ test("learning pages opened with ?lang=uk render in Ukrainian only when that vie
 
     for (const [path, canonicalPath] of [
       ["/learn/llm?lang=uk", "/learn/llm"],
-      ["/learn/llm?topic=generative-ai-overview&lang=uk", "/learn/llm?topic=generative-ai-overview"],
+      ["/learn/llm?topic=generative-ai-overview&lang=uk", "/learn/llm"],
       ["/learn/git?topic=conflict-resolution&lang=uk&utm_source=threads", "/learn/git?topic=conflict-resolution"],
     ]) {
       const english = await render(canonicalPath);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { interviewDomainRouteFromPathname } from "../content/interview/domain-routes.ts";
@@ -585,7 +585,7 @@ function secondarySwitcherFor(
   return undefined;
 }
 
-export default function PublicSite({ mode = "public" }: { mode?: SiteMode }) {
+export default function PublicSite({ mode = "public", interviewPreview }: { mode?: SiteMode; interviewPreview?: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [effectiveMode, setEffectiveMode] = useState<SiteMode>(mode);
@@ -757,6 +757,7 @@ export default function PublicSite({ mode = "public" }: { mode?: SiteMode }) {
             automationTrack={automationTrack}
             interviewCatalog={interviewCatalog}
             interviewCatalogError={interviewCatalogError}
+            interviewPreview={interviewPreview}
             mode={effectiveMode}
             onTopicChange={setSubsection}
             programmingTrack={programmingTrack}
@@ -786,8 +787,8 @@ function UnderConstructionPage({ copy, title }: { copy: string; title: string })
   );
 }
 
-// Server-rendered placeholder: keeps the page heading in the initial HTML while the catalog chunk loads.
-function InterviewCatalogLoadingState({ error, python = false }: Readonly<{ error: boolean; python?: boolean }>) {
+// Server-rendered preview is usable before JavaScript loads; the full catalog remains lazy-loaded.
+function InterviewCatalogLoadingState({ error, python = false, preview }: Readonly<{ error: boolean; python?: boolean; preview?: ReactNode }>) {
   const pathname = usePathname();
   const copy = python
     ? { heading: "Python interview knowledge base", loading: "Loading Python interview catalog…", unavailable: "Python interview catalog unavailable" }
@@ -801,17 +802,19 @@ function InterviewCatalogLoadingState({ error, python = false }: Readonly<{ erro
         <strong>{error ? copy.unavailable : copy.loading}</strong>
         <span>{error ? "Reload the page to try the separate catalog request again." : "The public catalog is loaded only when this section is opened."}</span>
       </div>
+      {preview}
     </div>
   );
 }
 
-function KnowledgeSection({ activeTopic, automationCurriculum, automationCurriculumError, automationTrack, interviewCatalog, interviewCatalogError, mode, onTopicChange, programmingTrack, pythonCurriculum, pythonCurriculumError, pythonInterviewCatalog, pythonInterviewCatalogError, section }: {
+function KnowledgeSection({ activeTopic, automationCurriculum, automationCurriculumError, automationTrack, interviewCatalog, interviewCatalogError, interviewPreview, mode, onTopicChange, programmingTrack, pythonCurriculum, pythonCurriculumError, pythonInterviewCatalog, pythonInterviewCatalogError, section }: {
   activeTopic: string;
   automationCurriculum: LearningCurriculum | null;
   automationCurriculumError: boolean;
   automationTrack: AutomationTrack;
   interviewCatalog: InterviewCatalog | null;
   interviewCatalogError: boolean;
+  interviewPreview?: ReactNode;
   mode: SiteMode;
   onTopicChange: (topic: string) => void;
   programmingTrack: ProgrammingTrack;
@@ -825,12 +828,12 @@ function KnowledgeSection({ activeTopic, automationCurriculum, automationCurricu
   if (section === "resume") return <ResumePage mode={mode}/>;
 
   if (section === "interview") {
-    if (!interviewCatalog) return <InterviewCatalogLoadingState error={interviewCatalogError}/>;
+    if (!interviewCatalog) return <InterviewCatalogLoadingState error={interviewCatalogError} preview={interviewPreview}/>;
     return <InterviewKnowledgeBase activeTopic={activeTopic} catalog={interviewCatalog} mode={mode} onTopicChange={onTopicChange}/>;
   }
 
   if (section === "python-interview") {
-    if (!pythonInterviewCatalog) return <InterviewCatalogLoadingState error={pythonInterviewCatalogError} python/>;
+    if (!pythonInterviewCatalog) return <InterviewCatalogLoadingState error={pythonInterviewCatalogError} preview={interviewPreview} python/>;
     return <InterviewKnowledgeBase activeTopic={activeTopic} catalog={pythonInterviewCatalog} mode={mode} onTopicChange={onTopicChange}/>;
   }
 

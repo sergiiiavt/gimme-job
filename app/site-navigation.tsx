@@ -70,6 +70,7 @@ interface SidebarProps {
   activeSubsection: string;
   hideSecondary?: boolean;
   onSelectSubsection: (subsection: string) => void;
+  subsectionHref?: (subsection: string) => string | undefined;
   quickReferenceActive?: boolean;
 }
 
@@ -410,7 +411,7 @@ function SidebarItemIcon({ id }: { id: NavigationItem["id"] }) {
   }
 }
 
-export function SiteSidebar({ activeExternalId, activeSection, activeSubsection, hideSecondary = false, mobileOpen, mode, onSelectSubsection, personalHref = "/vacancies", quickReferenceActive = false, secondaryEmptyState, secondaryItems, secondarySwitcher, secondaryTitle }: SidebarProps) {
+export function SiteSidebar({ activeExternalId, activeSection, activeSubsection, hideSecondary = false, mobileOpen, mode, onSelectSubsection, personalHref = "/vacancies", quickReferenceActive = false, secondaryEmptyState, secondaryItems, secondarySwitcher, secondaryTitle, subsectionHref }: SidebarProps) {
   const [canViewResume, setCanViewResume] = useState(false);
   useEffect(() => {
     let active = true;
@@ -531,19 +532,32 @@ export function SiteSidebar({ activeExternalId, activeSection, activeSubsection,
           </div>
         ) : (
           <nav aria-label={`${secondaryTitle} subsections`}>
-            {secondaryItems.map((item) => (
-              <button
-                aria-current={activeSubsection === item.id ? "page" : undefined}
-                aria-pressed={activeSubsection === item.id}
-                className={activeSubsection === item.id ? "active" : ""}
-                key={item.id}
-                onClick={() => onSelectSubsection(item.id)}
-                type="button"
-              >
+            {secondaryItems.map((item) => {
+              const active = activeSubsection === item.id;
+              const href = subsectionHref?.(item.id);
+              const content = <>
                 <span>{item.label}</span>
                 {item.status === "under-construction" ? <em className="kb-construction-badge">{item.statusLabel ?? "Under construction"}</em> : typeof item.count === "number" && <small>{item.count}</small>}
-              </button>
-            ))}
+              </>;
+              return href ? (
+                <a aria-current={active ? "page" : undefined}
+                  className={`kb-subnav-link${active ? " active" : ""}`}
+                  href={href} key={item.id}
+                  onClick={(event) => {
+                    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    onSelectSubsection(item.id);
+                  }}>
+                  {content}
+                </a>
+              ) : (
+                <button aria-current={active ? "page" : undefined}
+                  aria-pressed={active} className={active ? "active" : ""}
+                  key={item.id} onClick={() => onSelectSubsection(item.id)} type="button">
+                  {content}
+                </button>
+              );
+            })}
           </nav>
         )}
       </aside>}
