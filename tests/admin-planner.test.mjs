@@ -24,6 +24,7 @@ function database() {
   for (const migration of [
     "0022_private_social_planner.sql",
     "0023_planner_history.sql",
+    "0024_social_feed.sql",
   ])
     sqlite.exec(
       readFileSync(new URL("../drizzle/" + migration, import.meta.url), "utf8"),
@@ -445,7 +446,7 @@ test("deployed Worker artifact preserves owner-only admin HTML and APIs", async 
     ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
   };
   const ctx = { waitUntil() {}, passThroughOnException() {} };
-  for (const path of ["/admin", "/api/admin/planner"])
+  for (const path of ["/admin", "/api/admin/planner", "/api/admin/social"])
     assert.equal(
       (
         await worker.fetch(
@@ -467,7 +468,25 @@ test("deployed Worker artifact preserves owner-only admin HTML and APIs", async 
   );
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control"), /no-store/);
-  assert.match(await response.text(), /AI-планувальник/);
+  assert.match(await response.text(), /Соцмережі й задачі/);
+  const tasksTab = await worker.fetch(
+    new Request("https://gimmejob.example/admin?tab=tasks", {
+      headers: { cookie: "gimmejob_user_session=owner" },
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(tasksTab.status, 200);
+  assert.match(await tasksTab.text(), /aria-pressed="true"[^>]*>Задачі/);
+  const social = await worker.fetch(
+    new Request("https://gimmejob.example/api/admin/social", {
+      headers: { cookie: "gimmejob_user_session=owner" },
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(social.status, 200);
+  assert.deepEqual((await social.json()).posts, []);
   const list = await worker.fetch(
     new Request("https://gimmejob.example/api/admin/planner", {
       headers: { cookie: "gimmejob_user_session=owner" },

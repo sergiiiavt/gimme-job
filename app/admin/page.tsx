@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Planner from "./planner";
+import AdminPageClient from "./admin-page-client";
 import "./planner.css";
+import "./social-feed.css";
 export const metadata: Metadata = {
-  title: "AI-планувальник · GimmeJob",
+  title: "Соцмережі й задачі · GimmeJob",
   robots: { index: false, follow: false },
 };
-export default function AdminPage() {
-  return <Planner />;
+export default async function AdminPage({ searchParams }: Readonly<{ searchParams: Promise<{ tab?: string | string[] }> }>) {
+  const { tab } = await searchParams;
+  return <AdminPageClient initialTab={tab === "tasks" ? "tasks" : "feed"} />;
 }
