@@ -7,6 +7,7 @@ import {
   dayMarks,
   feedDays,
   feedSummary,
+  HISTORY_DAYS,
   kyivDay,
   latestFetch,
   mediaLayout,
@@ -17,6 +18,7 @@ import {
   settingLabels,
   socialChannelLabels,
   socialChannels,
+  withPublished,
   type SettingKey,
   type SocialChannel,
   type SocialComment,
@@ -82,6 +84,11 @@ function collectOutcome(outcome: { ok?: boolean; posts?: number; error?: string;
 }
 const weekday = new Intl.DateTimeFormat("uk-UA", { weekday: "short", timeZone: "UTC" });
 
+async function loadFeed(): Promise<FeedData> {
+  const data = (await api("")) as unknown as FeedData;
+  return { ...data, posts: withPublished(data.posts, data.metrics) };
+}
+
 function useFeed() {
   const [data, setData] = useState<FeedData | null>(null);
   const [error, setError] = useState("");
@@ -90,12 +97,12 @@ function useFeed() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   async function reload() {
-    setData((await api("")) as unknown as FeedData);
+    setData(await loadFeed());
   }
   useEffect(() => {
     let active = true;
-    api("")
-      .then((d) => active && setData(d as unknown as FeedData))
+    loadFeed()
+      .then((d) => active && setData(d))
       .catch((e) => active && setError(e.message));
     return () => {
       active = false;
@@ -448,8 +455,7 @@ function Editor({ feed }: Readonly<{ feed: Feed }>) {
                     const files = [...(e.target.files ?? [])];
                     void feed.run(async () => {
                       let position = all.length;
-                      for (const file of files)
-                      {
+                      for (const file of files) {
                         const target = channel ? "&channel=" + channel : "";
                         await api(`posts/${draft.id}/media?position=${position++}${target}`, "POST", await shrink(file));
                       }
@@ -513,8 +519,13 @@ function SettingsPanel({ feed }: Readonly<{ feed: Feed }>) {
             className="sf-row"
             onSubmit={(e) => {
               e.preventDefault();
+              const value = (values[key] ?? "").trim();
+              if (!value) {
+                feed.setError("Встав ключ, щоб зберегти.");
+                return;
+              }
               void feed.run(async () => {
-                await api("settings", "PUT", { key, value: (values[key] ?? "").trim() });
+                await api("settings", "PUT", { key, value });
                 setValues({ ...values, [key]: "" });
                 await feed.reload();
                 return "Збережено.";
@@ -527,13 +538,30 @@ function SettingsPanel({ feed }: Readonly<{ feed: Feed }>) {
                 type="password"
                 autoComplete="off"
                 value={values[key] ?? ""}
-                placeholder={settings.keys[key].set ? "новий, щоб замінити; порожнє поле видалить" : ""}
+                placeholder={settings.keys[key].set ? "новий, щоб замінити" : ""}
                 onChange={(e) => setValues({ ...values, [key]: e.target.value })}
               />
             </label>
             <button type="submit" disabled={feed.busy}>
               Зберегти
             </button>
+            {settings.keys[key].set && (
+              <button
+                type="button"
+                className="sf-danger"
+                disabled={feed.busy}
+                onClick={() => {
+                  if (!window.confirm(`Видалити ${settingLabels[key]}?`)) return;
+                  void feed.run(async () => {
+                    await api("settings", "PUT", { key, value: "" });
+                    await feed.reload();
+                    return "Ключ видалено.";
+                  });
+                }}
+              >
+                Видалити
+              </button>
+            )}
             {status && (
               <span className={status.ok ? "sf-ok" : "sf-bad"}>
                 {status.ok ? `ок, ${status.posts ?? 0} постів` : status.error} · {timeLabel(status.at)}
@@ -581,7 +609,9 @@ export default function SocialFeed() {
   const feed = useFeed();
   const { data } = feed;
   const today = kyivDay(new Date().toISOString());
-  const days = useMemo(() => (data ? feedDays(data.posts, today) : []), [data, today]);
+  const [history, setHistory] = useState(HISTORY_DAYS);
+  const days = useMemo(() => (data ? feedDays(data.posts, today, 14, history) : []), [data, today, history]);
+  const hasEarlier = Boolean(data && days[0] && data.posts.some((p) => p.day < days[0].day));
   const [active, setActive] = useState(today);
   const scrolled = useRef(false);
   useEffect(() => {
@@ -656,6 +686,11 @@ export default function SocialFeed() {
       <div className="sf-layout">
         <DayNav days={days} today={today} active={active} />
         <div className="sf-feed">
+          {hasEarlier && (
+            <button type="button" onClick={() => setHistory(history + HISTORY_DAYS)}>
+              Показати раніші дні
+            </button>
+          )}
           {days.map(({ day, posts }) => (
             <section key={day} id={`sf-${day}`} className={day === today ? "sf-day sf-day-today" : "sf-day"} aria-labelledby={`sf-h-${day}`}>
               <h2 id={`sf-h-${day}`}>{dayLabel(day, today)}</h2>

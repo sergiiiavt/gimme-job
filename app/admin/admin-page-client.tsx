@@ -4,14 +4,10 @@ import Planner from "./planner";
 import SocialFeed from "./social-feed-page-client";
 
 type Tab = "feed" | "tasks";
-function tabFromUrl(): Tab {
-  if (typeof window === "undefined") return "feed";
-  return new URLSearchParams(window.location.search).get("tab") === "tasks" ? "tasks" : "feed";
-}
 
 /** /admin opens on the social feed; the general task planner stays one tab away at ?tab=tasks. */
-export default function AdminPageClient() {
-  const [tab, setTab] = useState<Tab>(tabFromUrl);
+export default function AdminPageClient({ initialTab = "feed" }: Readonly<{ initialTab?: Tab }>) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   function choose(next: Tab) {
     setTab(next);
     const url = new URL(window.location.href);

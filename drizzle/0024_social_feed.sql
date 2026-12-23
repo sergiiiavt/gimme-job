@@ -1,6 +1,7 @@
 CREATE TABLE admin_social_posts (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id),
-  day TEXT NOT NULL, data TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL
+  day TEXT NOT NULL, data TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL,
+  collected_at TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX admin_social_posts_day ON admin_social_posts(user_id,day);
 CREATE TABLE admin_social_media (

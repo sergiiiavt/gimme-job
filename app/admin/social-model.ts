@@ -166,10 +166,16 @@ export function kyivDay(iso: string): string {
 }
 
 export type FeedDay = { day: string; posts: SocialPost[] };
-/** Every Kyiv day from two weeks back (or the first post) to two weeks ahead (or the last post). */
-export function feedDays(posts: SocialPost[], today: string, padding = 14): FeedDay[] {
+export const HISTORY_DAYS = 30;
+/**
+ * Every Kyiv day from two weeks back (or the first post, at most `history` days back) to two weeks
+ * ahead (or the last post). The history limit keeps the feed from growing with every month of posts.
+ */
+export function feedDays(posts: SocialPost[], today: string, padding = 14, history = HISTORY_DAYS): FeedDay[] {
+  const oldest = addDays(today, -history);
   const days = posts.map((p) => p.day).sort((a, b) => a.localeCompare(b));
   let day = days[0] && days[0] < addDays(today, -padding) ? days[0] : addDays(today, -padding);
+  if (day < oldest) day = oldest;
   const lastPost = days.at(-1);
   const last = lastPost && lastPost > addDays(today, padding) ? lastPost : addDays(today, padding);
   const result: FeedDay[] = [];
@@ -205,6 +211,19 @@ export function metricParts(metrics: SocialMetrics | undefined): string[] {
   return metricKeys
     .filter((key) => typeof metrics[key] === "number")
     .map((key) => `${compactCount(metrics[key] as number)} ${metricLabels[key]}`);
+}
+
+/** A post with numbers from a network is out there, whatever state was saved when it was planned. */
+export function withPublished(posts: SocialPost[], metrics: SocialMetrics[]): SocialPost[] {
+  const seen = new Set(metrics.map((m) => `${m.postId} ${m.channel}`));
+  return posts.map((post) => {
+    const channels = { ...post.channels };
+    for (const channel of socialChannels) {
+      const content = channels[channel];
+      if (content && seen.has(`${post.id} ${channel}`)) channels[channel] = { ...content, state: "published" };
+    }
+    return { ...post, channels };
+  });
 }
 
 export type DayMark = "published" | "scheduled" | "todo" | "skipped" | "none";

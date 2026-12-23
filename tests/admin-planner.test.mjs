@@ -469,6 +469,15 @@ test("deployed Worker artifact preserves owner-only admin HTML and APIs", async 
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control"), /no-store/);
   assert.match(await response.text(), /Соцмережі й задачі/);
+  const tasksTab = await worker.fetch(
+    new Request("https://gimmejob.example/admin?tab=tasks", {
+      headers: { cookie: "gimmejob_user_session=owner" },
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(tasksTab.status, 200);
+  assert.match(await tasksTab.text(), /aria-pressed="true"[^>]*>Задачі/);
   const social = await worker.fetch(
     new Request("https://gimmejob.example/api/admin/social", {
       headers: { cookie: "gimmejob_user_session=owner" },

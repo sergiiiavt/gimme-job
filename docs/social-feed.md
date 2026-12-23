@@ -31,9 +31,11 @@ Video files are not stored; the feed shows the cover and slides and links to the
 ## Collector
 
 `worker/social-collector.ts` runs from the hourly cron for up to six posts per run (published in the
-last 30 days, least recently collected first), so one run stays within the Workers subrequest limit.
+last 30 days, least recently checked first by `collected_at`), so one run stays within the Workers
+subrequest limit. A failing request for one post is reported in the network's status and does not stop
+the others; numbers missing from a report keep their last known values.
 A network without a key is skipped. It matches a post to a network item by the saved post link,
-otherwise by the item published on the same Kyiv day.
+otherwise by the item published on the same Kyiv day closest to the planned time.
 
 - YouTube Data API v3 with an API key: uploads playlist, `videos.statistics`, `commentThreads`.
 - Threads Graph API v1.0 with a long-lived user token: `/me/threads`, `/<id>/insights`, `/<id>/replies`.

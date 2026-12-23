@@ -1,16 +1,17 @@
 import {
   kyivDay,
+  publishedAt,
   OWN_HANDLE,
   YOUTUBE_CHANNEL_ID,
   youtubeVideoId,
   type SocialChannel,
 } from "../app/admin/social-model.ts";
-import { addDays } from "../app/admin/planner-model.ts";
+import { addDays, kyivDateTime } from "../app/admin/planner-model.ts";
 import { storeMetrics, str } from "./social-store.ts";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 type Options = { fetch: FetchLike; now: Date };
-type PostRow = { id: string; day: string; data: string; fetchedAt: string };
+type PostRow = { id: string; day: string; data: string };
 type Found = { externalId: string; permalink: string; timestamp: string };
 type Report = Record<string, unknown>;
 type Collected = Report & { commentList: Report[] };
@@ -49,8 +50,8 @@ export function insightValues(data: Record<string, unknown>): Record<string, num
   }
   return values;
 }
-/** Picks the network item for a post: its saved link first, otherwise the item published that Kyiv day. */
-export function matchItem(items: Found[], day: string, permalink: string): Found | undefined {
+/** Picks the network item for a post: its saved link first, otherwise the item of that Kyiv day closest to the planned time. */
+export function matchItem(items: Found[], day: string, time: string, permalink: string): Found | undefined {
   const clean = (url: string) => {
     try {
       const parsed = new URL(url);
@@ -63,48 +64,73 @@ export function matchItem(items: Found[], day: string, permalink: string): Found
     const exact = items.find((i) => clean(i.permalink) === clean(permalink));
     if (exact) return exact;
   }
-  return items.find((i) => i.timestamp && kyivDay(i.timestamp) === day);
+  const planned = Date.parse(publishedAt({ day, time }));
+  const distance = (item: Found) => Math.abs(Date.parse(item.timestamp) - planned);
+  const sameDay = items.filter((i) => i.timestamp && kyivDay(i.timestamp) === day);
+  sameDay.sort((a, b) => distance(a) - distance(b));
+  return sameDay[0];
 }
-function savedLink(post: PostRow, channel: SocialChannel): string {
-  const data = JSON.parse(post.data) as { channels?: Record<string, { url?: string }> };
-  return data.channels?.[channel]?.url ?? "";
+function planned(post: PostRow, channel: SocialChannel): { time: string; link: string; used: boolean } {
+  const data = JSON.parse(post.data) as { time?: string; channels?: Record<string, { url?: string }> };
+  const content = data.channels?.[channel];
+  return { time: data.time ?? "19:00", link: content?.url ?? "", used: Boolean(content) };
+}
+function findItem(items: Found[], post: PostRow, channel: SocialChannel): Found | undefined {
+  const { time, link, used } = planned(post, channel);
+  return used ? matchItem(items, post.day, time, link) : undefined;
+}
+/** Fits a network comment into the stored limits instead of failing the whole run. */
+function comment(id: unknown, author: unknown, text: unknown, postedAt: unknown): Report {
+  return { id: str(id), author: str(author).slice(0, 200), text: str(text).slice(0, 3000), postedAt: str(postedAt) };
+}
+/** Runs one per-post request; a failure is reported but does not stop the other posts. */
+async function attempt<T>(errors: string[], request: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await request();
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : "Помилка.");
+    return undefined;
+  }
 }
 
-async function threadsReports(fetcher: FetchLike, token: string, posts: PostRow[]) {
+async function threadsReports(fetcher: FetchLike, token: string, posts: PostRow[], errors: string[]) {
   const auth = `access_token=${encodeURIComponent(token)}`;
   const feed = await getJson(fetcher, `${THREADS}/me/threads?fields=id,permalink,timestamp&limit=100&${auth}`);
   const items = list(feed).map((i) => ({ externalId: str(i.id), permalink: str(i.permalink), timestamp: str(i.timestamp) }));
   const reports = new Map<string, Collected>();
   for (const post of posts) {
-    const item = matchItem(items, post.day, savedLink(post, "threads"));
+    const item = findItem(items, post, "threads");
     if (!item) continue;
-    const insights = insightValues(
-      await getJson(fetcher, `${THREADS}/${item.externalId}/insights?metric=views,likes,replies,reposts,quotes,shares&${auth}`),
+    const insightData = await attempt(errors, () =>
+      getJson(fetcher, `${THREADS}/${item.externalId}/insights?metric=views,likes,replies,reposts,quotes,shares&${auth}`),
     );
-    const replies = await getJson(fetcher, `${THREADS}/${item.externalId}/replies?fields=id,text,username,timestamp&${auth}`);
+    const insights = insightValues(insightData ?? {});
+    const replies = await attempt(errors, () =>
+      getJson(fetcher, `${THREADS}/${item.externalId}/replies?fields=id,text,username,timestamp&${auth}`),
+    );
     reports.set(post.id, {
       channel: "threads",
       permalink: item.permalink,
       views: insights.views,
       likes: insights.likes,
       comments: insights.replies,
-      reposts: (insights.reposts ?? 0) + (insights.quotes ?? 0),
+      reposts: insights.reposts === undefined ? undefined : insights.reposts + (insights.quotes ?? 0),
       shares: insights.shares,
-      commentList: list(replies)
-        .filter((r) => r.username !== OWN_HANDLE && typeof r.text === "string" && r.text)
-        .map((r) => ({ id: str(r.id), author: str(r.username), text: str(r.text), postedAt: str(r.timestamp) })),
+      commentList: list(replies ?? {})
+        .filter((r) => r.username !== OWN_HANDLE && str(r.text).trim())
+        .map((r) => comment(r.id, r.username, r.text, r.timestamp)),
     });
   }
   return reports;
 }
-async function instagramReports(fetcher: FetchLike, token: string, posts: PostRow[]) {
+async function instagramReports(fetcher: FetchLike, token: string, posts: PostRow[], errors: string[]) {
   const auth = `access_token=${encodeURIComponent(token)}`;
   const feed = await getJson(fetcher, `${INSTAGRAM}/me/media?fields=id,permalink,timestamp,like_count,comments_count&limit=100&${auth}`);
   const raw = list(feed);
   const items = raw.map((i) => ({ externalId: str(i.id), permalink: str(i.permalink), timestamp: str(i.timestamp) }));
   const reports = new Map<string, Collected>();
   for (const post of posts) {
-    const item = matchItem(items, post.day, savedLink(post, "instagram"));
+    const item = findItem(items, post, "instagram");
     if (!item) continue;
     const media = raw.find((i) => str(i.id) === item.externalId) ?? {};
     let insights: Record<string, number> = {};
@@ -113,7 +139,9 @@ async function instagramReports(fetcher: FetchLike, token: string, posts: PostRo
     } catch {
       // Insights can be unavailable for fresh or album media; the public counts below still apply.
     }
-    const comments = await getJson(fetcher, `${INSTAGRAM}/${item.externalId}/comments?fields=id,text,username,timestamp&${auth}`);
+    const comments = await attempt(errors, () =>
+      getJson(fetcher, `${INSTAGRAM}/${item.externalId}/comments?fields=id,text,username,timestamp&${auth}`),
+    );
     reports.set(post.id, {
       channel: "instagram",
       permalink: item.permalink,
@@ -122,14 +150,14 @@ async function instagramReports(fetcher: FetchLike, token: string, posts: PostRo
       comments: insights.comments ?? count(media.comments_count),
       shares: insights.shares,
       saves: insights.saved,
-      commentList: list(comments)
-        .filter((c) => c.username !== OWN_HANDLE && typeof c.text === "string" && c.text)
-        .map((c) => ({ id: str(c.id), author: str(c.username), text: str(c.text), postedAt: str(c.timestamp) })),
+      commentList: list(comments ?? {})
+        .filter((c) => c.username !== OWN_HANDLE && str(c.text).trim())
+        .map((c) => comment(c.id, c.username, c.text, c.timestamp)),
     });
   }
   return reports;
 }
-async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[]) {
+async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[], errors: string[]) {
   const auth = `key=${encodeURIComponent(key)}`;
   const uploads = `UU${YOUTUBE_CHANNEL_ID.slice(2)}`;
   const feed = await getJson(fetcher, `${YOUTUBE}/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}&${auth}`);
@@ -140,9 +168,9 @@ async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[])
   });
   const matched = new Map<string, Found>();
   for (const post of posts) {
-    const link = savedLink(post, "youtube");
+    const { link } = planned(post, "youtube");
     const byLink = youtubeVideoId(link);
-    const item = byLink ? { externalId: byLink, permalink: link, timestamp: "" } : matchItem(items, post.day, "");
+    const item = byLink ? { externalId: byLink, permalink: link, timestamp: "" } : findItem(items, post, "youtube");
     if (item) matched.set(post.id, item);
   }
   const reports = new Map<string, Collected>();
@@ -150,13 +178,14 @@ async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[])
   const ids = [...new Set([...matched.values()].map((m) => m.externalId))].join(",");
   const stats = list(await getJson(fetcher, `${YOUTUBE}/videos?part=statistics&id=${ids}&${auth}`), "items");
   for (const [postId, item] of matched) {
-    const s = (stats.find((v) => v.id === item.externalId)?.statistics ?? {}) as Record<string, unknown>;
+    const s = stats.find((v) => v.id === item.externalId)?.statistics as Record<string, unknown> | undefined;
+    if (!s) continue;
     let threads: Record<string, unknown>[] = [];
     if (count(s.commentCount)) {
-      threads = list(
-        await getJson(fetcher, `${YOUTUBE}/commentThreads?part=snippet&maxResults=20&order=time&videoId=${item.externalId}&${auth}`),
-        "items",
+      const found = await attempt(errors, () =>
+        getJson(fetcher, `${YOUTUBE}/commentThreads?part=snippet&maxResults=20&order=time&videoId=${item.externalId}&${auth}`),
       );
+      threads = list(found ?? {}, "items");
     }
     reports.set(postId, {
       channel: "youtube",
@@ -164,15 +193,12 @@ async function youtubeReports(fetcher: FetchLike, key: string, posts: PostRow[])
       views: count(s.viewCount),
       likes: count(s.likeCount),
       comments: count(s.commentCount),
-      commentList: threads.map((t) => {
+      commentList: threads.flatMap((t) => {
         const top = ((t.snippet as Record<string, unknown>)?.topLevelComment ?? {}) as Record<string, unknown>;
         const snippet = (top.snippet ?? {}) as Record<string, unknown>;
-        return {
-          id: str(t.id),
-          author: str(snippet.authorDisplayName),
-          text: str(snippet.textOriginal ?? snippet.textDisplay),
-          postedAt: str(snippet.publishedAt),
-        };
+        const text = str(snippet.textOriginal ?? snippet.textDisplay);
+        const own = str(snippet.authorDisplayName).replace(/^@/, "") === OWN_HANDLE;
+        return own || !text.trim() ? [] : [comment(t.id, snippet.authorDisplayName, text, snippet.publishedAt)];
       }),
     });
   }
@@ -219,7 +245,8 @@ async function freshToken(db: D1Database, userId: string, key: string, refreshUr
 export type CollectResult = Record<SocialChannel, { ok: boolean; posts: number; error?: string } | { skipped: true }>;
 
 /**
- * Refreshes numbers and comments for the published posts that were updated longest ago.
+ * Refreshes numbers and comments for the published posts that were checked longest ago. Every checked post
+ * moves to the end of the queue, found on the networks or not, so missing posts never block the rest.
  * Networks without a configured token are skipped.
  */
 export async function collectSocial(
@@ -228,41 +255,42 @@ export async function collectSocial(
   options: Options,
   store?: (postId: string, input: Record<string, unknown>) => Promise<void>,
 ): Promise<CollectResult> {
-  const today = kyivDay(options.now.toISOString());
+  const [today, time] = kyivDateTime(options.now.toISOString()).split("T");
   const rows = await db
     .prepare(
-      `SELECT p.id,p.day,p.data,COALESCE(MIN(m.fetched_at),'') AS fetchedAt FROM admin_social_posts p
-       LEFT JOIN admin_social_metrics m ON m.post_id = p.id AND m.source = 'api'
-       WHERE p.user_id = ? AND p.day >= ? AND p.day <= ? GROUP BY p.id ORDER BY fetchedAt, p.day DESC LIMIT ?`,
+      `SELECT id,day,data FROM admin_social_posts
+       WHERE user_id = ? AND day >= ? AND (day < ? OR (day = ? AND json_extract(data,'$.time') <= ?))
+       ORDER BY collected_at, day DESC LIMIT ?`,
     )
-    .bind(userId, addDays(today, -WINDOW_DAYS), today, BATCH)
+    .bind(userId, addDays(today, -WINDOW_DAYS), today, today, time, BATCH)
     .all<PostRow>();
   const posts = rows.results;
   const save = store ?? ((postId: string, input: Record<string, unknown>) => storeMetrics(db, userId, postId, input, "api"));
-  const sources: Record<SocialChannel, () => Promise<Map<string, Collected> | null>> = {
-    threads: async () => {
+  const sources: Record<SocialChannel, (errors: string[]) => Promise<Map<string, Collected> | null>> = {
+    threads: async (errors) => {
       const token = await freshToken(db, userId, "threads_token", `${THREADS.replace("/v1.0", "")}/refresh_access_token?grant_type=th_refresh_token`, options);
-      return token ? threadsReports(options.fetch, token, posts) : null;
+      return token ? threadsReports(options.fetch, token, posts, errors) : null;
     },
-    instagram: async () => {
+    instagram: async (errors) => {
       const token = await freshToken(db, userId, "instagram_token", "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token", options);
-      return token ? instagramReports(options.fetch, token, posts) : null;
+      return token ? instagramReports(options.fetch, token, posts, errors) : null;
     },
-    youtube: async () => {
+    youtube: async (errors) => {
       const key = (await setting(db, userId, "youtube_api_key"))?.value ?? "";
-      return key ? youtubeReports(options.fetch, key, posts) : null;
+      return key ? youtubeReports(options.fetch, key, posts, errors) : null;
     },
   };
   const result = {} as CollectResult;
   for (const channel of Object.keys(sources) as SocialChannel[]) {
+    const errors: string[] = [];
     try {
-      const reports = posts.length ? await sources[channel]() : null;
+      const reports = posts.length ? await sources[channel](errors) : null;
       if (!reports) {
         result[channel] = { skipped: true };
         continue;
       }
       for (const [postId, report] of reports) await save(postId, metricsInput(report));
-      result[channel] = { ok: true, posts: reports.size };
+      result[channel] = { ok: !errors.length, posts: reports.size, ...(errors.length ? { error: errors[0].slice(0, 300) } : {}) };
     } catch (error) {
       result[channel] = { ok: false, posts: 0, error: error instanceof Error ? error.message.slice(0, 300) : "Помилка." };
     }
@@ -270,6 +298,12 @@ export async function collectSocial(
     if (!("skipped" in outcome))
       await putSetting(db, userId, `status_${channel}`, JSON.stringify({ ok: outcome.ok, at: options.now.toISOString(), posts: outcome.posts, ...(outcome.error ? { error: outcome.error } : {}) }));
   }
+  if (Object.values(result).some((outcome) => !("skipped" in outcome)))
+    for (const post of posts)
+      await db
+        .prepare("UPDATE admin_social_posts SET collected_at = ? WHERE id = ? AND user_id = ?")
+        .bind(options.now.toISOString(), post.id, userId)
+        .run();
   return result;
 }
 

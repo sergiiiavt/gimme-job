@@ -7,7 +7,10 @@ export function str(value: unknown): string {
   return "";
 }
 
-/** Lets an agent that read the numbers from a network report them; the cron collector writes the same rows. */
+/**
+ * Lets an agent that read the numbers from a network report them; the cron collector writes the same rows.
+ * A report without some numbers keeps the last known ones.
+ */
 export async function storeMetrics(
   db: D1Database,
   userId: string,
@@ -21,7 +24,7 @@ export async function storeMetrics(
     db
       .prepare(
         `INSERT INTO admin_social_metrics (post_id,user_id,channel,data,source,fetched_at) VALUES (?,?,?,?,?,?)
-         ON CONFLICT(post_id,channel) DO UPDATE SET data = excluded.data,source = excluded.source,fetched_at = excluded.fetched_at`,
+         ON CONFLICT(post_id,channel) DO UPDATE SET data = json_patch(data,excluded.data),source = excluded.source,fetched_at = excluded.fetched_at`,
       )
       .bind(postId, userId, channel, JSON.stringify({ ...values, ...(permalink ? { permalink } : {}) }), source, now),
     ...comments.map((c) =>

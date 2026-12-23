@@ -14,6 +14,7 @@ import {
   publishedAt,
   validateMetrics,
   validatePost,
+  withPublished,
   youtubeVideoId,
 } from "../app/admin/social-model.ts";
 
@@ -155,6 +156,12 @@ test("feed model lays out days, merges shared media and summarises what needs at
   assert.equal(days.at(-1).day, "2026-12-22");
   assert.equal(days.find((d) => d.day === "2026-12-21").posts[0].id, "b");
   assert.deepEqual(dayMarks(posts.slice(0, 1)), { instagram: "scheduled", threads: "scheduled", youtube: "published" });
+  const older = feedDays([{ ...posts[0], day: "2026-09-01" }], "2026-12-20");
+  assert.equal(older[0].day, "2026-11-20", "old posts do not stretch the feed without limit");
+  assert.equal(feedDays([{ ...posts[0], day: "2026-09-01" }], "2026-12-20", 14, 200)[0].day, "2026-09-01");
+  const live = withPublished(posts, [{ postId: "a", channel: "threads", source: "api", fetchedAt: "" }]);
+  assert.equal(live[0].channels.threads.state, "published", "numbers from a network mean the post is out");
+  assert.equal(live[0].channels.instagram.state, "scheduled");
   assert.deepEqual(dayMarks([]), { instagram: "none", threads: "none", youtube: "none" });
   const summary = feedSummary(posts, "2026-12-20");
   assert.equal(summary.changes, 1);
@@ -213,9 +220,15 @@ test("collector parses Graph insights and matches network items by link or Kyiv 
     { externalId: "1", permalink: "https://www.threads.com/@gimmejob_qa/post/AAA", timestamp: "2026-12-15T17:00:00+0000" },
     { externalId: "2", permalink: "https://www.threads.com/@gimmejob_qa/post/BBB", timestamp: "2026-12-16T17:00:00+0000" },
   ];
-  assert.equal(matchItem(items, "2026-12-16", "https://www.threads.com/@gimmejob_qa/post/AAA/?x=1").externalId, "1");
-  assert.equal(matchItem(items, "2026-12-16", "").externalId, "2");
-  assert.equal(matchItem(items, "2026-12-20", ""), undefined);
+  assert.equal(matchItem(items, "2026-12-16", "19:00", "https://www.threads.com/@gimmejob_qa/post/AAA/?x=1").externalId, "1");
+  assert.equal(matchItem(items, "2026-12-16", "19:00", "").externalId, "2");
+  assert.equal(matchItem(items, "2026-12-20", "19:00", ""), undefined);
+  const twoThatDay = [
+    { externalId: "late", permalink: "https://y/1", timestamp: "2026-11-29T17:00:00Z" },
+    { externalId: "early", permalink: "https://y/2", timestamp: "2026-11-29T11:00:00Z" },
+  ];
+  assert.equal(matchItem(twoThatDay, "2026-11-29", "13:00", "").externalId, "early");
+  assert.equal(matchItem(twoThatDay, "2026-11-29", "19:00", "").externalId, "late");
 });
 
 function fakeNetworks(calls) {
@@ -298,4 +311,35 @@ test("collector reports a failing network without stopping the others, and skips
   }
   assert.equal(await runSocialCollection(undefined, failing), null);
   assert.ok(await runSocialCollection(db, failing));
+});
+
+test("collector rotates through posts, keeps old numbers on partial failures and survives oversized comments", async () => {
+  const { db, sqlite } = database();
+  const call = (path, method, body) => handleAdminSocial(request(path, method, body), db, "owner");
+  const now = new Date("2026-12-20T10:00:00Z");
+  const ids = {};
+  for (const day of ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-20"]) {
+    const channels = { threads: { state: "scheduled", text: "t", url: "" } };
+    ids[day] = (await (await call("posts", "POST", { ...post, day, channels })).json()).id;
+  }
+  await call("settings", "PUT", { key: "threads_token", value: "t" });
+  await call("posts/" + ids["2026-12-10"] + "/metrics", "PUT", { channel: "threads", views: 100, likes: 3 });
+  const network = async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith("/me/threads"))
+      return Response.json({ data: [{ id: "old", permalink: "https://www.threads.com/p/old", timestamp: "2026-12-10T17:00:00+0000" }] });
+    if (u.pathname.endsWith("/insights")) return Response.json({ error: { message: "try later" } }, { status: 500 });
+    return Response.json({ data: [{ id: "r", text: "я".repeat(9000), username: "u".repeat(400), timestamp: "2026-12-10T18:00:00+0000" }] });
+  };
+  const first = await collectSocial(db, "owner", { fetch: network, now });
+  assert.deepEqual(first.threads, { ok: true, posts: 0 }, "the six newest posts are not on the network");
+  const collected = () => sqlite.prepare("SELECT day FROM admin_social_posts WHERE collected_at != '' ORDER BY day").all().map((r) => r.day);
+  assert.ok(!collected().includes("2026-12-20"), "a post due later today is not collected yet");
+  const second = await collectSocial(db, "owner", { fetch: network, now: new Date(now.getTime() + 3600000) });
+  assert.ok(collected().includes("2026-12-10"), "missing posts do not block older ones");
+  assert.deepEqual(second.threads, { ok: false, posts: 1, error: "HTTP 500: try later" });
+  const data = await (await call("", "GET")).json();
+  assert.equal(data.metrics[0].views, 100, "a failed insights request keeps the last numbers");
+  assert.equal(data.metrics[0].permalink, "https://www.threads.com/p/old");
+  assert.equal(data.comments[0].text.length, 3000);
 });
