@@ -150,6 +150,7 @@ export default function TopicLearningPage({
         mode={mode}
         onSelect={openSection}
         onSelectSubsection={selectTopic}
+        subsectionHref={(id) => topics.some((topic) => topic.id === id && topic.status === "published") ? contentHref(pathname, "", { topic: id }) : undefined}
         personalHref={href}
         publicHref={href}
         secondaryItems={topicNavigationItems(topics, supplements, language)}

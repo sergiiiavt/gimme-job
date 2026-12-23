@@ -83,7 +83,7 @@
 }
 
 /* Secondary sidebar: use the existing soft surface highlight only. */
-.kb-navigation .kb-subnav nav button.active {
+.kb-navigation .kb-subnav nav :is(button, .kb-subnav-link).active {
   background: #e0e4ec !important;
   border-left: 0 !important;
   box-shadow: none !important;

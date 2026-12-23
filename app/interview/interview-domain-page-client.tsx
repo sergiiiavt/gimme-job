@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import interviewCatalog, { interviewCatalogForDomain } from "@/content/interview/catalog";
 import { interviewDomainRouteBySlug } from "@/content/interview/domain-routes";
@@ -12,7 +12,7 @@ import InterviewSeoOverlay from "../interview-seo-overlay";
 import PublicSite from "../public-site";
 import SqlInterviewRunnableOverlay from "../sql-interview-runnable-overlay";
 
-export default function InterviewDomainPageClient({ canonicalPath = "/interview", domainSlug }: { canonicalPath?: string; domainSlug?: string }) {
+export default function InterviewDomainPageClient({ canonicalPath = "/interview", domainSlug, preview }: { canonicalPath?: string; domainSlug?: string; preview?: ReactNode }) {
   const questionId = useSearchParams().get("question");
   const domainId = interviewDomainRouteBySlug(domainSlug ?? "")?.id ?? "generic-qa";
   const scopedCatalog = useMemo(() => interviewCatalogForDomain(domainId), [domainId]);
@@ -30,7 +30,7 @@ export default function InterviewDomainPageClient({ canonicalPath = "/interview"
 
   return (
     <>
-      <PublicSite/>
+      <PublicSite interviewPreview={preview}/>
       <InterviewDomainSwitcherOverlay/>
       <InterviewSeoOverlay domainSlug={domainSlug}/>
       <InterviewQuestionCodeOverlay questions={scopedCatalog.questions}/>

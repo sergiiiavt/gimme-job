@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import pythonInterviewCatalog from "@/content/python-interview/catalog";
 import InterviewDomainSwitcherOverlay from "../../interview-domain-switcher-overlay";
@@ -10,7 +11,7 @@ import InterviewSeoOverlay from "../../interview-seo-overlay";
 import PythonInterviewRunnableOverlay from "../../python-interview-runnable-overlay";
 import PublicSite from "../../public-site";
 
-export default function PythonInterviewPageClient() {
+export default function PythonInterviewPageClient({ preview }: { preview?: ReactNode }) {
   const questionId = useSearchParams().get("question");
 
   if (questionId) {
@@ -26,7 +27,7 @@ export default function PythonInterviewPageClient() {
 
   return (
     <>
-      <PublicSite/>
+      <PublicSite interviewPreview={preview}/>
       <InterviewDomainSwitcherOverlay/>
       <InterviewSeoOverlay python/>
       <InterviewQuestionCodeOverlay questions={pythonInterviewCatalog.questions}/>
