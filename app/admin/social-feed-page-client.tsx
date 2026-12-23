@@ -621,12 +621,19 @@ export default function SocialFeed() {
   }, [data, today]);
   useEffect(() => {
     if (!data || typeof IntersectionObserver === "undefined") return;
+    // The active day is the first one under the sticky header line; the observer only reports changes, so keep a set.
+    const visible = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id.slice(3));
+        for (const entry of entries) {
+          const day = entry.target.id.slice(3);
+          if (entry.isIntersecting) visible.add(day);
+          else visible.delete(day);
+        }
+        const [first] = [...visible].sort((x, y) => x.localeCompare(y));
+        if (first) setActive(first);
       },
-      { rootMargin: "0px 0px -80% 0px" },
+      { rootMargin: "-80px 0px -70% 0px" },
     );
     document.querySelectorAll(".sf-day").forEach((el) => observer.observe(el));
     return () => observer.disconnect();

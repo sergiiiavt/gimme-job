@@ -57,9 +57,9 @@ export const metricLabels: Record<MetricKey, string> = {
   views: "перегл.",
   likes: "♡",
   comments: "комент.",
-  shares: "поширень",
-  reposts: "репостів",
-  saves: "збережень",
+  shares: "пошир.",
+  reposts: "репост.",
+  saves: "збереж.",
 };
 export const settingLabels: Record<SettingKey, string> = {
   youtube_api_key: "YouTube Data API key",
