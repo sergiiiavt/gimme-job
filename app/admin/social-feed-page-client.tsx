@@ -26,6 +26,7 @@ import {
   type SocialMetrics,
   type SocialPost,
 } from "./social-model";
+import { packsFromFiles, postFromPack } from "./social-import";
 
 const endpoint = "/api/admin/social/";
 const MAX_UPLOAD = 600000;
@@ -87,6 +88,73 @@ const weekday = new Intl.DateTimeFormat("uk-UA", { weekday: "short", timeZone: "
 async function loadFeed(): Promise<FeedData> {
   const data = (await api("")) as unknown as FeedData;
   return { ...data, posts: withPublished(data.posts, data.metrics) };
+}
+
+/**
+ * Creates a post for each new pack in the chosen folder and uploads its images. Posts that already exist
+ * keep their texts and only get missing images, so an interrupted import can simply be repeated.
+ */
+async function importPacks(files: File[], data: FeedData, today: string): Promise<string> {
+  const packs = packsFromFiles(files.map((file) => ({ path: file.webkitRelativePath, file })));
+  if (!packs.length) throw new Error("У папці нема пакетів виду 2026-12-16_d1.");
+  let added = 0;
+  let images = 0;
+  for (const pack of packs) {
+    const existing = data.posts.find((p) => p.day === pack.day && p.slug === pack.slug);
+    let id = existing?.id;
+    if (!id) {
+      const read = async (item?: { file: File }) => (item ? item.file.text() : "");
+      const [instagram, threads, youtubeTitle, youtube] = await Promise.all([
+        read(pack.texts.instagram),
+        read(pack.texts.threads),
+        read(pack.texts.youtubeTitle),
+        read(pack.texts.youtube),
+      ]);
+      const created = await api("posts", "POST", postFromPack(pack, { instagram, threads, youtubeTitle, youtube }, today));
+      id = String(created.id);
+      added += 1;
+    }
+    const uploaded = existing ? data.media.filter((m) => m.postId === id).length : 0;
+    for (const [position, image] of pack.images.slice(0, 12).entries()) {
+      if (position < uploaded) continue;
+      await api(`posts/${id}/media?position=${position}`, "POST", await shrink(image.file));
+      images += 1;
+    }
+  }
+  return `Імпорт: нових постів ${added}, зображень ${images}, уже були ${packs.length - added}.`;
+}
+
+function ImportButton({ feed, today }: Readonly<{ feed: Feed; today: string }>) {
+  const ref = useRef<HTMLInputElement | null>(null);
+  return (
+    <>
+      <input
+        ref={(node) => {
+          ref.current = node;
+          node?.setAttribute("webkitdirectory", "");
+        }}
+        type="file"
+        multiple
+        hidden
+        aria-label="Папка з пакетами постів"
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          if (!files.length) return;
+          void feed.run(async () => {
+            try {
+              return await importPacks(files, feed.data as FeedData, today);
+            } finally {
+              await feed.reload();
+            }
+          });
+        }}
+      />
+      <button type="button" disabled={feed.busy} title="Вибери папку schedule з пакетами постів" onClick={() => ref.current?.click()}>
+        {feed.busy ? "Зачекай…" : "Імпорт з папки"}
+      </button>
+    </>
+  );
 }
 
 function useFeed() {
@@ -674,6 +742,7 @@ export default function SocialFeed() {
           >
             Оновити цифри
           </button>
+          <ImportButton feed={feed} today={today} />
           <button type="button" aria-pressed={feed.showSettings} onClick={() => feed.setShowSettings(!feed.showSettings)}>
             Підключення
           </button>
