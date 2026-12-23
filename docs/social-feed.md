@@ -17,6 +17,11 @@ D1 tables from `drizzle/0024_social_feed.sql`, all keyed by the owner's `user_id
 | `admin_social_comments` | comments and replies, deduplicated by network id |
 | `admin_social_settings` | YouTube API key, Threads and Instagram tokens, last collection status |
 
+"Імпорт з папки" takes a local folder of post packs (`<YYYY-MM-DD>_<slug>/` with `ig.txt`, `threads.txt`,
+`yt_title.txt`, `yt_desc.txt`, `cover.png`, `slideN.png`) and creates one post per pack with its images
+(`app/admin/social-import.ts`). Past packs are stored as published; upcoming ones and anything from a
+`*preview*` folder wait for OK. Repeating an import adds only what is missing.
+
 Video files are not stored; the feed shows the cover and slides and links to the network post.
 
 ## API (`/api/admin/social/…`, same-origin writes only)
