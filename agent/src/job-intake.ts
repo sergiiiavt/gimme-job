@@ -242,7 +242,7 @@ export function canonicalCompany(value: string): string {
   return /^(?:unknown|company is hidden|hidden company|невідома компанія|компанію приховано|компания скрыта|n a|none)$/.test(normalized) ? "" : normalized;
 }
 
-function canonicalTitle(value: string): string {
+export function canonicalTitle(value: string): string {
   return normalizeVacancyText(value)
     .replace(/\bsoftware quality assurance\b/g, "qa")
     .replace(/\bquality assurance\b/g, "qa")
@@ -284,7 +284,7 @@ function descriptionSimilarity(left: string, right: string): number {
   return jaccard(tokenSet(left, DESCRIPTION_STOP_WORDS), tokenSet(right, DESCRIPTION_STOP_WORDS));
 }
 
-function wordPairs(value: string): Set<string> {
+export function wordPairs(value: string): Set<string> {
   const words = normalizeVacancyText(value).split(" ");
   return new Set(words.slice(1).map((word, index) => `${words[index]} ${word}`));
 }
