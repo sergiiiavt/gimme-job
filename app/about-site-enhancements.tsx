@@ -53,7 +53,7 @@ const vacancySources = [
   },
   {
     name: "Lobby X",
-    detail: "API + detail pages",
+    detail: "API adapter · off",
     href: rawSource("agent/src/sources/lobbyx.ts"),
   },
 ] as const;
