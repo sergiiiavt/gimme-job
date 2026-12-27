@@ -49,6 +49,21 @@ function isMoreInformative(job: Job, current: Job): boolean {
   return Boolean(job.salaryText) && !current.salaryText;
 }
 
+/** Adds the job to the rows kept for its company and title. Returns the row this hides, if any. */
+function keepOrFold(group: Job[], job: Job): Job | null {
+  const index = group.findIndex((candidate) => isRepeat(candidate, job));
+  const current = group[index];
+  if (!current || (hasReaderState(job) && hasReaderState(current))) {
+    group.push(job);
+    return null;
+  }
+  if (hasReaderState(job) || (!hasReaderState(current) && isMoreInformative(job, current))) {
+    group[index] = job;
+    return current;
+  }
+  return job;
+}
+
 /**
  * Shows a vacancy once when several stored rows describe it: boards are imported
  * separately, and an employer can repost the same text. This only decides what
@@ -68,15 +83,8 @@ export function withoutRepeatedVacancies<T>(jobs: T[]): T[] {
     const group = kept.get(key) ?? [];
     kept.set(key, group);
 
-    const index = group.findIndex((candidate) => isRepeat(candidate, job));
-    if (index < 0 || (hasReaderState(job) && hasReaderState(group[index]))) {
-      group.push(job);
-      continue;
-    }
-    const current = group[index];
-    const replace = hasReaderState(job) || (!hasReaderState(current) && isMoreInformative(job, current));
-    hidden.add(replace ? current : job);
-    if (replace) group[index] = job;
+    const folded = keepOrFold(group, job);
+    if (folded) hidden.add(folded);
   }
 
   return hidden.size === 0 ? jobs : jobs.filter((job) => !hidden.has(job));

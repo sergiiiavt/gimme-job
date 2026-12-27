@@ -156,8 +156,9 @@ async function main(): Promise<void> {
     ["DOU", smokeDou],
     ["Djinni", smokeDjinni],
     ["Robota.ua", smokeRobotaUa],
-    ["Lobby X", smokeLobbyX],
   ];
+  if (process.argv.includes("--include-lobbyx")) checks.push(["Lobby X", smokeLobbyX]);
+  else console.log("Lobby X: SKIPPED; the source is off by default because it refuses the Worker with HTTP 403. Use --include-lobbyx to probe it explicitly.");
   if (includeLocalWorkUa) checks.splice(2, 0, ["Work.ua (local-only)", smokeWorkUa]);
   else console.log("Work.ua: SKIPPED in cloud smoke; direct HTML access returned HTTP 403 from a GitHub-hosted runner. Use --include-local-workua from a local network to probe it explicitly.");
 

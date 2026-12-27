@@ -99,7 +99,9 @@ export const DEFAULT_VACANCY_SOURCES = {
   // partner access exists; configuring it explicitly still reports it skipped.
   workUa: [] as Json[],
   robotaUa: [{ name: "robotaua-qa", query: "QA Engineer" }],
-  lobbyX: [{ name: "lobbyx-qa", query: "QA Engineer" }],
+  // Lobby X answers the Worker with HTTP 403 and carried six vacancies in total.
+  // The adapter stays available when a source is configured explicitly.
+  lobbyX: [] as Json[],
 };
 
 async function database(override?: D1DatabaseLike): Promise<D1DatabaseLike> {
