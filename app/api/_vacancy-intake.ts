@@ -6,6 +6,7 @@ import {
   deduplicateVacancies,
   filterRelevantVacancies,
   mergeDuplicateVacancies,
+  withFullDescription,
   type IntakeJob,
 } from "../../agent/src/job-intake.js";
 import { AshbySource, GreenhouseSource, LeverSource } from "../../agent/src/sources/ats.js";
@@ -488,7 +489,7 @@ async function upsertVacancyChunk(db: D1DatabaseLike, jobs: IntakeJob[]): Promis
     const duplicateIndex = fingerprints.get(fingerprint) ?? duplicates.findDuplicateIndex(existing, job);
     if (duplicateIndex >= 0) {
       const duplicate = existing[duplicateIndex];
-      const merged = mergeDuplicateVacancies(duplicate, job);
+      const merged = withFullDescription(mergeDuplicateVacancies(duplicate, job), existing);
       const metadata = vacancyStorageMetadata(merged);
       statements.push(db.prepare(`UPDATE jobs SET
         source = ?, external_id = COALESCE(?, external_id), title = ?, company = ?, location = ?, remote = ?,

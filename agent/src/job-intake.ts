@@ -132,6 +132,7 @@ const NON_SOFTWARE_CONTEXT_PATTERNS = [
   /лаборатор/iu, /\bcosmetic\b/iu, /\bcosmetics\b/iu, /космет/iu,
   /\bmanufacturing line\b/iu, /виробнич\S* ліні/iu, /\braw material\b/iu,
   /\braw materials\b/iu, /сировин/iu, /\bbatch release\b/iu,
+  /\bbiologics\b/iu, /\bcombination products?\b/iu,
 ];
 
 const HARDWARE_ONLY_TITLE_PATTERNS = [
@@ -149,6 +150,9 @@ const CONFLICTING_PRIMARY_ROLE_PATTERNS = [
   /^рекрутер/iu, /^служба підтримки/iu,
 ];
 
+const TEASER_MAX_LENGTH = 360;
+/** Share of a teaser's word pairs the longer text must repeat to count as the same vacancy. */
+const TEASER_MATCH_THRESHOLD = 0.8;
 const BARE_QA_TITLE = /^(?:qa|qa\/aqa|senior qa|sr qa|middle qa|mid qa|junior qa|jr qa|lead qa|principal qa|staff qa|manual qa|automation qa|head qa|director qa)$/iu;
 const COMPANY_SUFFIXES = /\b(?:llc|ltd|limited|inc|incorporated|corp|corporation|gmbh|plc|company|co|тов|тзов|пат|ат|фоп)\b/giu;
 const PROSE_LIKE_COMPANY = /^[-–—]\s*|^(?:we|our|this)\s|\s(?:is|are|was|were|provides|provide|seeking)\s/iu;
@@ -179,6 +183,18 @@ export function hasCompleteDescription(job: Pick<IntakeJob, "raw">): boolean {
   const raw = job.raw;
   if (!raw || typeof raw !== "object") return true;
   return (raw as Record<string, unknown>).descriptionComplete !== false;
+}
+
+/**
+ * True while a vacancy still holds a board's cut-off teaser. Rows stored before
+ * adapters recorded `descriptionComplete` are recognised by the teaser itself:
+ * Robota.ua cuts every description at about 250 characters and ends it with "…".
+ */
+export function isTeaserDescription(job: Pick<IntakeJob, "source" | "description" | "raw">): boolean {
+  if (!hasCompleteDescription(job)) return true;
+  return /robota\.?ua/iu.test(job.source)
+    && job.description.length <= TEASER_MAX_LENGTH
+    && job.description.trimEnd().endsWith("…");
 }
 
 export function classifyJobRelevance(job: Pick<IntakeJob, "title" | "description" | "company" | "location"> & Partial<Pick<IntakeJob, "raw">>): RelevanceDecision {
@@ -268,6 +284,29 @@ function descriptionSimilarity(left: string, right: string): number {
   return jaccard(tokenSet(left, DESCRIPTION_STOP_WORDS), tokenSet(right, DESCRIPTION_STOP_WORDS));
 }
 
+function wordPairs(value: string): Set<string> {
+  const words = normalizeVacancyText(value).split(" ");
+  return new Set(words.slice(1).map((word, index) => `${words[index]} ${word}`));
+}
+
+/**
+ * A 250-character teaser shares few of the words of the 3 000-character text it
+ * was cut from, so symmetric similarity scores the same vacancy as different.
+ * What identifies it is that the longer text repeats the teaser.
+ */
+function teaserRepeatedIn(left: IntakeJob, right: IntakeJob): boolean {
+  const leftIsTeaser = isTeaserDescription(left);
+  if (leftIsTeaser === isTeaserDescription(right)) return false;
+  const teaser = leftIsTeaser ? left : right;
+  const full = leftIsTeaser ? right : left;
+  if (teaser.description.length < 100 || full.description.length <= teaser.description.length) return false;
+  const teaserPairs = wordPairs(teaser.description);
+  const fullPairs = wordPairs(full.description);
+  let repeated = 0;
+  for (const pair of teaserPairs) if (fullPairs.has(pair)) repeated += 1;
+  return repeated / teaserPairs.size >= TEASER_MATCH_THRESHOLD;
+}
+
 export function canonicalUrl(value: string): string {
   try {
     const url = new URL(value);
@@ -323,6 +362,8 @@ export function duplicateConfidence(left: IntakeJob, right: IntakeJob): number {
   const location = locationSimilarity(left, right);
   const date = dateSimilarity(left.postedAt, right.postedAt);
   const exactTitle = canonicalTitle(left.title) === canonicalTitle(right.title);
+  // Employers open many teasers with the same company blurb, so only an identical title qualifies.
+  if (exactTitle && teaserRepeatedIn(left, right)) return 0.95;
   return Math.min(1, title * 0.45 + description * 0.35 + location * 0.1 + date * 0.1 + (exactTitle ? 0.08 : 0));
 }
 
@@ -423,6 +464,29 @@ function mergeRawMetadata(
     validThrough: primaryRaw.validThrough ?? secondaryRaw.validThrough,
     primary: primary.raw == null ? null : withoutMergeHistory(primaryRaw),
     duplicateSources: sources.split(","),
+  };
+}
+
+/**
+ * Completes a stored teaser from the same vacancy on another board. Boards are
+ * imported separately, so both rows can already exist under their own
+ * fingerprints. Only the text is copied: hiding either row could drop a vacancy
+ * the user already tracks.
+ */
+export function withFullDescription<T extends IntakeJob>(job: T, candidates: readonly IntakeJob[]): T {
+  if (!isTeaserDescription(job)) return job;
+  const full = candidates.find((candidate) => !isTeaserDescription(candidate)
+    && candidate.description.length > job.description.length
+    && areDuplicateVacancies(candidate, job));
+  if (!full) return job;
+  return {
+    ...job,
+    description: full.description,
+    raw: {
+      ...rawRecord(job.raw),
+      descriptionComplete: true,
+      descriptionSource: rawRecord(full.raw).descriptionSource ?? null,
+    },
   };
 }
 
