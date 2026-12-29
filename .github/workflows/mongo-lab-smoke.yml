@@ -1,0 +1,57 @@
+name: MongoDB Playground integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ops/hetzner/mongo-lab-api/**
+      - ops/hetzner/db-lab/mongo-init.js
+      - .github/workflows/mongo-lab-smoke.yml
+  push:
+    branches: [main]
+    paths:
+      - ops/hetzner/mongo-lab-api/**
+      - ops/hetzner/db-lab/mongo-init.js
+      - .github/workflows/mongo-lab-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: MongoDB 8 API smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mongodb:
+        image: mongo:8.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: disposable-ci-only
+        ports:
+          - 27017/tcp
+        options: >-
+          --health-cmd "mongosh --quiet --username root --password disposable-ci-only --authenticationDatabase admin --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 24
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Seed production-shaped test fixture
+        env:
+          MONGO_CONTAINER: ${{ job.services.mongodb.id }}
+        run: |
+          docker exec -i "$MONGO_CONTAINER" mongosh --quiet --username root --password disposable-ci-only --authenticationDatabase admin < ops/hetzner/db-lab/mongo-init.js
+      - name: Test API against MongoDB 8
+        working-directory: ops/hetzner/mongo-lab-api
+        env:
+          MONGO_LAB_HOST: 127.0.0.1
+          MONGO_LAB_PORT: ${{ job.services.mongodb.ports[27017] }}
+          MONGO_LAB_ADMIN_USER: root
+          MONGO_LAB_ADMIN_PASSWORD: disposable-ci-only
+        run: |
+          npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+          node smoke.mjs
