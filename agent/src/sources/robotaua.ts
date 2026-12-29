@@ -38,16 +38,30 @@ function text(value: unknown): string {
   return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
 }
 
+/** The API sends 0, not null, for a salary the employer did not state. */
+function amount(value: unknown): string {
+  const result = text(value);
+  return Number(result) === 0 ? "" : result;
+}
+
 function salaryText(document: RobotaUaDocument): string | null {
   const comment = text(document.salaryComment);
   if (comment) return comment;
-  const from = text(document.salaryFrom);
-  const to = text(document.salaryTo);
+  const from = amount(document.salaryFrom);
+  const to = amount(document.salaryTo);
   if (from && to) return `${from}–${to}`;
   if (from) return `from ${from}`;
   if (to) return `up to ${to}`;
-  const salary = text(document.salary);
-  return salary && salary !== "0" ? salary : null;
+  return amount(document.salary) || null;
+}
+
+/**
+ * The API strips markup without leaving a separator ("Responsibilities:Assist",
+ * "products.Assist"). A lowercase letter, sentence punctuation, and a capital
+ * with no space between them mark a lost line break.
+ */
+function restoreLineBreaks(value: string): string {
+  return value.replace(/(\p{Ll}[.:;!?])(?=\p{Lu}\p{Ll})/gu, "$1\n");
 }
 
 function vacancyUrl(document: RobotaUaDocument): string | null {
@@ -91,8 +105,9 @@ export function parseRobotaUaResponse(payload: unknown, sourceName = "robotaua-q
     if (!url || !title) return [];
     // The search API exposes no long-form body: `shortDescription` is hard
     // truncated at 251 characters and there is no `description` field, so every
-    // Robota.ua vacancy is a teaser that links out for the full text.
-    const description = normalizeVacancyDescription(text(document.shortDescription));
+    // Robota.ua vacancy is a teaser that links out for the full text, unless the
+    // intake finds the same vacancy on a board that publishes the whole body.
+    const description = normalizeVacancyDescription(restoreLineBreaks(text(document.shortDescription)));
     const company = text(document.companyName) || "Unknown";
     const location = normalizeUkrainianLocation(document.cityName) || "Unknown";
     const combined = `${title}\n${description}\n${location}`;

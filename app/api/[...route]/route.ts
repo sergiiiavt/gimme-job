@@ -26,6 +26,7 @@ import {
   syncVacancySources,
   vacancySyncState,
 } from "../_vacancy-intake";
+import { withoutRepeatedDashboardVacancies } from "../_vacancy-repeats";
 import {
   saveTenantSetting,
   tenantDashboard,
@@ -75,7 +76,7 @@ async function currentDashboard(request: Request) {
   const tenant = tenantRequestContext(request);
   const userId = tenant.authenticated ? tenant.userId : null;
   const value = tenant.multiUser ? await tenantDashboard(userId, request) : await dashboard(request);
-  return compactDashboardPayload(value);
+  return compactDashboardPayload(withoutRepeatedDashboardVacancies(value));
 }
 
 async function deferVacancySync(promise: Promise<unknown>): Promise<boolean> {

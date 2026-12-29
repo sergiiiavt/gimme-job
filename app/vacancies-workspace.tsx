@@ -5,6 +5,7 @@ import { readJsonApiResponse } from "./client-api-response";
 import { createLocalAgentApiResolver, DEFAULT_LOCAL_AGENT_PORT } from "./local-agent";
 import { SiteSidebar } from "./site-navigation";
 import { closeVacancyTab, openVacancyTab, vacancyAnalysisTargets } from "./vacancy-tabs";
+import { isCutOffDescription } from "./vacancy-teaser";
 import { formatVacancyCatalogAge, syncFreshnessLabel, vacancySourceHealthLine } from "./vacancy-sync-freshness";
 
 type JobStatus = "NEW" | "INTERESTED" | "APPLIED" | "INTERVIEW" | "OFFER" | "REJECTED" | "NOT_INTERESTED" | "ARCHIVED";
@@ -1208,7 +1209,9 @@ function JobDetailPanel({ job, disabled, authenticated, onChange }: { job: Job; 
 
     <dl className="job-facts"><div><dt>Source</dt><dd>{sourceLabel(job.source)}</dd></div><div><dt>Posted</dt><dd>{formatDate(job.postedAt)}</dd></div><div><dt>Found</dt><dd>{formatDate(job.discoveredAt)}</dd></div><div><dt>Remote</dt><dd>{job.remote ? "Yes" : "Not specified"}</dd></div></dl>
 
-    <section className="description"><h3>Vacancy description</h3><p>{displayText(job.description || "No description was collected for this vacancy.")}</p></section>
+    <section className="description"><h3>Vacancy description</h3><p>{displayText(job.description || "No description was collected for this vacancy.")}</p>
+      {isCutOffDescription(job) && <p className="description-source-note">Robota.ua shares only the beginning of the description. <a href={job.url} target="_blank" rel="noreferrer">Read the full text on Robota.ua</a></p>}
+    </section>
   </article>;
 }
 
