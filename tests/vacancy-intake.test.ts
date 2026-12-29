@@ -392,6 +392,13 @@ test("mergeVacancySourceDefaults adds current source defaults without overwritin
   assert.deepEqual(result.sources.robotaUa, [{ name: "robotaua-qa", query: "QA Engineer" }]);
 });
 
+test("Lobby X is collected only when it is configured explicitly", () => {
+  const names = (config: Record<string, unknown>) => buildCloudVacancySources(config).map((source) => source.name);
+  assert.equal(names({}).some((name) => name.startsWith("lobbyx:")), false);
+  assert.ok(names({}).includes("robotaua:robotaua-qa"));
+  assert.ok(names({ lobbyX: [{ name: "lobby", query: "QA" }] }).includes("lobbyx:lobby"));
+});
+
 test("mergeVacancySourceDefaults upgrades the legacy one-query Djinni default", () => {
   const result = mergeVacancySourceDefaults({
     sources: { djinni: [{ name: "djinni-qa", query: "QA" }] },
