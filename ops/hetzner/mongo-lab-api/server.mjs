@@ -412,8 +412,23 @@ async function executeQuery(workspace, query) {
     const options = parseJson(args[1], {});
     if (!keys || Array.isArray(keys) || typeof keys !== "object") throw new LabError("createIndex() expects a JSON key specification.", 400);
     ensureSafeDocument(keys);
+    if (!options || Array.isArray(options) || typeof options !== "object") throw new LabError("createIndex() expects a JSON options object.", 400);
     ensureSafeDocument(options);
-    const name = await collection.createIndex(keys, options);
+    // Driver 8 separates index specification options from command options. Keep
+    // the playground's combined JSON syntax while explicitly scoping the command
+    // to its workspace (do not accept driver-internal database/session overrides).
+    const commandOptionNames = new Set([
+      "commitQuorum", "writeConcern", "maxTimeMS", "comment", "readConcern", "readPreference", "timeoutMS",
+      "checkKeys", "serializeFunctions", "ignoreUndefined", "raw", "enableUtf8Validation",
+      "promoteLongs", "promoteBuffers", "promoteValues", "fieldsAsRaw", "useBigInt64",
+    ]);
+    if (["dbName", "authdb", "session", "willRetryWrite"].some((key) => Object.hasOwn(options, key))) {
+      throw new LabError("Database and session overrides are disabled in the playground.", 400);
+    }
+    const entries = Object.entries(options).filter(([key]) => key !== "allowUnknownIndexOptions");
+    const indexOptions = Object.fromEntries(entries.filter(([key]) => !commandOptionNames.has(key)));
+    const commandOptions = Object.fromEntries(entries.filter(([key]) => commandOptionNames.has(key)));
+    const name = await collection.createIndex(keys, indexOptions, commandOptions);
     return resultPayload("createIndex", [{ index: name }], started, { message: `Index ${name} created.` });
   }
 
