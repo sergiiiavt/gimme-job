@@ -80,6 +80,9 @@
     "sharp": "$sharp",
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
+    },
+    "@openai/agents-core": {
+      "tar": "8.2.2"
     }
   }
 }
